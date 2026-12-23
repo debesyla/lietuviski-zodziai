@@ -4,6 +4,10 @@ import { formatNumber, pluralLt } from './utils';
 
 export type Readout = { figure: string; text: string };
 export type RateRow = { label: string; value: number | null };
+/** Counting each different word form once, or every use of it. */
+export type CoverageMeasure = 'types' | 'tokens';
+/** The share of one frequency band that has a dictionary entry, from 0 to 1. */
+export type CoverageRow = { minimum: number; maximum: number | null; value: number };
 
 function formatRate(value: number) {
   return formatNumber(value, { maximumFractionDigits: 2 });
@@ -117,4 +121,35 @@ export function namedPairSentence(rows: RateRow[], firstLabel: string, secondLab
   const ratio = high.value / low.value;
   if (ratio < SAME_RATE) return sentence(`${capitalise(place(firstLabel))} ir ${place(secondLabel)} – maždaug vienodai`);
   return sentence(`${capitalise(place(high.label))} – ${timesPhrase(ratio)} dažniau nei ${place(low.label)}`);
+}
+
+/** "80,5 %"; a share too small to show at one decimal is not rounded to zero. */
+export function formatPercent(value: number) {
+  if (value > 0 && value < 0.0005) return '<0,1 %';
+  return formatNumber(value, { style: 'percent', maximumFractionDigits: 1 });
+}
+
+/** "bent 1000 kartų", "2–4 kartus", "1 kartą". */
+function bandPhrase({ minimum, maximum }: CoverageRow) {
+  const last = maximum ?? minimum;
+  const times = pluralLt(last, ['kartą', 'kartus', 'kartų']);
+  if (maximum === null) return `bent ${formatNumber(minimum)} ${times}`;
+  return minimum === maximum ? `${formatNumber(minimum)} ${times}` : `${formatNumber(minimum)}–${formatNumber(maximum)} ${times}`;
+}
+
+/**
+ * The dictionary share of the most frequent band next to the least frequent
+ * one. Bands come in ascending order and are never averaged into one figure.
+ * The dictionary answers for word forms, so the sentence says so in both modes.
+ */
+export function coverageReadout(rows: CoverageRow[], measure: CoverageMeasure): Readout | null {
+  const top = rows[rows.length - 1];
+  if (!top) return null;
+  const bottom = rows.length > 1 ? rows[0] : null;
+  const figure = formatPercent(top.value);
+  const [preposition, text] = measure === 'types'
+    ? ['iš', `Iš skirtingų žodžių formų, kurios JCL pavartotos ${bandPhrase(top)}, DML6 įrašą turi ${figure}`]
+    : ['tarp', `Tarp žodžių formų, kurios JCL pavartotos ${bandPhrase(top)}, turinčioms DML6 įrašą tenka ${figure} visų pavartojimų`];
+  const contrast = bottom ? `, o ${preposition} pavartotų ${bandPhrase(bottom)} – ${formatPercent(bottom.value)}` : '';
+  return { figure, text: sentence(`${text}${contrast}`) };
 }

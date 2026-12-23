@@ -93,6 +93,26 @@ it('switches every share between word forms and running words', async () => {
   expect(getByRole('button', { name: /^20 – Pagrindinis įrašas/ })).toBeInTheDocument();
 });
 
+it('restates the bars in a headline that follows the mode and is announced once', async () => {
+  const user = userEvent.setup();
+  const { container, getByLabelText } = render(Page);
+  const status = container.querySelector('.sr-only[role="status"]');
+  expect(status.textContent).toBe('');
+
+  await waitFor(() => expect(container.querySelector('.headline-figure')).toHaveTextContent('66,7 %'));
+  const sentence = container.querySelector('.headline-text');
+  expect(sentence).toHaveTextContent('Iš skirtingų žodžių formų, kurios JCL pavartotos bent 1 kartą, DML6 įrašą turi 66,7 %.');
+  expect(status.textContent).toBe(sentence.textContent);
+
+  await user.click(getByLabelText('visus pavartojimus'));
+  expect(container.querySelector('.headline-figure')).toHaveTextContent('95,2 %');
+  expect(sentence).toHaveTextContent('turinčioms DML6 įrašą tenka 95,2 % visų pavartojimų.');
+  // The same region is updated, and the visible headline is not a live region itself.
+  expect(status).toBeInTheDocument();
+  expect(status.textContent).toBe(sentence.textContent);
+  expect(sentence.closest('[role="status"], [aria-live]')).toBeNull();
+});
+
 it('keeps failed example feedback inside the selected examples', async () => {
   vi.mocked(loadDml6CoverageDrilldown).mockRejectedValueOnce(new Error('Nepavyko įkelti pavyzdžių.'));
   const user = userEvent.setup();

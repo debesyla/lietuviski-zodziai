@@ -1,6 +1,7 @@
 <script lang="ts">
   import SectionHeading from '../../components/SectionHeading.svelte';
   import RateBars from '../../components/RateBars.svelte';
+  import Headline from '../../components/Headline.svelte';
   import PageMeta from '../../components/PageMeta.svelte';
   import TableScroll from '../../components/TableScroll.svelte';
   import {
@@ -12,6 +13,7 @@
     type Dml6CoverageProfile
   } from '$lib/dml6-coverage';
   import { saveFile } from '$lib/download';
+  import { coverageReadout, formatPercent, type CoverageMeasure } from '$lib/readout';
   import { formatNumber } from '$lib/utils';
   import { site } from '$lib/site';
   import { researchTool } from '$lib/research-tools';
@@ -19,7 +21,6 @@
   const tool = researchTool('zodyno-apreptis');
 
   type Band = Dml6CoverageProfile['summary']['bands'][number];
-  type Measure = 'types' | 'tokens';
 
   const categoryNames: Record<string, string> = {
     'not in DML6': 'Nerasta DML6',
@@ -32,7 +33,7 @@
   let profile = $state<Dml6CoverageProfile | null>(null);
   let error = $state<string | null>(null);
   let loading = $state(true);
-  let measure = $state<Measure>('types');
+  let measure = $state<CoverageMeasure>('types');
   let selection = $state<{ bandId: string; coverageCode: number } | null>(null);
   let drilldown = $state<Dml6CoverageDrilldown | null>(null);
   let drilldownLoading = $state(false);
@@ -42,6 +43,11 @@
   let categories = $derived<CoverageCategoryDefinition[]>(profile
     ? coverageCategoryDefinitions(profile).map((category) => ({ ...category, label: categoryNames[category.label] ?? category.label }))
     : []);
+  // The bars and the headline read the same rows, so the sentence can only restate the chart.
+  let foundRows = $derived(profile
+    ? profile.summary.bands.map((band) => ({ minimum: band.minimum, maximum: band.maximum, label: bandLabel(band), value: foundShare(band, measure) }))
+    : []);
+  let readout = $derived(coverageReadout(foundRows, measure));
   let selectedBand = $derived(profile?.summary.bands.find((band) => band.id === selection?.bandId) ?? null);
   let selectedCategory = $derived(selectedBand?.categories.find((category) => category.coverageCode === selection?.coverageCode) ?? null);
   let selectedCategoryLabel = $derived(categories.find((category) => category.code === selection?.coverageCode)?.label ?? '');
@@ -49,16 +55,11 @@
     : drilldown && selectedBand ? `Įkelta pavyzdžių: ${drilldown.records.length}. ${selectedCategoryLabel}, dažnumas ${bandLabel(selectedBand)}.`
     : '');
 
-  function formatPercent(value: number) {
-    if (value > 0 && value < 0.0005) return '<0,1 %';
-    return formatNumber(value, { style: 'percent', maximumFractionDigits: 1 });
-  }
-
   function bandLabel(band: Band) {
     return band.maximum === null ? `${formatNumber(band.minimum)}+` : band.minimum === band.maximum ? formatNumber(band.minimum) : `${formatNumber(band.minimum)}–${formatNumber(band.maximum)}`;
   }
 
-  function count(item: { typeCount: number; tokenCount: number }, activeMeasure: Measure) {
+  function count(item: { typeCount: number; tokenCount: number }, activeMeasure: CoverageMeasure) {
     return activeMeasure === 'types' ? item.typeCount : item.tokenCount;
   }
 
@@ -66,7 +67,7 @@
     return total === 0 ? 0 : part / total;
   }
 
-  function foundShare(band: Band, activeMeasure: Measure) {
+  function foundShare(band: Band, activeMeasure: CoverageMeasure) {
     const found = band.categories
       .filter((category) => category.coverageCode !== notFoundCode)
       .reduce((sum, category) => sum + count(category, activeMeasure), 0);
@@ -145,6 +146,9 @@
     <p>Jungtinio lietuvių kalbos tekstyno (JCL) žodžių formos, sutikrintos su Dabartinės lietuvių kalbos žodynu (DML6). Kuo forma dažnesnė, tuo dažniau ji žodyne randama.</p>
   </header>
 
+  <!-- Present before the data loads, so the first headline is announced as well as each switch. -->
+  <p class="sr-only" role="status" aria-live="polite">{readout?.text ?? ''}</p>
+
   {#if loading}
     <p class="note" role="status" aria-live="polite">Kraunama aprėpties suvestinė…</p>
   {:else if error}
@@ -159,12 +163,14 @@
       <label><input type="radio" name="measure" value="tokens" bind:group={measure} /> visus pavartojimus</label>
     </fieldset>
 
+    {#if readout}<Headline figure={readout.figure} text={readout.text} />{/if}
+
     <div class="sections">
       <section class="stack" aria-labelledby="found-title">
         <SectionHeading id="found-title">Rasta DML6 pagal dažnumą</SectionHeading>
         <p class="note">Kiek {measure === 'types' ? 'formų' : 'pavartojimų'} kiekviename dažnumo intervale turi DML6 įrašą: pagrindinį, vietovardžio ar santrumpos.</p>
         <RateBars
-          rows={profile.summary.bands.map((band) => ({ label: bandLabel(band), value: foundShare(band, measure) }))}
+          rows={foundRows}
           unit="Rasta DML6 pagal dažnumą"
           max={1}
           format={(value) => formatPercent(value ?? 0)}
