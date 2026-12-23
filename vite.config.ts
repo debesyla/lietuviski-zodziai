@@ -4,6 +4,9 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
 	plugins: [sveltekit()],
+	// Unit tests mount components, so `svelte` must resolve to its browser build;
+	// the server one turns lifecycle functions such as onMount into no-ops.
+	resolve: process.env.VITEST ? { conditions: ['browser'] } : undefined,
 	envPrefix: ['VITE_', 'PUBLIC_'],
 	build: {
 		minify: 'esbuild',

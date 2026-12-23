@@ -106,8 +106,10 @@ it('makes the absent-data state explicit instead of presenting it as zero', asyn
   await user.type(getByLabelText('Žodžio forma'), 'nerasta');
   await user.click(getByRole('button', { name: 'Palyginti' }));
 
-  await waitFor(() => expect(getByText('Forma nerasta.')).toBeInTheDocument());
+  await waitFor(() => expect(getByText('Forma „nerasta“ nerasta.')).toBeInTheDocument());
   expect(getByText(/nereiškia, kad žodžio nėra lietuvių kalboje/i)).toBeInTheDocument();
+  // Another source may still have the form.
+  expect(getByRole('navigation', { name: '„nerasta“ kituose šaltiniuose' })).toBeInTheDocument();
 });
 
 it('runs the lookup from a shared ?q= link', async () => {
@@ -130,4 +132,29 @@ it('keeps each lookup in ?q= under the page path', async () => {
 
   expect(window.location.pathname).toBe('/lietuviski-zodziai/karo-zodziu-palyginimas');
   expect(window.location.search).toBe('?q=okupantai');
+});
+
+it('asks for one word instead of looking up several', async () => {
+  window.history.replaceState(null, '', '/karo-zodziu-palyginimas?q=Meilė+ir');
+  vi.mocked(lookupWarContrastWord).mockClear();
+  const { getByLabelText, getByText, queryByRole } = render(Page);
+
+  await waitFor(() => expect(getByText('Įveskite vieną žodį.')).toBeInTheDocument());
+  expect(getByText(/„Meilė ir“ – keli žodžiai/)).toBeInTheDocument();
+  expect(getByLabelText('Žodžio forma')).toHaveValue('Meilė ir');
+  expect(lookupWarContrastWord).not.toHaveBeenCalled();
+  expect(queryByRole('navigation')).not.toBeInTheDocument();
+});
+
+it('forgets the lookup and ?q= when an empty query is submitted', async () => {
+  window.history.replaceState(null, '', '/karo-zodziu-palyginimas?q=karas');
+  const user = userEvent.setup();
+  const { getByLabelText, getByRole, queryByRole } = render(Page);
+
+  await waitFor(() => expect(queryByRole('heading', { name: 'karas' })).toBeInTheDocument());
+  await user.clear(getByLabelText('Žodžio forma'));
+  await user.click(getByRole('button', { name: 'Palyginti' }));
+
+  expect(window.location.search).toBe('');
+  expect(queryByRole('heading', { name: 'karas' })).not.toBeInTheDocument();
 });

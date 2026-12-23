@@ -118,7 +118,7 @@ test('uses the same privacy-safe message when an exact BLKT word is not publishe
   await page.getByLabel('Viena žodžio forma').fill('ž'.repeat(64));
   await page.keyboard.press('Enter');
 
-  await expect(page.getByText('Žodis paskelbtame profilyje nerastas.')).toBeVisible();
+  await expect(page.getByText(/^Žodis „ž{64}“ paskelbtame profilyje nerastas\.$/)).toBeVisible();
   await expect(page.getByText(/galėjo būti neaptiktas arba nepraeiti saugos slenksčio/i)).toBeVisible();
   await expect(page.getByText(/nereiškia, kad tokios raidžių sekos nėra BLKT/i)).toBeVisible();
   await expect(page.getByRole('table')).toHaveCount(0);

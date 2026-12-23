@@ -81,6 +81,35 @@ afterEach(() => {
 });
 
 describe('dataset workflow integration', () => {
+  // Runs before the export test: happy-dom follows its blob link, which leaves the test window without a URL.
+  it('opens a shared ?q= and ?source=, keeps the query across sources and clears it from the URL', async () => {
+    installDatasetFetch({ 'catalog.json': workflowCatalog, 'first.json': firstDataset, 'second.json': secondDataset });
+    window.history.replaceState(null, '', '/?q=beta&source=first');
+    const user = userEvent.setup();
+    const { container, getByRole, getByText, queryByRole } = render(Page);
+
+    await waitFor(() => expect(container.querySelectorAll('.table-container tbody tr')).toHaveLength(1));
+    expect(getByRole('textbox')).toHaveValue('beta');
+    await user.click(getByText('Kalbos dalis', { selector: 'summary' }));
+    await user.click(getByRole('checkbox', { name: /Verb/ }));
+    await waitFor(() => expect(getByText(/^Tarp pasirinktų kalbos dalių „beta“ nerasta/)).toBeInTheDocument());
+
+    await user.selectOptions(getByRole('combobox', { name: 'Šaltinis' }), 'second');
+    await waitFor(() => expect(getByText('Žodis „beta“ šiame sąraše nerastas.')).toBeInTheDocument());
+    expect(getByRole('textbox')).toHaveValue('beta');
+    expect(queryByRole('button', { name: 'Išvalyti filtrus' })).not.toBeInTheDocument();
+    expect(window.location.search).toBe('?q=beta&source=second');
+
+    await user.click(getByRole('button', { name: 'Išvalyti paiešką' }));
+    await waitFor(() => expect(window.location.search).toBe('?source=second'));
+
+    const entries = window.history.length;
+    await user.type(getByRole('textbox'), 'kit as ');
+    await waitFor(() => expect(window.location.search).toBe('?source=second&q=kit+as'));
+    expect(window.history.length).toBe(entries);
+    expect(getByText('Įveskite vieną žodį.')).toBeInTheDocument();
+  });
+
   it('uses actual components for selection, sorting, filter reset, export, and an empty search', async () => {
     installDatasetFetch({ 'catalog.json': workflowCatalog, 'first.json': firstDataset, 'second.json': secondDataset });
     const createObjectURL = vi.fn(() => 'blob:download');
@@ -114,7 +143,10 @@ describe('dataset workflow integration', () => {
     expect(revokeObjectURL).not.toHaveBeenCalled();
 
     await user.type(getByRole('textbox'), 'nėra-tokio-žodžio');
-    await waitFor(() => expect(getByText('Žodžių nerasta.')).toBeInTheDocument());
+    await waitFor(() => expect(getByText('Žodis „nėra-tokio-žodžio“ šiame sąraše nerastas.')).toBeInTheDocument());
+    // An absent word has no measured count, and another source may still have it.
+    expect(container.querySelector('.totals')).toBeNull();
+    expect(getByRole('navigation', { name: '„nėra-tokio-žodžio“ kituose šaltiniuose' })).toBeInTheDocument();
     expect(queryByText('kitas')).not.toBeInTheDocument();
   });
 

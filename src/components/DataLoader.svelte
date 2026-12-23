@@ -1,32 +1,37 @@
 <script lang="ts">
   import { loadDataset, type Dataset } from '$lib/data';
-  import type { Snippet } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import { entriesToCoverage, rankWords } from '$lib/analysis';
   import { datasetDescription, datasetTitle } from '$lib/dataset-labels';
   import { filterWords, formatNumber, paginate, pluralLt, sortWords } from '$lib/utils';
   import type { WordSortKey } from '$lib/utils';
   import { t } from '$lib/translations';
+  import { normalizeWordQuery } from '$lib/word-query';
   import SectionHeading from './SectionHeading.svelte';
   import SearchBar from './SearchBar.svelte';
   import DataTable from './DataTable.svelte';
   import DownloadButton from './DownloadButton.svelte';
   import FrequencyDashboard from './FrequencyDashboard.svelte';
   import WordElsewhere from './WordElsewhere.svelte';
+  import WordNotFound from './WordNotFound.svelte';
   import Headline from './Headline.svelte';
 
-  let { filename, datasets = [], selectedDatasetId = '', onselectDataset = () => {}, afterTopWords } = $props<{
+  let { filename, datasets = [], selectedDatasetId = '', onselectDataset = () => {}, searchQuery = $bindable(''), onsearch = () => {}, afterTopWords }: {
     filename: string;
     datasets?: { id: string; title: string; year: number }[];
     selectedDatasetId?: string;
     onselectDataset?: (event: Event) => void;
+    searchQuery?: string;
+    /** Runs with the trimmed query once typing settles. */
+    onsearch?: (query: string) => void;
     afterTopWords?: Snippet;
-  }>();
+  } = $props();
 
   let dataset = $state<Dataset | null>(null);
   let loading = $state(true);
   let error = $state<string | null>(null);
-  let searchQuery = $state('');
-  let appliedSearchQuery = $state('');
+  // A query from the address bar applies at once, without a flash of the whole list.
+  let appliedSearchQuery = $state(untrack(() => normalizeWordQuery(searchQuery)));
   let searchPending = $state(false);
   let selectedTypes = $state<string[]>([]);
   let sortKey = $state<WordSortKey>('frequency');
@@ -55,11 +60,14 @@
   let sourceFrequency = $derived(rankedWords.reduce((sum, word) => sum + word.frequency, 0));
 
   // The totals line describes a search or filter; the headline note already gives the whole source.
-  let filtering = $derived(appliedSearchQuery.trim() !== '' || selectedTypes.length > 0);
+  let filtering = $derived(appliedSearchQuery !== '' || selectedTypes.length > 0);
+
+  let hiddenByTypes = $derived(filteredWords.length === 0 && selectedTypes.length > 0
+    && filterWords(rankedWords, appliedSearchQuery).length > 0);
 
   // A whole-word match can be carried to the research pages; a partial query cannot.
   let exactMatch = $derived.by(() => {
-    const query = appliedSearchQuery.trim().toLocaleLowerCase('lt-LT');
+    const query = appliedSearchQuery.toLocaleLowerCase('lt-LT');
     return query ? filteredWords.find((word) => word.word.toLocaleLowerCase('lt-LT') === query) : undefined;
   });
 
@@ -128,25 +136,26 @@
     };
   });
 
-  // Filters describe a dataset-specific exploration. Keeping them when the
-  // source changes can make a valid dataset look empty.
+  // The query and the order carry over to another source. Part-of-speech tags
+  // do not: each source has its own tagset, so an old filter could empty the list.
   $effect(() => {
     if (!filename) return;
-    searchQuery = '';
-    appliedSearchQuery = '';
-    searchPending = false;
     selectedTypes = [];
-    sortKey = 'frequency';
-    sortAsc = false;
+    if (untrack(() => sortKey) === 'type') {
+      sortKey = 'frequency';
+      sortAsc = false;
+    }
     currentPage = 1;
   });
 
   $effect(() => {
-    const query = searchQuery;
+    const query = normalizeWordQuery(searchQuery);
     searchPending = query !== appliedSearchQuery;
+    if (!searchPending) return;
     const timer = window.setTimeout(() => {
       appliedSearchQuery = query;
       searchPending = false;
+      onsearch(query);
     }, 150);
     return () => window.clearTimeout(timer);
   });
@@ -202,6 +211,15 @@
   {/if}
   {#if searchPending}
     <p class="note wide" role="status" aria-live="polite">{t('updatingResults')}</p>
+  {:else if dataset && filtering && filteredWords.length === 0}
+    <!-- No totals here: a word missing from the list has no measured zero. -->
+    <div class="wide">
+      {#if hiddenByTypes}
+        <p class="notice empty-state" role="status">Tarp pasirinktų kalbos dalių „{appliedSearchQuery}“ nerasta. Išvalykite kalbos dalies filtrą ir pamatysite kitus atitikmenis.</p>
+      {:else}
+        <WordNotFound word={appliedSearchQuery} title={`Žodis „${appliedSearchQuery}“ šiame sąraše nerastas.`} current="sarasas">{#if dataset.entryKind === 'lemma'}Sąraše pateikiamos lemos, t.&nbsp;y. pagrindinės žodžių formos, pvz., „namas“, o ne „namo“.{' '}{/if}Tai nereiškia, kad žodžio nėra lietuvių kalboje.</WordNotFound>
+      {/if}
+    </div>
   {:else if dataset && filtering}
     <p class="totals wide">
       <span>{t('entries')}: <strong>{formatNumber(filteredWords.length)}</strong></span>
@@ -211,7 +229,7 @@
     {#if exactMatch}
       <div class="wide stack">
         <p>{exactMatchReadout}</p>
-        <WordElsewhere word={exactMatch.word} />
+        <WordElsewhere word={exactMatch.word} current="sarasas" />
       </div>
     {/if}
   {/if}
@@ -232,33 +250,35 @@
     {@render afterTopWords?.()}
   {/if}
 
-  <section class="table-container stack" aria-labelledby="word-list-title">
-    <div class="section-head">
-      <SectionHeading id="word-list-title">{t('wordList')}</SectionHeading>
-      {#if sortedFilteredWords.length > 0}
-        <DownloadButton
-          words={sortedFilteredWords}
-          metadata={{ id: dataset.id, title: dataset.title, author: dataset.author, year: dataset.year }}
-          exploration={{ query: appliedSearchQuery, types: selectedTypes, sortKey, sortAsc }}
-        />
+  {#if sortedFilteredWords.length > 0 || !filtering}
+    <section class="table-container stack" aria-labelledby="word-list-title">
+      <div class="section-head">
+        <SectionHeading id="word-list-title">{t('wordList')}</SectionHeading>
+        {#if sortedFilteredWords.length > 0}
+          <DownloadButton
+            words={sortedFilteredWords}
+            metadata={{ id: dataset.id, title: dataset.title, author: dataset.author, year: dataset.year }}
+            exploration={{ query: appliedSearchQuery, types: selectedTypes, sortKey, sortAsc }}
+          />
+        {/if}
+      </div>
+      {#if sortedFilteredWords.length === 0}
+        <p class="notice empty-state" role="status" aria-live="polite">{t('noMatchingWords')}</p>
+      {:else}
+        <p class="note" role="status" aria-live="polite">{t('showingResults', { start: formatNumber(resultPage.start), end: formatNumber(resultPage.end), total: formatNumber(sortedFilteredWords.length) })}</p>
+        {#key filename}
+          <DataTable words={resultPage.items} {typeLabels} bind:sortKey bind:sortAsc />
+        {/key}
+        {#if resultPage.totalPages > 1}
+          <nav class="pagination" aria-label={t('pagination')}>
+            <button type="button" class="text-button" onclick={previousPage} disabled={resultPage.currentPage === 1}>{t('previousPage')}</button>
+            <span>{t('pageOf', { page: resultPage.currentPage, total: resultPage.totalPages })}</span>
+            <button type="button" class="text-button" onclick={nextPage} disabled={resultPage.currentPage === resultPage.totalPages}>{t('nextPage')}</button>
+          </nav>
+        {/if}
       {/if}
-    </div>
-    {#if sortedFilteredWords.length === 0}
-      <p class="notice empty-state" role="status" aria-live="polite">{t('noMatchingWords')}</p>
-    {:else}
-      <p class="note" role="status" aria-live="polite">{t('showingResults', { start: formatNumber(resultPage.start), end: formatNumber(resultPage.end), total: formatNumber(sortedFilteredWords.length) })}</p>
-      {#key filename}
-        <DataTable words={resultPage.items} {typeLabels} bind:sortKey bind:sortAsc />
-      {/key}
-      {#if resultPage.totalPages > 1}
-        <nav class="pagination" aria-label={t('pagination')}>
-          <button type="button" class="text-button" onclick={previousPage} disabled={resultPage.currentPage === 1}>{t('previousPage')}</button>
-          <span>{t('pageOf', { page: resultPage.currentPage, total: resultPage.totalPages })}</span>
-          <button type="button" class="text-button" onclick={nextPage} disabled={resultPage.currentPage === resultPage.totalPages}>{t('nextPage')}</button>
-        </nav>
-      {/if}
-    {/if}
-  </section>
+    </section>
+  {/if}
 
   <details>
     <summary>{t('aboutSource')}</summary>
