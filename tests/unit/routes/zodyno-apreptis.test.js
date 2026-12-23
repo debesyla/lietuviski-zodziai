@@ -106,7 +106,7 @@ it('restates the bars in a headline that follows the mode and is announced once'
 
   await user.click(getByLabelText('visus pavartojimus'));
   expect(container.querySelector('.headline-figure')).toHaveTextContent('95,2 %');
-  expect(sentence).toHaveTextContent('turinčioms DML6 įrašą tenka 95,2 % visų pavartojimų.');
+  expect(sentence).toHaveTextContent('turinčioms DML6 įrašą tenka 95,2 % šios grupės pavartojimų.');
   // The same region is updated, and the visible headline is not a live region itself.
   expect(status).toBeInTheDocument();
   expect(status.textContent).toBe(sentence.textContent);

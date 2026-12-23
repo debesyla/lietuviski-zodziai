@@ -132,7 +132,7 @@ describe('coverageReadout', () => {
       { minimum: 1000, maximum: null, value: 0.91933 }
     ], 'tokens');
     expect(plain(readout?.figure)).toBe('91,9 %');
-    expect(plain(readout?.text)).toBe('Tarp žodžių formų, kurios JCL pavartotos bent 1000 kartų, turinčioms DML6 įrašą tenka 91,9 % visų pavartojimų, o tarp pavartotų 1 kartą – 13,8 %.');
+    expect(plain(readout?.text)).toBe('Tarp žodžių formų, kurios JCL pavartotos bent 1000 kartų, turinčioms DML6 įrašą tenka 91,9 % šios grupės pavartojimų, o tarp pavartotų 1 kartą – 13,8 %.');
   });
 
   it('follows the band limits and makes no contrast with a single band', () => {

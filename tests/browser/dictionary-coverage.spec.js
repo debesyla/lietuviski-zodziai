@@ -28,7 +28,7 @@ test('the dictionary headline restates the bars in both modes', async ({ page })
 
   await page.getByLabel('visus pavartojimus').check();
   await expect(figure).not.toHaveText(formsFigure);
-  await expectHeadlineToMatchBars('visų pavartojimų');
+  await expectHeadlineToMatchBars('šios grupės pavartojimų');
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   expect(errors).toEqual([]);

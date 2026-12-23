@@ -141,6 +141,8 @@ function bandPhrase({ minimum, maximum }: CoverageRow) {
  * The dictionary share of the most frequent band next to the least frequent
  * one. Bands come in ascending order and are never averaged into one figure.
  * The dictionary answers for word forms, so the sentence says so in both modes.
+ * Each share is of its own band, so the uses sentence must not read as a share
+ * of every use in the corpus.
  */
 export function coverageReadout(rows: CoverageRow[], measure: CoverageMeasure): Readout | null {
   const top = rows[rows.length - 1];
@@ -149,7 +151,7 @@ export function coverageReadout(rows: CoverageRow[], measure: CoverageMeasure): 
   const figure = formatPercent(top.value);
   const [preposition, text] = measure === 'types'
     ? ['iš', `Iš skirtingų žodžių formų, kurios JCL pavartotos ${bandPhrase(top)}, DML6 įrašą turi ${figure}`]
-    : ['tarp', `Tarp žodžių formų, kurios JCL pavartotos ${bandPhrase(top)}, turinčioms DML6 įrašą tenka ${figure} visų pavartojimų`];
+    : ['tarp', `Tarp žodžių formų, kurios JCL pavartotos ${bandPhrase(top)}, turinčioms DML6 įrašą tenka ${figure} šios grupės pavartojimų`];
   const contrast = bottom ? `, o ${preposition} pavartotų ${bandPhrase(bottom)} – ${formatPercent(bottom.value)}` : '';
   return { figure, text: sentence(`${text}${contrast}`) };
 }
