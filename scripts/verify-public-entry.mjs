@@ -30,13 +30,6 @@ function expectIncludes(content, expected, filename) {
   }
 }
 
-// Their citations and the reviewed repository documents name no authors, so only the source repository is stated.
-const productsWithoutNamedCreators = new Set([
-  'zemriete-2025-lithuanian-homoforms',
-  'raskinis-2025-foreign-name-transliterations',
-  'birvinskaite-2026-lithuanian-basketball-slang'
-]);
-
 /** The prerendered catalogue describes every published product, and nothing else, as a schema.org Dataset. */
 async function verifyDatasetMarkup() {
   const filename = 'duomenu-katalogas.html';
@@ -64,12 +57,8 @@ async function verifyDatasetMarkup() {
       if (!entry[field]) throw invalid(`has no ${field}`);
     }
     if (!entry.license && !entry.conditionsOfAccess) throw invalid('has neither license nor conditionsOfAccess');
-    if (productsWithoutNamedCreators.has(product.id)) {
-      if (!entry.isBasedOn.provider) throw invalid('has neither creator nor source provider');
-    } else if (!entry.creator?.length) {
-      throw invalid('has no creator');
-    }
-    if (/dago/i.test(JSON.stringify(entry.creator ?? []))) throw invalid('names dago.lt as a creator');
+    if (!entry.creator?.length) throw invalid('has no creator');
+    if (/dago/i.test(JSON.stringify(entry.creator))) throw invalid('names dago.lt as a creator');
     for (const { contentUrl } of entry.distribution) {
       if (!contentUrl.startsWith(`${siteUrl}/`)) throw invalid(`links to ${contentUrl} outside the site`);
       await access(path.join(outputRoot, contentUrl.slice(siteUrl.length + 1)));

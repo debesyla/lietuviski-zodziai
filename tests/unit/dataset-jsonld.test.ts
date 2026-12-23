@@ -7,11 +7,16 @@ import { datasetCreators, datasetJsonLd, datasetJsonLdScript } from '../../src/l
 
 const staticRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../static');
 const readStatic = ((url: string) => readFile(path.join(staticRoot, url), 'utf8').then((body) => new Response(body))) as typeof fetch;
-const withoutNamedCreators = [
-  'zemriete-2025-lithuanian-homoforms',
-  'raskinis-2025-foreign-name-transliterations',
-  'birvinskaite-2026-lithuanian-basketball-slang'
-];
+// Authors of the CLARIN-LT records whose citation in the manifest names nobody or the wrong person.
+const creatorsFromSourceRecord: Record<string, string[]> = {
+  'utka-ccll2-war-ukraine-comparison': ['Virginijus Dadurkevičius'],
+  'zemriete-2025-lithuanian-homoforms': ['Miglė Žemrietė', 'Erika Rimkutė', 'Virginijus Dadurkevičius', 'Mindaugas Petkevičius'],
+  'raskinis-2025-foreign-name-transliterations': ['Gailius Raškinis'],
+  'birvinskaite-2026-lithuanian-basketball-slang': [
+    'Urtė Birvinskaitė', 'Viktorija Jarašiūnaitė', 'Ema Kasparavičiūtė', 'Jolanta Kovalevskaitė',
+    'Ema Musneckytė', 'Kamilė Stankūnaitė', 'Mantė Sutkutė', 'Kotryna Šimkūnaitė'
+  ]
+};
 
 let products: PublicDataProduct[];
 const entryFor = (id: string) => datasetJsonLd(products)['@graph'].find((entry) => entry['@id'].endsWith(`#product-${id}`))!;
@@ -32,29 +37,38 @@ describe('schema.org markup for the data catalogue', () => {
       // Google Dataset Search ignores descriptions shorter than 50 characters.
       expect(entry.description.length, product.id).toBeGreaterThanOrEqual(50);
       expect(entry.distribution[0].contentUrl).toBe(`http://127.0.0.1:4173/data-products/${product.id}/manifest.json`);
-      if (withoutNamedCreators.includes(product.id)) {
-        expect(entry, product.id).not.toHaveProperty('creator');
-        expect(entry.isBasedOn).toHaveProperty('provider.name', 'CLARIN-LT Repository');
-      } else {
-        expect(entry.creator?.length, product.id).toBeGreaterThan(0);
-      }
+      expect(entry.creator.length, product.id).toBeGreaterThan(0);
     }
   });
 
-  it('names exactly the authors at the start of each citation, in the same order', () => {
+  it('names exactly the authors of each citation, or of the source record where the citation has none', () => {
     for (const product of products) {
       const { citation } = product.provenance;
-      const names = datasetCreators[product.id]?.map((creator) =>
-        'familyName' in creator ? `${creator.familyName}, ${creator.givenName}` : creator.name) ?? [];
-      if (names.length === 0) {
-        expect(withoutNamedCreators).toContain(product.id);
+      const creators = datasetCreators[product.id];
+      if (product.id in creatorsFromSourceRecord) {
+        expect(creators.map((creator) => creator.name), product.id).toEqual(creatorsFromSourceRecord[product.id]);
         continue;
       }
+      const names = creators.map((creator) =>
+        'familyName' in creator ? `${creator.familyName}, ${creator.givenName}` : creator.name);
       // Everything before the year is the author list, once separators are normalised.
       const authors = citation.slice(0, citation.search(/ \d{4}\. /)).replace(/,? and /g, ', ').replaceAll('; ', ', ');
       expect(authors.replace(/\.$/, ''), product.id).toBe(names.join(', ').replace(/\.$/, ''));
     }
     expect(JSON.stringify(datasetCreators)).not.toMatch(/dago/i);
+  });
+
+  it('does not repeat a citation that credits the wrong author', () => {
+    for (const product of products) {
+      const entry = entryFor(product.id);
+      if (product.id !== 'utka-ccll2-war-ukraine-comparison') {
+        expect(entry).toHaveProperty('citation', product.provenance.citation);
+        continue;
+      }
+      expect(entry).not.toHaveProperty('citation');
+      // Once the source contract names the right author, drop the exception in dataset-jsonld.ts.
+      expect(product.provenance.citation).toMatch(/^Utka, A\. 2024\./);
+    }
   });
 
   it('keeps licence and permission text exact', async () => {
