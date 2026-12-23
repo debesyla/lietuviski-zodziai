@@ -264,8 +264,8 @@ function validateManifest(value: unknown, catalogEntry: DataProductCatalogEntry,
   };
 }
 
-async function fetchJson(url: string): Promise<unknown> {
-  const response = await fetch(url);
+async function fetchJson(url: string, fetcher: typeof fetch): Promise<unknown> {
+  const response = await fetcher(url);
   if (!response.ok) throw new Error(`Unable to load ${url}: ${response.status} ${response.statusText}`);
   return response.json();
 }
@@ -273,11 +273,12 @@ async function fetchJson(url: string): Promise<unknown> {
 /**
  * Returns public source facts for every collection from compact manifests only.
  * It deliberately never downloads a word-list or a data chunk.
+ * Prerendering passes SvelteKit's own fetch, which reads the static files.
  */
-export async function loadPublicDataProducts(): Promise<PublicDataProduct[]> {
-  const catalog = validateCatalog(await fetchJson(`${dataProductsRoot}catalog.json`));
+export async function loadPublicDataProducts(fetcher: typeof fetch = fetch): Promise<PublicDataProduct[]> {
+  const catalog = validateCatalog(await fetchJson(`${dataProductsRoot}catalog.json`, fetcher));
   return Promise.all(catalog.products.map(async (entry) => {
     const manifestUrl = `${dataProductsRoot}${entry.manifest}`;
-    return validateManifest(await fetchJson(manifestUrl), entry, manifestUrl);
+    return validateManifest(await fetchJson(manifestUrl, fetcher), entry, manifestUrl);
   }));
 }
