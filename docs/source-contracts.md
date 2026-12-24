@@ -229,5 +229,5 @@ similarity, or statistical-significance claims.
    samples.
 4. Update the visitor-facing metric and delivery rules before changing a public
    product configuration.
-5. Run `npm run source:verify`, `npm run products:build`,
+5. Run `npm run source:verify`, `npm run products:build`, `npm run lookups:build`,
    `npm run products:verify`, `npm run public:verify`, and the full project verification suite.
