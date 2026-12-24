@@ -88,7 +88,20 @@ const address = useWordQuery((word) => { query = word; void lookup(word); });
 - `isSingleWord` guards the lookup of a page that searches one word form.
 
 Each result announces one short sentence, its readout, through a persistent
-`.sr-only` status; the result itself is not a live region.
+`.sr-only` status; the result itself is not a live region. On the homepage the
+visible place line is that status.
+
+### Homepage views and random word
+
+- `Daiktavardžiai // Veiksmažodžiai // Būdvardžiai` under the top-words heading
+  set the `Kalbos dalis` filter to one code of the source's own tagset; the
+  active one is bold without an underline (`aria-pressed`), and pressing it
+  again shows all words. `$lib/word-views` lists the codes per source; a source
+  without parts of speech has no buttons.
+- `Atsitiktinis žodis` searches for one entry of the loaded source, like typing
+  it would. Every entry used at least 5 times is equally likely, and the hint
+  says so. It clears a part-of-speech filter that would hide the word.
+  `$lib/random-word` owns the rule.
 
 The dictionary page has no lookup. Its headline compares the most and least
 frequent bands of the chart below it, follows the `skirtingas formas / visus
