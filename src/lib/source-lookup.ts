@@ -134,9 +134,10 @@ export async function searchLookup(index: LookupIndex, query: string, unit: 'key
     if (index.buckets[bucket] > term && !index.buckets[bucket].startsWith(term)) break;
     const found: LookupMatch[] = [];
     for (const record of await loadBucket(index, bucket)) {
-      // A name can match by two of its words; the first key files it once.
+      // A name can match by two of its words; the first key files it once. A match
+      // by a key of a later bucket waits for that bucket, or it would jump the queue.
       const key = recordKeys(index.keyRule, index.keyFields.map((field) => String(record.values[field])))
-        .filter((candidate) => candidate.startsWith(term)).sort()[0];
+        .filter((candidate) => candidate.startsWith(term) && bucketFor(index.buckets, candidate) === bucket).sort()[0];
       if (key === undefined || seen.has(record.number)) continue;
       seen.add(record.number);
       found.push({ ...record, key });

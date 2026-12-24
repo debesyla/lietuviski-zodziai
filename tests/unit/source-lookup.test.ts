@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { searchForeignNames, FOREIGN_NAMES_ID } from '../../src/lib/foreign-names';
 import { HOMOFORMS_ID, homoformCsvRows, morphologyInWords, searchHomoforms } from '../../src/lib/homoforms';
 import { abbreviationsIn, MORPHEMIC_DICTIONARY_ID, morphemes, searchMorphemicDictionary } from '../../src/lib/morphemic-dictionary';
+import { recordKeys } from '../../src/lib/lookup-keys';
 import { specialistCollections } from '../../src/lib/research-tools';
 import { clearLookupCache, groupByKey, loadLookupIndex, searchLookup, sourceLines } from '../../src/lib/source-lookup';
 
@@ -114,6 +115,23 @@ it('reads on into the next files when a prefix crosses them', async () => {
   for (const { file } of chunks) for (const [form] of JSON.parse(await readFile(`${root}/${file}`, 'utf8')).records) if (form.toLowerCase().startsWith(prefix)) expected += 1;
   expect(exact.length + matches.length).toBe(expected);
   expect(buckets().length).toBeGreaterThan(1);
+});
+
+it('stops at the first name pairs by key, also where a pair is filed in a later file too', async () => {
+  const index = await loadLookupIndex(FOREIGN_NAMES_ID);
+  const root = `static/data-products/${FOREIGN_NAMES_ID}/views/source-name-pairs`;
+  const { chunks } = JSON.parse(await readFile(`${root}/index.json`, 'utf8'));
+  const pairs: [string, string, number][] = [];
+  for (const { file } of chunks) pairs.push(...JSON.parse(await readFile(`${root}/${file}`, 'utf8')).records);
+  for (const term of ['br', 'di', 'cam']) {
+    const expected = pairs.flatMap(([first, second], position) => {
+      const key = recordKeys('name', [first, second]).filter((candidate) => candidate.startsWith(term)).sort()[0];
+      return key && key !== term ? [{ key, number: position + 1 }] : [];
+    }).sort((left, right) => left.key === right.key ? left.number - right.number : left.key < right.key ? -1 : 1);
+    const { prefix, truncated } = await searchLookup(index, term, 'record');
+    expect(prefix.map(({ key, number }) => ({ key, number })), term).toEqual(expected.slice(0, 100));
+    expect(truncated).toBe(expected.length > 100);
+  }
 });
 
 it('finds nothing for an unknown or empty query', async () => {
