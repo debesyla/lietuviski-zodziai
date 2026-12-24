@@ -12,6 +12,7 @@ const pages = [
   { path: 'sintakse?q=kalba', profile: '**/data-products/**', message: 'Nepavyko įkelti sintaksės duomenų.', done: (page) => page.getByRole('heading', { name: 'Sakinių kontekstai: kalba' }) },
   { path: 'zodyno-apreptis', profile: '**/data-products/**', message: 'Nepavyko įkelti aprėpties duomenų.', done: (page) => page.getByRole('heading', { name: 'Rasta DML6 pagal dažnumą' }) },
   { path: 'krepsinio-zargonas?q=trajakas', profile: '**/data-products/**', message: 'Nepavyko įkelti krepšinio žargono.', done: (page) => page.getByRole('heading', { name: 'trajakas', exact: true }) },
+  { path: 'kiti-sarasai?source=matas', profile: '**/top-words/**', message: 'Nepavyko įkelti dažniausių žodžių.', done: (page) => page.getByRole('heading', { name: 'Dažniausios MATAS lemos' }) },
   { path: 'duomenu-katalogas', profile: '**/data-products/**', message: 'Nepavyko įkelti katalogo.', done: (page) => page.getByText('Tyrinėti naršyklėje') }
 ];
 

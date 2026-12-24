@@ -16,6 +16,10 @@ rule and are capped at 64 code points; the reviewed outputs currently have a
 maximum of 27. The same verifier runs inside `npm run public:verify` and
 therefore in pull-request CI.
 
+The top list at `static/top-words/seimas.json`, shown at `/kiti-sarasai`, repeats
+the first rows of the approved lemma view and adds only corpus-wide totals. The
+same verifier checks its fields and rows.
+
 Source-author names in the citation are required CC BY attribution. They do
 not identify corpus speakers and are not record fields. A word or surname that
 occurs in a corpus-wide frequency row is likewise an unattributed aggregate

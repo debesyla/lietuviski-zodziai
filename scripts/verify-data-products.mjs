@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { verifyTopWords } from './top-words.mjs';
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const defaultStaticRoot = path.join(repositoryRoot, 'static');
@@ -1789,7 +1790,11 @@ if (isMainModule) {
   try {
     const options = parseArguments(process.argv.slice(2));
     if (options.help) console.log(usage());
-    else console.log(JSON.stringify(await verifyDataProducts(options), null, 2));
+    else {
+      const products = await verifyDataProducts(options);
+      const topWordLists = await verifyTopWords({ staticRoot: options.staticRoot, productsRoot: options.outputRoot });
+      console.log(JSON.stringify({ ...products, topWordLists }, null, 2));
+    }
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;

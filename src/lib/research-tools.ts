@@ -6,8 +6,12 @@ import { base } from '$app/paths';
 export type ResearchPage = {
   id: string;
   path: string;
-  /** The published data product the page explores, as listed in the data catalogue. */
-  productId: string;
+  /**
+   * The published data product the page explores, which the catalogue then names
+   * by the page's question. Null when one page covers several products: they
+   * keep their own names there and link to their part of the page.
+   */
+  productId: string | null;
   question: string;
   /** Short lowercase name for the page <title>. */
   pageTitle: string;
@@ -87,10 +91,10 @@ export const researchTools: ResearchTool[] = [
 ];
 
 /**
- * Pages about one specialist collection. They get a homepage card and the
+ * Pages about specialist collections. They get a homepage card and the
  * catalogue title link and belong to the "Žodžiai" section, but not to the
  * section menu, which is full, nor to the "kitur" links: they hold only the
- * entries of their own collection.
+ * entries of their own collections.
  */
 export const specialistCollections: ResearchPage[] = [
   {
@@ -103,6 +107,16 @@ export const specialistCollections: ResearchPage[] = [
     source: 'Krepšinio žargono duomenų bazė',
     unit: null,
     example: 'plytų vakarėlis'
+  },
+  {
+    id: 'kiti-sarasai',
+    path: '/kiti-sarasai',
+    productId: null,
+    question: 'Kokie žodžiai dažniausi Seime, Delfi.lt ir kitur?',
+    pageTitle: 'dažniausi žodžiai Seime ir Delfi.lt',
+    description: 'Po 50 dažniausių įrašų iš keturių atskirų sąrašų. Kiekvienas turi savo vienetą ir šaltinį.',
+    source: 'Seimo kalbos, Delfi.lt, MATAS, CCLL',
+    unit: null
   }
 ];
 

@@ -9,7 +9,8 @@ export const publicRoutes = [
   'zanru-profilis',
   'blkt-profilis',
   'sintakse',
-  'krepsinio-zargonas'
+  'krepsinio-zargonas',
+  'kiti-sarasai'
 ] as const;
 
 function normalizePublicSiteUrl(value?: string) {
@@ -38,6 +39,7 @@ export function createSite(publicSiteUrl?: string) {
     blktProfileUrl: `${url}/blkt-profilis`,
     syntaxExplorerUrl: `${url}/sintakse`,
     basketballSlangUrl: `${url}/krepsinio-zargonas`,
+    topListsUrl: `${url}/kiti-sarasai`,
     socialImageUrl: `${url}/social-preview-v3.png`,
     description: 'Kurie lietuvių kalbos žodžiai vartojami dažniausiai, kaip jie keitėsi nuo 1922 m. ir kur jie dažnesni – romanuose ar spaudoje? Vieši tekstynų duomenys ir CSV.'
   } as const;
