@@ -235,4 +235,109 @@ describe('DataLoader', () => {
       expect(getByText('previousPage')).toBeInTheDocument();
     });
   });
+
+  describe('views and the random word', () => {
+    const source = {
+      ...mockDataset,
+      id: 'utka-2018-lemmatized-totals',
+      provenance: { partOfSpeech: { name: 'Test', labels: { bdv: 'Būdvardis', dkt: 'Daiktavardis', vksm: 'Veiksmažodis' } } },
+      words: [
+        { word: 'būti', type: 'vksm', frequency: 50 },
+        { word: 'darbas', type: 'dkt', frequency: 20 },
+        { word: 'naujas', type: 'bdv', frequency: 10 },
+        { word: 'retas', type: 'bdv', frequency: 4 }
+      ]
+    };
+    const topWords = (container) => [...container.querySelectorAll('[role="listitem"]')].map((item) => item.getAttribute('aria-label') ?? item.textContent);
+
+    it('keeps the view buttons and the part-of-speech checkboxes in step', async () => {
+      loadDataset.mockResolvedValue(source);
+      const { container, findByRole, getByRole, getByLabelText } = render(DataLoader, { filename: 'test.json' });
+      const nouns = await findByRole('button', { name: 'Daiktavardžiai' });
+      const verbs = getByRole('button', { name: 'Veiksmažodžiai' });
+      const nounBox = getByLabelText('Daiktavardis (dkt)');
+      const verbBox = getByLabelText('Veiksmažodis (vksm)');
+      const pressed = () => [nouns, verbs].map((button) => button.getAttribute('aria-pressed'));
+      expect(pressed()).toEqual(['false', 'false']);
+
+      nouns.click();
+      await waitFor(() => expect(pressed()).toEqual(['true', 'false']));
+      expect(nounBox).toBeChecked();
+      expect(topWords(container)[0]).toContain('darbas');
+
+      verbs.click();
+      await waitFor(() => expect(pressed()).toEqual(['false', 'true']));
+      expect(nounBox).not.toBeChecked();
+      expect(verbBox).toBeChecked();
+
+      // Two parts of speech are no single view.
+      nounBox.click();
+      await waitFor(() => expect(pressed()).toEqual(['false', 'false']));
+      verbBox.click();
+      await waitFor(() => expect(pressed()).toEqual(['true', 'false']));
+
+      nouns.click();
+      await waitFor(() => expect(pressed()).toEqual(['false', 'false']));
+      expect(nounBox).not.toBeChecked();
+    });
+
+    it('resets the view with the source and hides the buttons without parts of speech', async () => {
+      loadDataset.mockImplementation((filename) => Promise.resolve(filename === 'plain.json'
+        ? { ...mockDataset, id: 'petkevicius-2025-ccll-lemmas', words: [{ word: 'ir', frequency: 9 }] }
+        : source));
+      const { findByRole, queryByRole, getByText, rerender } = render(DataLoader, { filename: 'test.json' });
+      (await findByRole('button', { name: 'Daiktavardžiai' })).click();
+      await rerender({ filename: 'plain.json' });
+      await waitFor(() => expect(getByText('showingResults:1/1/1')).toBeInTheDocument());
+      expect(queryByRole('button', { name: 'Daiktavardžiai' })).toBeNull();
+      await rerender({ filename: 'test.json' });
+      expect(await findByRole('button', { name: 'Daiktavardžiai' })).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('keeps the pressed view reachable when it hides every match', async () => {
+      loadDataset.mockResolvedValue(source);
+      const { findByRole, getByRole, container } = render(DataLoader, { filename: 'test.json', searchQuery: 'darbas' });
+      const verbs = await findByRole('button', { name: 'Veiksmažodžiai' });
+      verbs.click();
+      await waitFor(() => expect(container.querySelector('.empty-state')).toBeInTheDocument());
+      expect(getByRole('button', { name: 'Veiksmažodžiai' })).toBe(verbs);
+      expect(container.querySelector('svg')).toBeNull();
+      verbs.click();
+      await waitFor(() => expect(container.querySelector('.empty-state')).toBeNull());
+    });
+
+    it('searches for a random word, announces it and drops a filter that would hide it', async () => {
+      loadDataset.mockResolvedValue(source);
+      const onsearch = vi.fn();
+      let value = 0.99;
+      const { findByRole, getByRole, getByText, getByLabelText } = render(DataLoader, { filename: 'test.json', onsearch, random: () => value });
+      const nouns = await findByRole('button', { name: 'Daiktavardžiai' });
+      const button = getByRole('button', { name: 'Atsitiktinis žodis' });
+      expect(button).toHaveAccessibleDescription('iš pavartotų bent 5 kartus');
+      nouns.click();
+      await waitFor(() => expect(nouns).toHaveAttribute('aria-pressed', 'true'));
+
+      // "retas" has 4 uses, so the last candidate is "naujas".
+      button.click();
+      expect(onsearch).toHaveBeenLastCalledWith('naujas');
+      await waitFor(() => expect(getByText(/^„naujas“ – vieta pagal dažnumą: 3 iš 4\./)).toHaveAttribute('role', 'status'));
+      expect(getByLabelText('Daiktavardis (dkt)')).not.toBeChecked();
+
+      // A filter that already shows the word stays.
+      getByRole('button', { name: 'Veiksmažodžiai' }).click();
+      value = 0;
+      await waitFor(() => expect(getByLabelText('Veiksmažodis (vksm)')).toBeChecked());
+      button.click();
+      await waitFor(() => expect(getByText(/^„būti“ – vieta/)).toBeInTheDocument());
+      expect(getByLabelText('Veiksmažodis (vksm)')).toBeChecked();
+      expect(onsearch).toHaveBeenCalledTimes(2);
+    });
+
+    it('offers no random word when no entry is used often enough', async () => {
+      loadDataset.mockResolvedValue({ ...source, words: [{ word: 'retas', type: 'bdv', frequency: 4 }] });
+      const { findByRole, getByRole } = render(DataLoader, { filename: 'test.json' });
+      await findByRole('button', { name: 'Daiktavardžiai' });
+      expect(getByRole('button', { name: 'Atsitiktinis žodis' })).toBeDisabled();
+    });
+  });
 });
