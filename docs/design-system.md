@@ -125,3 +125,10 @@ tables scroll inside `TableScroll`.
   observed, never zero.
 - The homepage table keeps each word's rank in the whole dataset, so a search
   does not renumber results. Charts rank within the active filters.
+- Raw counts from different sources are never compared, summed or ranked
+  together, and no score combines sources. A comparison uses rates the source
+  itself supports, and names each source.
+- A lemma is never turned into a word form, or the reverse, without saying so.
+- Words used once are `ilgosios uodegos pavyzdžiai`, never `rečiausi žodžiai`.
+- A statement about a whole source is computed from the complete data, never
+  from the rows on screen.
