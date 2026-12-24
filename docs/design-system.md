@@ -67,6 +67,10 @@ link opens the same word. Only a `?q=` on load triggers a data request. Each
 result announces one short sentence, its readout, through a persistent
 `.sr-only` status; the result itself is not a live region.
 
+The dictionary page has no lookup. Its headline compares the most and least
+frequent bands of the chart below it, follows the `skirtingas formas / visus
+pavartojimus` switch, and is announced the same way on load and on each switch.
+
 Shared CSS classes: `.stack`, `.sections`, `.section-head` (heading plus an action on one
 line), `.note` (secondary text), `.notice` and `.notice.error` (left-ruled
 messages, as in the dago.lt tools), `.facts` (label and value grid),

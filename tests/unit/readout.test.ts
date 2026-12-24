@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { namedPairSentence, pairReadout, spreadReadout, timesPhrase, unobservedReferenceReadout } from '../../src/lib/readout';
+import { coverageReadout, formatPercent, namedPairSentence, pairReadout, spreadReadout, timesPhrase, unobservedReferenceReadout } from '../../src/lib/readout';
 
 const genre = (label: string) => `žanre „${label}“`;
 
@@ -109,5 +109,44 @@ describe('timesPhrase', () => {
     expect(timesPhrase(15)).toBe('15 kartų');
     expect(timesPhrase(21)).toBe('21 kartą');
     expect(timesPhrase(1068.4)).toBe('1068 kartus');
+  });
+});
+
+describe('coverageReadout', () => {
+  // Intl puts a no-break space before the percent sign.
+  const plain = (text?: string) => text?.replaceAll('\u00a0', ' ');
+
+  it('contrasts the most and least frequent bands for different forms', () => {
+    const readout = coverageReadout([
+      { minimum: 1, maximum: 1, value: 0.13778 },
+      { minimum: 2, maximum: 999, value: 0.42 },
+      { minimum: 1000, maximum: null, value: 0.80531 }
+    ], 'types');
+    expect(plain(readout?.figure)).toBe('80,5 %');
+    expect(plain(readout?.text)).toBe('Iš skirtingų žodžių formų, kurios JCL pavartotos bent 1000 kartų, DML6 įrašą turi 80,5 %, o iš pavartotų 1 kartą – 13,8 %.');
+  });
+
+  it('names uses as the counted unit in the other mode', () => {
+    const readout = coverageReadout([
+      { minimum: 1, maximum: 1, value: 0.13778 },
+      { minimum: 1000, maximum: null, value: 0.91933 }
+    ], 'tokens');
+    expect(plain(readout?.figure)).toBe('91,9 %');
+    expect(plain(readout?.text)).toBe('Tarp žodžių formų, kurios JCL pavartotos bent 1000 kartų, turinčioms DML6 įrašą tenka 91,9 % šios grupės pavartojimų, o tarp pavartotų 1 kartą – 13,8 %.');
+  });
+
+  it('follows the band limits and makes no contrast with a single band', () => {
+    expect(coverageReadout([
+      { minimum: 2, maximum: 4, value: 0.2 },
+      { minimum: 21, maximum: null, value: 0.5 }
+    ], 'types')?.text).toMatch(/bent 21 kartą, .* o iš pavartotų 2–4 kartus – /);
+    expect(plain(coverageReadout([{ minimum: 1, maximum: null, value: 0.5 }], 'types')?.text))
+      .toBe('Iš skirtingų žodžių formų, kurios JCL pavartotos bent 1 kartą, DML6 įrašą turi 50 %.');
+    expect(coverageReadout([], 'types')).toBeNull();
+  });
+
+  it('does not round a tiny share to zero', () => {
+    expect(formatPercent(0.0001)).toBe('<0,1 %');
+    expect(plain(formatPercent(0))).toBe('0 %');
   });
 });
