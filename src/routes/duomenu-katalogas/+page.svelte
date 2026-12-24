@@ -1,24 +1,27 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import SectionHeading from '../../components/SectionHeading.svelte';
+  import LoadError from '../../components/LoadError.svelte';
   import PageMeta from '../../components/PageMeta.svelte';
   import { base } from '$app/paths';
   import { datasetDescription, datasetLimitation, datasetTitle } from '$lib/dataset-labels';
   import { loadPublicDataProducts, type PublicDataProduct } from '$lib/publication';
   import { site } from '$lib/site';
-  import { researchTools } from '$lib/research-tools';
+  import { researchPages } from '$lib/research-tools';
 
   type PrimaryAction = { href: string; label: string } | null;
   const homeUrl = `${base}/`;
   const explorerOrder = [
     'utka-2018-lemmatized-totals', 'dadurkevicius-2020-jcl-lemmas', 'petkevicius-2025-ccll-lemmas',
     'dadurkevicius-dml6-vs-jcl-comparison', 'utka-ccll2-war-ukraine-comparison',
-    'utka-ccll-wordforms', 'vssa-2026-blkt-wordform-profile', 'rimkute-2019-alksnis-syntactic-context'
+    'utka-ccll-wordforms', 'vssa-2026-blkt-wordform-profile', 'rimkute-2019-alksnis-syntactic-context',
+    'birvinskaite-2026-lithuanian-basketball-slang'
   ];
 
   let products = $state<PublicDataProduct[]>([]);
   let loading = $state(true);
   let error = $state<string | null>(null);
+  let loadAttempt = $state(0);
   let groups = $derived([
     { id: 'explore', title: 'Tyrinėti naršyklėje', products: products.filter(product => explorerAction(product)).sort((a, b) => explorerRank(a) - explorerRank(b)) },
     { id: 'json', title: 'Rinkiniai JSON formatu', products: products.filter(product => product.publication.status === 'published' && !explorerAction(product)).sort((a, b) => displayTitle(a).localeCompare(displayTitle(b), 'lt')) },
@@ -27,7 +30,7 @@
 
   // A product with its own research page is named by that page's question, as in the menu and the homepage cards.
   function displayTitle(product: PublicDataProduct) {
-    return researchTools.find((tool) => tool.productId === product.id)?.question ?? datasetTitle(product.id, product.title);
+    return researchPages.find((tool) => tool.productId === product.id)?.question ?? datasetTitle(product.id, product.title);
   }
   function description(product: PublicDataProduct) { return datasetDescription(product.id, product.publication.scope); }
   function explorerRank(product: PublicDataProduct) { const index = explorerOrder.indexOf(product.id); return index < 0 ? explorerOrder.length : index; }
@@ -66,6 +69,10 @@
       'vssa-2026-blkt-wordform-profile': {
         href: `${base}/blkt-profilis`,
         label: 'Tyrinėti BLKT žodžio profilį'
+      },
+      'birvinskaite-2026-lithuanian-basketball-slang': {
+        href: `${base}/krepsinio-zargonas`,
+        label: 'Naršyti krepšinio žargoną'
       }
     };
 
@@ -74,6 +81,9 @@
 
   $effect(() => {
     let cancelled = false;
+    loadAttempt;
+    loading = true;
+    error = null;
     loadPublicDataProducts().then((loadedProducts) => {
       if (cancelled) return;
       products = loadedProducts;
@@ -105,10 +115,7 @@
   {#if loading}
     <p class="note" role="status">Kraunami rinkiniai…</p>
   {:else if error}
-    <div class="notice error" role="alert">
-      <p><strong>Nepavyko įkelti katalogo.</strong></p>
-      <p>Pabandykite atnaujinti puslapį.</p>
-    </div>
+    <LoadError title="Nepavyko įkelti katalogo." detail={error} onretry={() => loadAttempt += 1} />
   {:else if groups.length === 0}
     <p role="status">Rinkinių nėra.</p>
   {:else}

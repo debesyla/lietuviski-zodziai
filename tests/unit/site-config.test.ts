@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeBasePath, normalizeSiteUrl } from '../../scripts/site-config.mjs';
+import { normalizeBasePath, normalizeSiteUrl, withNotFoundPage } from '../../scripts/site-config.mjs';
 import { createSite, publicRoutes } from '../../src/lib/site';
 
 describe('portable site configuration', () => {
@@ -22,6 +22,16 @@ describe('portable site configuration', () => {
     expect(() => normalizeSiteUrl('file:///tmp/site')).toThrow(/http or https/);
   });
 
+  it('names the 404 page under the configured base path and keeps the rewrite rules', () => {
+    const rules = 'RewriteEngine On\nRewriteRule ^ - [L]\n';
+    expect(withNotFoundPage(rules)).toMatch(/\nErrorDocument 404 \/404\.html\n$/);
+    const configured = withNotFoundPage(rules, '/zodziai');
+    expect(configured.startsWith(rules)).toBe(true);
+    expect(configured).toMatch(/\nErrorDocument 404 \/zodziai\/404\.html\n$/);
+    expect(() => withNotFoundPage(rules, '/a b')).toThrow(/BASE_PATH/);
+    expect(() => withNotFoundPage(rules, '/a\nDeny from all')).toThrow(/BASE_PATH/);
+  });
+
   it('builds every public metadata URL from one configured base URL', () => {
     const configured = createSite('https://zodziai.example.test/app/');
     expect(configured.homeUrl).toBe('https://zodziai.example.test/app/');
@@ -30,5 +40,7 @@ describe('portable site configuration', () => {
     expect(configured.socialImageUrl).toBe('https://zodziai.example.test/app/social-preview-v3.png');
     expect(publicRoutes).toContain('zanru-profilis');
     expect(publicRoutes).toContain('sintakse');
+    expect(publicRoutes).toContain('krepsinio-zargonas');
+    expect(configured.basketballSlangUrl).toBe('https://zodziai.example.test/app/krepsinio-zargonas');
   });
 });

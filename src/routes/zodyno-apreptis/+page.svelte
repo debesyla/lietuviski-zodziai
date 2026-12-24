@@ -2,6 +2,7 @@
   import SectionHeading from '../../components/SectionHeading.svelte';
   import RateBars from '../../components/RateBars.svelte';
   import Headline from '../../components/Headline.svelte';
+  import LoadError from '../../components/LoadError.svelte';
   import PageMeta from '../../components/PageMeta.svelte';
   import TableScroll from '../../components/TableScroll.svelte';
   import {
@@ -32,6 +33,7 @@
 
   let profile = $state<Dml6CoverageProfile | null>(null);
   let error = $state<string | null>(null);
+  let loadAttempt = $state(0);
   let loading = $state(true);
   let measure = $state<CoverageMeasure>('types');
   let selection = $state<{ bandId: string; coverageCode: number } | null>(null);
@@ -118,6 +120,9 @@
 
   $effect(() => {
     let cancelled = false;
+    loadAttempt;
+    loading = true;
+    error = null;
     loadDml6CoverageProfile().then((loaded) => {
       if (cancelled) return;
       profile = loaded;
@@ -152,10 +157,7 @@
   {#if loading}
     <p class="note" role="status" aria-live="polite">Kraunama aprėpties suvestinė…</p>
   {:else if error}
-    <div class="notice error" role="alert">
-      <p><strong>Nepavyko įkelti aprėpties duomenų.</strong></p>
-      <p>{error}</p>
-    </div>
+    <LoadError title="Nepavyko įkelti aprėpties duomenų." detail={error} onretry={() => loadAttempt += 1} />
   {:else if profile}
     <fieldset class="measure">
       <legend>Skaičiuoti</legend>
@@ -229,7 +231,7 @@
           {#if drilldownLoading}
             <p class="note" role="status">Kraunami pavyzdžiai…</p>
           {:else if drilldownError}
-            <p class="notice error" role="alert">{drilldownError}</p>
+            <LoadError title="Nepavyko įkelti pavyzdžių." detail={drilldownError} onretry={() => void showExamples(selectedBand!.id, selectedCategory!.coverageCode)} />
           {:else if drilldown}
             <ol class="examples">
               {#each drilldown.records as record}

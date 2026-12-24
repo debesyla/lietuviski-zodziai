@@ -392,6 +392,16 @@ function activeLookupWorker() {
 }
 
 async function lookupRecordInBucket(profile: CcllGenreProfile, descriptor: LookupBucketDescriptor, word: string) {
+  try {
+    return await findRecordInBucket(profile, descriptor, word);
+  } catch (error) {
+    // The text is cached before it is checked, so a damaged file must not fail every later attempt.
+    bucketTextPromises.delete(`${profileDirectory}${descriptor.file}`);
+    throw error;
+  }
+}
+
+async function findRecordInBucket(profile: CcllGenreProfile, descriptor: LookupBucketDescriptor, word: string) {
   const text = await loadLookupBucketText(descriptor);
   const worker = activeLookupWorker();
   if (!worker) return fallbackLookupRecord(profile, descriptor, text, word) ?? null;

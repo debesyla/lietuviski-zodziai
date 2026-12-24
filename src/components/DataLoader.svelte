@@ -7,6 +7,8 @@
   import type { WordSortKey } from '$lib/utils';
   import { t } from '$lib/translations';
   import { normalizeWordQuery } from '$lib/word-query';
+  import { wordViews } from '$lib/word-views';
+  import { findExactMatch, pickRandomWord, randomWordCandidates, RANDOM_WORD_MIN_FREQUENCY } from '$lib/random-word';
   import SectionHeading from './SectionHeading.svelte';
   import SearchBar from './SearchBar.svelte';
   import DataTable from './DataTable.svelte';
@@ -14,9 +16,10 @@
   import FrequencyDashboard from './FrequencyDashboard.svelte';
   import WordElsewhere from './WordElsewhere.svelte';
   import WordNotFound from './WordNotFound.svelte';
+  import LoadError from './LoadError.svelte';
   import Headline from './Headline.svelte';
 
-  let { filename, datasets = [], selectedDatasetId = '', onselectDataset = () => {}, searchQuery = $bindable(''), onsearch = () => {}, afterTopWords }: {
+  let { filename, datasets = [], selectedDatasetId = '', onselectDataset = () => {}, searchQuery = $bindable(''), onsearch = () => {}, random = Math.random, afterTopWords }: {
     filename: string;
     datasets?: { id: string; title: string; year: number }[];
     selectedDatasetId?: string;
@@ -24,12 +27,15 @@
     searchQuery?: string;
     /** Runs with the trimmed query once typing settles. */
     onsearch?: (query: string) => void;
+    /** Random numbers from 0 up to 1 for the random word; tests pass their own. */
+    random?: () => number;
     afterTopWords?: Snippet;
   } = $props();
 
   let dataset = $state<Dataset | null>(null);
   let loading = $state(true);
   let error = $state<string | null>(null);
+  let loadAttempt = $state(0);
   // A query from the address bar applies at once, without a flash of the whole list.
   let appliedSearchQuery = $state(untrack(() => normalizeWordQuery(searchQuery)));
   let searchPending = $state(false);
@@ -66,10 +72,7 @@
     && filterWords(rankedWords, appliedSearchQuery).length > 0);
 
   // A whole-word match can be carried to the research pages; a partial query cannot.
-  let exactMatch = $derived.by(() => {
-    const query = appliedSearchQuery.toLocaleLowerCase('lt-LT');
-    return query ? filteredWords.find((word) => word.word.toLocaleLowerCase('lt-LT') === query) : undefined;
-  });
+  let exactMatch = $derived(findExactMatch(filteredWords, appliedSearchQuery));
 
   // Words with the same frequency share their places, so a tie reads as a range
   // ("25398–41977") rather than an arbitrary single rank.
@@ -104,6 +107,33 @@
     return description.endsWith('.') ? description : `${description}.`;
   }
 
+  // The views only set the part-of-speech filter, so they and its checkboxes stay in step.
+  let views = $derived(dataset ? wordViews(dataset.id) : []);
+  let activeView = $derived(selectedTypes.length === 1 ? selectedTypes[0] : undefined);
+
+  function toggleView(type: string) {
+    selectedTypes = activeView === type ? [] : [type];
+  }
+
+  let randomCandidates = $derived(randomWordCandidates(rankedWords));
+  // The most frequent entry decides whether there is anything to pick from.
+  let canPickRandom = $derived((rankedWords[0]?.frequency ?? 0) >= RANDOM_WORD_MIN_FREQUENCY);
+
+  function showRandomWord() {
+    const pick = pickRandomWord(randomCandidates, random, normalizeWordQuery(searchQuery));
+    if (!pick) return;
+    if (selectedTypes.length > 0 && !(pick.type && selectedTypes.includes(pick.type))) clearFilters();
+    searchQuery = pick.word;
+    // A finished word needs no typing pause.
+    applySearch(pick.word);
+  }
+
+  function applySearch(query: string) {
+    appliedSearchQuery = query;
+    searchPending = false;
+    onsearch(query);
+  }
+
   function clearFilters() {
     selectedTypes = [];
   }
@@ -118,6 +148,7 @@
 
   $effect(() => {
     let cancelled = false;
+    loadAttempt;
     loading = true;
     error = null;
     dataset = null;
@@ -152,11 +183,7 @@
     const query = normalizeWordQuery(searchQuery);
     searchPending = query !== appliedSearchQuery;
     if (!searchPending) return;
-    const timer = window.setTimeout(() => {
-      appliedSearchQuery = query;
-      searchPending = false;
-      onsearch(query);
-    }, 150);
+    const timer = window.setTimeout(() => applySearch(query), 150);
     return () => window.clearTimeout(timer);
   });
 
@@ -209,6 +236,10 @@
       </div>
     </details>
   {/if}
+  <p class="note wide random-word">
+    <button type="button" class="text-button" onclick={showRandomWord} disabled={!canPickRandom} aria-describedby="random-word-rule">Atsitiktinis žodis</button>
+    <span id="random-word-rule">iš pavartotų bent {RANDOM_WORD_MIN_FREQUENCY} kartus</span>
+  </p>
   {#if searchPending}
     <p class="note wide" role="status" aria-live="polite">{t('updatingResults')}</p>
   {:else if dataset && filtering && filteredWords.length === 0}
@@ -226,26 +257,23 @@
       <span class="inline-separator" aria-hidden="true">//</span>
       <span>{t('totalFrequency')}: <strong>{formatNumber(filteredFrequency)}</strong></span>
     </p>
-    {#if exactMatch}
-      <div class="wide stack">
-        <p>{exactMatchReadout}</p>
-        <WordElsewhere word={exactMatch.word} current="sarasas" />
-      </div>
-    {/if}
+  {/if}
+  <!-- Always present, so screen readers announce each word that opens. -->
+  <p class="wide" class:idle={searchPending || !exactMatch} role="status" aria-live="polite">{searchPending ? '' : exactMatchReadout}</p>
+  {#if exactMatch && !searchPending}
+    <div class="wide"><WordElsewhere word={exactMatch.word} current="sarasas" /></div>
   {/if}
 </div>
 
 {#if loading}
   <p class="note" role="status" aria-live="polite">{t('loading')}</p>
 {:else if error}
-  <div class="notice error" role="alert">
-    <p><strong>{t('errorLoadingData')}</strong></p>
-    <p>{error}</p>
-  </div>
+  <LoadError title={`${t('errorLoadingData')}.`} detail={error} onretry={() => loadAttempt += 1} />
   {@render afterTopWords?.()}
 {:else if dataset}
-  {#if sortedFilteredWords.length > 0}
-    <FrequencyDashboard words={filteredWords} {typeLabels} {afterTopWords} />
+  <!-- Stays while a view hides every match, so the pressed button can be released. -->
+  {#if sortedFilteredWords.length > 0 || hiddenByTypes}
+    <FrequencyDashboard words={filteredWords} {typeLabels} {views} {activeView} onview={toggleView} {afterTopWords} />
   {:else}
     {@render afterTopWords?.()}
   {/if}
@@ -304,9 +332,13 @@
   /* Reserved height keeps the controls still while the dataset loads. */
   .headline-slot { min-height: 8.5rem; }
   .controls { align-items: end; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto; }
+  .controls > p { margin: 0; }
   .source-control label { display: block; font-size: .875rem; margin-bottom: .5rem; }
   .source-control select { width: 100%; }
   .wide { grid-column: 1 / -1; }
+  .random-word { align-items: baseline; display: flex; flex-wrap: wrap; gap: 0 .5rem; }
+  /* Out of the grid flow, so the empty status adds no gap. */
+  .idle { position: absolute; }
   .totals { display: flex; flex-wrap: wrap; gap: .25rem .75rem; }
   .type-filter { position: relative; }
   .type-filter summary { padding-block: .65rem; white-space: nowrap; }

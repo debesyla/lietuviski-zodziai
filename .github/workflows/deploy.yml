@@ -58,7 +58,7 @@ jobs:
           # at SITE, rather than successfully creating a mistyped sibling.
           printf '%s\n' "$GITHUB_SHA" > build/BUILD
 
-          for file in .htaccess index.html apie.html robots.txt sitemap.xml \
+          for file in .htaccess index.html apie.html 404.html robots.txt sitemap.xml \
                       data-products/catalog.json BUILD; do
             test -f "build/$file" \
               || { echo "::error::production artifact is missing $file"; exit 1; }
@@ -68,6 +68,12 @@ jobs:
             || { echo "::error::homepage metadata does not use the production URL"; exit 1; }
           grep -q 'href="./apie"' build/index.html \
             || { echo "::error::homepage links are not rooted at the configured base path"; exit 1; }
+
+          # The not-found page is served at any depth, so its links must be absolute.
+          grep -q 'href="/zodziai/zanru-profilis"' build/404.html \
+            || { echo "::error::404.html links are not absolute"; exit 1; }
+          grep -qx 'ErrorDocument 404 /zodziai/404.html' build/.htaccess \
+            || { echo "::error::.htaccess does not name the 404 page"; exit 1; }
 
           echo "Artifact contains $(find build -type f | wc -l | tr -d ' ') files."
 
@@ -219,5 +225,14 @@ jobs:
           fetch "$SITE/data-products/catalog.json" /tmp/zodziai-catalog.json
           test -s /tmp/zodziai-catalog.json \
             || { echo "::error::public data-product catalog is empty"; exit 1; }
+
+          # An unknown address must stay a 404 and show the site's own page.
+          missing="$SITE/deploy-check/no-such-page"
+          status="$(curl -sS --max-time 20 -o /tmp/zodziai-404.html -w '%{http_code}' "$missing")" \
+            || { echo "::error::GET $missing failed to complete (network/TLS)"; exit 1; }
+          test "$status" = 404 \
+            || { echo "::error::GET $missing returned HTTP $status, expected 404"; exit 1; }
+          grep -q 'href="/zodziai/zanru-profilis"' /tmp/zodziai-404.html \
+            || { echo "::error::unknown addresses do not show the site's 404 page"; exit 1; }
 
           echo "Deployed $GITHUB_SHA to $SITE/"

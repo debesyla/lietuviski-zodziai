@@ -1,12 +1,13 @@
 <script lang="ts">
   import SectionHeading from '../components/SectionHeading.svelte';
   import DataLoader from '../components/DataLoader.svelte';
+  import LoadError from '../components/LoadError.svelte';
   import PageMeta from '../components/PageMeta.svelte';
   import { base } from '$app/paths';
   import { t } from '$lib/translations';
   import { loadCatalog, type DatasetCatalog } from '$lib/data';
   import { site } from '$lib/site';
-  import { researchTools, toolUrl } from '$lib/research-tools';
+  import { researchPages, toolUrl } from '$lib/research-tools';
   import { readUrlParam, readWordQuery, useWordQuery } from '$lib/word-query';
 
   const catalogueUrl = `${base}/duomenu-katalogas`;
@@ -14,6 +15,7 @@
   let catalog = $state<DatasetCatalog | null>(null);
   let catalogLoading = $state(true);
   let catalogError = $state<string | null>(null);
+  let loadAttempt = $state(0);
   let selectedDatasetId = $state('');
   let searchQuery = $state('');
 
@@ -36,6 +38,7 @@
 
   $effect(() => {
     let cancelled = false;
+    loadAttempt;
     catalogLoading = true;
     catalogError = null;
     loadCatalog().then((loadedCatalog) => {
@@ -61,7 +64,7 @@
   <section class="stack" aria-labelledby="research-tools-title">
     <SectionHeading id="research-tools-title">Ką dar galima ištirti</SectionHeading>
     <ul class="research-tools" aria-labelledby="research-tools-title">
-      {#each researchTools as tool (tool.id)}
+      {#each researchPages as tool (tool.id)}
         <li class="tool-card">
           <h3><a href={toolUrl(tool)}>{tool.question}</a></h3>
           <p class="note">{tool.description}</p>
@@ -87,7 +90,7 @@
     {#if catalogLoading}
       <p class="note" role="status">{t('loadingCatalog')}</p>
     {:else if catalogError}
-      <p class="notice error" role="alert">{catalogError}</p>
+      <LoadError title="Nepavyko įkelti duomenų sąrašo." detail={catalogError} onretry={() => loadAttempt += 1} />
       {@render researchCards()}
     {:else if catalog && catalog.datasets.length > 0}
       {#if selectedDataset}<DataLoader filename={selectedDataset.file} datasets={catalog.datasets} {selectedDatasetId} onselectDataset={selectDataset} bind:searchQuery onsearch={(word) => address.replace(word)} afterTopWords={researchCards} />{/if}

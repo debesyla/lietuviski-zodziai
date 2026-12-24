@@ -27,7 +27,10 @@ Every page uses the same column, `min(100%, 75ch)`, and the same parts:
    (`aria-current="true"`). Inside that section a smaller, dimmer second row
    lists the five research pages by their short names (`Žanrai // Laikotarpiai
    // Karo metas // Sintaksė // Žodynas`); the current one is bold without an
-   underline. The same short names are used in the "kitur" links, which are
+   underline. Specialist collections, such as `krepsinio-zargonas`, also count
+   as `Žodžiai` and show the row, but are not in it: they have a homepage card
+   and the catalogue title link (`specialistCollections` in
+   `$lib/research-tools`), and no "kitur" link. The same short names are used in the "kitur" links, which are
    grouped by what each page searches (`kaip žodžio forma`, `kaip lema`). There
    the homepage list is `sąrašas`, a lemma destination.
 2. Page heading: `SectionHeading`, the `// Heading` label, followed by
@@ -60,7 +63,8 @@ Grid gaps own the spacing, so direct children have no margins.
 | `WordLookup` | Label, text input, primary button, hint and clickable example words. |
 | `RateBars` | Every horizontal bar chart: labelled rows, value on the right, `Neaptikta` for missing data. |
 | `WordElsewhere` | The "kitur" line: the same word on the other word pages. Pass `current` to leave out the page it is on. |
-| `WordNotFound` | The no-result state of a word search, with the "kitur" links; asks for one word when several were entered. |
+| `WordNotFound` | The no-result state of a word search, with the "kitur" links; asks for one word when several were entered, unless the page passes `phrases`. |
+| `LoadError` | Every failed load. Pass a Lithuanian `title`, the technical `detail` and an `onretry` that reruns the load. Loaders in `src/lib` must drop a failed promise from their cache, or the retry repeats the old failure. |
 | `ResultDownloads` | `Atsisiųsti CSV // JSON` next to a research result's word. |
 | `TableScroll` | Wraps wide tables; becomes a focusable, labelled region only when it overflows. |
 | `DataLoader`, `FrequencyDashboard`, `DataTable` | The homepage explorer. |
@@ -86,13 +90,45 @@ const address = useWordQuery((word) => { query = word; void lookup(word); });
   A source change keeps the query and resets the part-of-speech filter.
 - An empty word removes `?q=`. Other parameters are kept.
 - `isSingleWord` guards the lookup of a page that searches one word form.
+- A specialist collection searches whole entries, which can be several words.
+  `?q=` with an entry's name, or one of its variants, opens every entry it
+  names; any other text lists the entries that contain it. Without `?q=` the
+  page lists the collection alphabetically, 20 entries at a time, and each
+  entry is a link to its own `?q=`.
 
 Each result announces one short sentence, its readout, through a persistent
-`.sr-only` status; the result itself is not a live region.
+`.sr-only` status; the result itself is not a live region. On the homepage the
+visible place line is that status. A page turn in a collection list announces
+only the new range, and the keyboard focus moves to the other paging button when
+the used one becomes disabled.
+
+### Homepage views and random word
+
+- `Daiktavardžiai // Veiksmažodžiai // Būdvardžiai` under the top-words heading
+  set the `Kalbos dalis` filter to one code of the source's own tagset; the
+  active one is bold without an underline (`aria-pressed`), and pressing it
+  again shows all words. `$lib/word-views` lists the codes per source; a source
+  without parts of speech has no buttons.
+- `Atsitiktinis žodis` searches for one entry of the loaded source, like typing
+  it would. It draws evenly from the words used at least 5 times, and the hint
+  names that limit. Entries that differ only by case or part of speech count
+  once, as the most frequent one, because one search opens them all. It
+  clears a part-of-speech filter that would hide the word. `$lib/random-word`
+  owns the rule.
 
 The dictionary page has no lookup. Its headline compares the most and least
 frequent bands of the chart below it, follows the `skirtingas formas / visus
 pavartojimus` switch, and is announced the same way on load and on each switch.
+
+The syntax page's headline gives a lemma's whole-treebank counts from the lemma
+index (`syntaxReadout`), never numbers taken from the examples below it. The
+words that depend on a lemma are stated apart from its occurrences, because one
+occurrence can have several or none. Under it each sentence appears once,
+grouped by its source ID, with its relations listed below. A sentence longer
+than 40 words is clipped around the highlighted words (`$lib/syntax-sentences`)
+with a `rodyti visą` toggle; clipping never hides a highlighted word.
+The source keeps some lemmas apart by letter case (`šis` and `Šis`); a search
+opens the one spelled as typed, and falls back to another case.
 
 Shared CSS classes: `.stack`, `.sections`, `.section-head` (heading plus an action on one
 line), `.note` (secondary text), `.notice` and `.notice.error` (left-ruled
@@ -104,8 +140,9 @@ messages, as in the dago.lt tools), `.facts` (label and value grid),
 | State | Treatment |
 | --- | --- |
 | Loading | A `.note` with `role="status"`; no zero values or empty tables. |
-| Empty result | `WordNotFound`: a `.notice` that names the word, says what its absence means in this source and that it is not zero, then the "kitur" links. No totals are shown. Several words get a request for one instead. |
-| Error | A `.notice.error` with `role="alert"` and a short recovery hint. |
+| Empty result | `WordNotFound`: a `.notice` that names the word, says what its absence means in this source and that it is not zero, then the "kitur" links. No totals are shown. Several words get a request for one instead, except in a specialist collection. |
+| Error | `LoadError`: what failed, a recovery hint and `Bandyti dar kartą`, which repeats only the failed load. The technical message stays in the `Techninė informacija` disclosure. Input the page cannot look up is not a load error: it gets a plain `.notice.error` with `role="alert"` that says what to enter. |
+| Unknown address | `PageNotFound`: links to every section. It is prerendered as `404.html`, without scripts and with absolute links, because the server shows it at any depth. |
 | Search pending | The homepage shows `Ieškoma…` in place of the totals line. |
 | Search or filter active | The homepage totals line (`Įrašai // Pavartojimai`) appears; without one, the headline note gives the whole source. An exact match adds its place by frequency, as a range when tied. |
 
@@ -122,6 +159,14 @@ tables scroll inside `TableScroll`.
 - Missing measurements stay `Neaptikta`; they are never drawn as zero.
 - Every chart has a table equivalent and every result set can be downloaded,
   as CSV first and JSON with full provenance. An empty CSV cell means not
-  observed, never zero.
+  observed, never zero. In a specialist collection it means the source leaves
+  the field empty; the page then leaves the field out.
 - The homepage table keeps each word's rank in the whole dataset, so a search
   does not renumber results. Charts rank within the active filters.
+- Raw counts from different sources are never compared, summed or ranked
+  together, and no score combines sources. A comparison uses rates the source
+  itself supports, and names each source.
+- A lemma is never turned into a word form, or the reverse, without saying so.
+- Words used once are `ilgosios uodegos pavyzdžiai`, never `rečiausi žodžiai`.
+- A statement about a whole source is computed from the complete data, never
+  from the rows on screen.

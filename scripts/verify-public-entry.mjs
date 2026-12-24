@@ -17,7 +17,8 @@ const publicRoutes = [
   'karo-zodziu-palyginimas',
   'zanru-profilis',
   'blkt-profilis',
-  'sintakse'
+  'sintakse',
+  'krepsinio-zargonas'
 ];
 
 async function readBuildFile(filename) {
@@ -67,9 +68,11 @@ async function verifyDatasetMarkup() {
   return published.length;
 }
 
-const [home, methodology, robots, sitemap, socialImage] = await Promise.all([
+const [home, methodology, notFound, htaccess, robots, sitemap, socialImage] = await Promise.all([
   readBuildFile('index.html'),
   readBuildFile('apie.html'),
+  readBuildFile('404.html'),
+  readBuildFile('.htaccess'),
   readBuildFile('robots.txt'),
   readBuildFile('sitemap.xml'),
   readFile(path.join(outputRoot, 'social-preview-v3.png'))
@@ -98,6 +101,25 @@ for (const expected of [
   expectIncludes(methodology, expected, 'apie.html');
 }
 
+/** 404.html is served at any depth, so nothing in it may depend on the address. */
+function verifyNotFoundPage() {
+  for (const expected of [
+    '<meta name="robots" content="noindex"',
+    `href="${basePath}/_app/immutable/`,
+    ...publicRoutes.map((route) => `href="${basePath}/${route}"`)
+  ]) {
+    expectIncludes(notFound, expected, '404.html');
+  }
+  const addresses = [...notFound.matchAll(/\s(?:href|src)="([^"]*)"/g)].map((match) => match[1]);
+  const relative = addresses.filter((address) => !/^(?:\/|#|https:\/\/)/.test(address));
+  if (relative.length) throw new Error(`404.html has relative addresses: ${relative.join(', ')}`);
+  if (/<script|rel="canonical"/.test(notFound)) throw new Error('404.html must have no scripts and no canonical address');
+  if (sitemap.includes('/404')) throw new Error('sitemap.xml must not list the 404 page');
+  expectIncludes(htaccess, 'RewriteEngine On', '.htaccess');
+  expectIncludes(htaccess, `\nErrorDocument 404 ${basePath}/404.html\n`, '.htaccess');
+}
+
+verifyNotFoundPage();
 expectIncludes(robots, `Sitemap: ${siteUrl}/sitemap.xml`, 'robots.txt');
 for (const route of publicRoutes) {
   expectIncludes(sitemap, `<loc>${siteUrl}/${route}</loc>`, 'sitemap.xml');
@@ -121,5 +143,6 @@ console.log(JSON.stringify({
   canonical: `${siteUrl}/`,
   socialImage: '1200x630 PNG',
   sitemap: 'verified',
+  notFound: `${basePath}/404.html`,
   datasets
 }, null, 2));

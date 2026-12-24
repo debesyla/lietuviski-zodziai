@@ -1,6 +1,6 @@
 import { datasetDescription, datasetLimitation, datasetTitle } from '$lib/dataset-labels';
 import type { PublicDataProduct } from '$lib/publication';
-import { researchTools } from '$lib/research-tools';
+import { researchPages } from '$lib/research-tools';
 import { site } from '$lib/site';
 
 type Creator =
@@ -12,18 +12,8 @@ function person(familyName: string, givenName: string): Creator {
 }
 
 /**
- * The CLARIN-LT record behind this citation (hdl.handle.net/20.500.11821/57)
- * names Virginijus Dadurkevičius as its only author, not A. Utka. Until the
- * source contract is corrected, the markup follows the record and leaves the
- * citation out.
- */
-export const productsWithMisattributedCitation = new Set(['utka-ccll2-war-ukraine-comparison']);
-
-/**
  * The authors exactly as each product's citation names them, in its order and
- * with its initials. Where the citation names nobody or the wrong person, the
- * authors come from the CLARIN-LT record at `provenance.sourceUrl` (checked
- * 2026-12-24). Never list dago.lt here; it only publishes the derivative.
+ * with its initials. Never list dago.lt here; it only publishes the derivative.
  */
 export const datasetCreators: Record<string, Creator[]> = {
   'utka-2018-lemmatized-totals': [person('Utka', 'Andrius')],
@@ -101,7 +91,7 @@ function dataset(product: PublicDataProduct) {
   if (!creator?.length) throw new Error(`Check the citation and add the creators of ${product.id}`);
 
   const anchor = `${site.catalogueUrl}#product-${product.id}`;
-  const tool = researchTools.find((candidate) => candidate.productId === product.id);
+  const tool = researchPages.find((candidate) => candidate.productId === product.id);
   return {
     '@type': 'Dataset',
     '@id': anchor,
@@ -114,7 +104,7 @@ function dataset(product: PublicDataProduct) {
     creator,
     publisher: { '@type': 'Organization', name: 'dago.lt', url: 'https://dago.lt/' },
     ...rights(product),
-    ...(!productsWithMisattributedCitation.has(product.id) && { citation: product.provenance.citation }),
+    citation: product.provenance.citation,
     ...(product.provenance.attributionNotice && { creditText: product.provenance.attributionNotice }),
     isBasedOn: sourceRecord(product),
     distribution: [{

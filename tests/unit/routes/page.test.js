@@ -58,12 +58,26 @@ describe('Page', () => {
     vi.mocked(loadCatalog).mockRejectedValueOnce(new Error('offline'));
     const { getByRole } = render(Page);
 
-    await waitFor(() => expect(getByRole('alert')).toHaveTextContent('offline'));
+    await waitFor(() => expect(getByRole('alert')).toHaveTextContent('Nepavyko įkelti duomenų sąrašo.'));
     expect(getByRole('link', { name: 'Ar visi dažni žodžiai yra žodyne?' })).toHaveAttribute('href', '/zodyno-apreptis');
     expect(getByRole('link', { name: 'Ar žodis dažnesnis karo meto tekstuose?' })).toHaveAttribute('href', '/karo-zodziu-palyginimas');
     expect(getByRole('link', { name: 'Kur žodis dažnesnis: romanuose ar laikraščiuose?' })).toHaveAttribute('href', '/zanru-profilis');
     expect(getByRole('link', { name: 'okupantai' })).toHaveAttribute('href', '/karo-zodziu-palyginimas?q=okupantai');
     expect(getByRole('link', { name: 'Kokie duomenys čia yra?' })).toHaveAttribute('href', '/duomenu-katalogas');
+  });
+
+  it('repeats a failed catalogue load and then opens the source and word in the address', async () => {
+    window.history.replaceState(null, '', '/?source=first&q=namas');
+    vi.mocked(loadCatalog).mockRejectedValueOnce(new Error('offline'));
+    vi.mocked(DataLoader).mockClear();
+    const { getByRole, queryByRole } = render(Page);
+
+    await waitFor(() => expect(getByRole('alert')).toBeInTheDocument());
+    expect(DataLoader).not.toHaveBeenCalled();
+    getByRole('button', { name: 'Bandyti dar kartą' }).click();
+    await waitFor(() => expect(DataLoader).toHaveBeenCalled());
+    expect(queryByRole('alert')).not.toBeInTheDocument();
+    expect(vi.mocked(DataLoader).mock.calls.at(-1)[1]).toMatchObject({ selectedDatasetId: 'first', searchQuery: 'namas' });
   });
 
   it.each([['first', 'first'], ['unknown', 'second']])('uses a catalogue source link with a valid default fallback (%s)', async (requested, expected) => {

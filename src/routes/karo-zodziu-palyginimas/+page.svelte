@@ -2,6 +2,7 @@
   import SectionHeading from '../../components/SectionHeading.svelte';
   import RateBars from '../../components/RateBars.svelte';
   import WordLookup from '../../components/WordLookup.svelte';
+  import LoadError from '../../components/LoadError.svelte';
   import PageMeta from '../../components/PageMeta.svelte';
   import WordElsewhere from '../../components/WordElsewhere.svelte';
   import WordNotFound from '../../components/WordNotFound.svelte';
@@ -27,6 +28,7 @@
   let profile = $state<WarContrastProfile | null>(null);
   let loading = $state(true);
   let loadError = $state<string | null>(null);
+  let loadAttempt = $state(0);
   let query = $state('');
   let result = $state<WarContrastLookupResult | null>(null);
   let lookupError = $state<string | null>(null);
@@ -161,6 +163,9 @@
 
   $effect(() => {
     let cancelled = false;
+    loadAttempt;
+    loading = true;
+    loadError = null;
     loadWarContrastProfile().then((loaded) => {
       if (cancelled) return;
       profile = loaded;
@@ -194,10 +199,7 @@
   {#if loading}
     <p class="note" role="status" aria-live="polite">Kraunama paieškos suvestinė…</p>
   {:else if loadError}
-    <div class="notice error" role="alert">
-      <p><strong>Nepavyko įkelti palyginimo duomenų.</strong></p>
-      <p>{loadError}</p>
-    </div>
+    <LoadError title="Nepavyko įkelti palyginimo duomenų." detail={loadError} onretry={() => loadAttempt += 1} />
   {:else if profile}
     <WordLookup
       id="word-query"
@@ -213,7 +215,7 @@
     {#if lookupLoading}
       <p class="note" role="status" aria-live="polite">Ieškoma žodžio formos…</p>
     {:else if lookupError}
-      <p class="notice error" role="alert">{lookupError}</p>
+      <LoadError title={`Nepavyko įkelti žodžio „${searchedWord}“ duomenų.`} detail={lookupError} onretry={() => void lookup(searchedWord)} />
     {:else if searchedWord && !result}
       <WordNotFound word={searchedWord} title={`Forma „${searchedWord}“ nerasta.`} current="karo-zodziu-palyginimas">Ji neaptikta šiuose šaltiniuose. Tai nereiškia, kad žodžio nėra lietuvių kalboje ar kad jo dažnis yra nulis.</WordNotFound>
     {/if}

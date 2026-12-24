@@ -114,11 +114,14 @@ it('restates the bars in a headline that follows the mode and is announced once'
 });
 
 it('keeps failed example feedback inside the selected examples', async () => {
-  vi.mocked(loadDml6CoverageDrilldown).mockRejectedValueOnce(new Error('Nepavyko įkelti pavyzdžių.'));
+  vi.mocked(loadDml6CoverageDrilldown).mockRejectedValueOnce(new Error('Failed to fetch'));
   const user = userEvent.setup();
-  const { getByRole, getByText } = render(Page);
+  const { getByRole, getByText, queryByRole } = render(Page);
   await waitFor(() => expect(getByText('Aprėptis dažnumo intervaluose')).toBeInTheDocument());
   await user.click(getByRole('button', { name: /^2 – Pagrindinis įrašas, dažnumas 1\+: pavyzdžiai$/ }));
   await waitFor(() => expect(getByRole('alert')).toHaveTextContent('Nepavyko įkelti pavyzdžių.'));
   expect(getByRole('alert').closest('section')).toHaveAttribute('aria-labelledby', 'examples-title');
+  await user.click(getByRole('button', { name: 'Bandyti dar kartą' }));
+  await waitFor(() => expect(queryByRole('alert')).not.toBeInTheDocument());
+  expect(vi.mocked(loadDml6CoverageDrilldown).mock.calls.at(-1).slice(1)).toEqual(vi.mocked(loadDml6CoverageDrilldown).mock.calls.at(-2).slice(1));
 });

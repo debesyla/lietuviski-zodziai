@@ -72,11 +72,11 @@ const responses: Record<string, unknown> = {
     selection: { type: 'lemma-prefix', field: 'lemma', codePoints: 1 },
     chunks: [
       { file: 'chunks/k.json', records: 2, selectionPrefixes: ['k'] },
-      { file: 'chunks/m.json', records: 1, selectionPrefixes: ['m'] }
+      { file: 'chunks/m.json', records: 3, selectionPrefixes: ['m'] }
     ]
   },
   'views/lemmas/chunks/k.json': { records: [['kalba', 5, 2, 5, 0], ['kalbėti', 4, 3, 4, 1]] },
-  'views/lemmas/chunks/m.json': { records: [['mokslas', 3, 1, 3, 0]] },
+  'views/lemmas/chunks/m.json': { records: [['Mokslas', 1, 0, 1, 0], ['mokslai', 2, 0, 2, 0], ['mokslas', 3, 1, 3, 0]] },
   'views/contexts/index.json': {
     recordEncoding: 'array',
     fields: [
@@ -153,5 +153,16 @@ describe('ALKSNIS syntax-context loader', () => {
     expect(contexts).toEqual([expect.objectContaining({ lemma: 'kalba', direction: 'dependent', relation: 'Atr' })]);
     expect(fetch).toHaveBeenCalledWith(`${productRoot}views/contexts/chunks/ka.json`);
     expect(fetch).not.toHaveBeenCalledWith(`${productRoot}views/contexts/chunks/mo.json`);
+  });
+
+  it('puts the typed letter case first, before the limit cuts the list', async () => {
+    installFixtureFetch();
+    const { manifest: loaded } = await loadSyntaxOverview();
+    const names = async (query: string, limit?: number) => (await searchSyntaxLemmas(loaded, query, limit)).matches.map(({ lemma }) => lemma);
+
+    expect(await names('mokslas')).toEqual(['mokslas', 'Mokslas']);
+    expect(await names('Mokslas')).toEqual(['Mokslas', 'mokslas']);
+    expect(await names('mokslas', 1)).toEqual(['mokslas']);
+    expect(await names('moksl')).toEqual(['Mokslas', 'mokslai', 'mokslas']);
   });
 });

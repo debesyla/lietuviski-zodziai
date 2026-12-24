@@ -60,8 +60,12 @@ workflow. After it lands on `main`, watch **Actions -> Deploy**. The job:
 2. builds with `BASE_PATH=/zodziai` and the production public URL;
 3. verifies the marker over pinned-key SSH;
 4. shows an `rsync` dry run and then synchronizes the generated files;
-5. checks the live build ID, homepage, extensionless `/apie` route, and public
-   data catalog.
+5. checks the live build ID, homepage, extensionless `/apie` route, public
+   data catalog, and that an unknown address returns 404 with the site's page.
+
+`npm run build` adds the `ErrorDocument 404` line to `build/.htaccess`, because
+it needs the configured base path. Keep other server rules in
+`static/.htaccess`.
 
 The deployment deletes stale generated files only inside the marked directory.
 To roll back, revert the responsible commit on `main`; the resulting push will
