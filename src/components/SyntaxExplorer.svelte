@@ -3,6 +3,7 @@
   import WordLookup from './WordLookup.svelte';
   import WordElsewhere from './WordElsewhere.svelte';
   import WordNotFound from './WordNotFound.svelte';
+  import LoadError from './LoadError.svelte';
   import {
     loadSyntaxContexts,
     loadSyntaxOverview,
@@ -32,6 +33,7 @@
   let overview = $state<SyntaxOverviewData | null>(null);
   let loading = $state(true);
   let error = $state<string | null>(null);
+  let loadAttempt = $state(0);
   let query = $state('');
   let searching = $state(false);
   let searchedTerm = $state('');
@@ -132,6 +134,9 @@
 
   $effect(() => {
     let cancelled = false;
+    loadAttempt;
+    loading = true;
+    error = null;
     loadSyntaxOverview().then((loaded) => {
       if (cancelled) return;
       overview = loaded;
@@ -152,10 +157,7 @@
 {#if loading}
   <p class="note" role="status" aria-live="polite">Kraunama ALKSNIS apžvalga…</p>
 {:else if error}
-  <div class="notice error" role="alert">
-    <p><strong>Nepavyko įkelti sintaksės duomenų.</strong></p>
-    <p>{error}</p>
-  </div>
+  <LoadError title="Nepavyko įkelti sintaksės duomenų." detail={error} onretry={() => loadAttempt += 1} />
 {:else if overview}
   <section class="stack" aria-label="Lemos paieška">
     <WordLookup
@@ -169,7 +171,9 @@
       onsearch={search}
     />
 
-    {#if searchError}
+    {#if searchError && searchedTerm}
+      <LoadError title={`Nepavyko įkelti lemų, prasidedančių „${searchedTerm}“.`} detail={searchError} onretry={() => void lookup(searchedTerm)} />
+    {:else if searchError}
       <p class="notice error" role="alert">{searchError}</p>
     {:else if searchedTerm && !searching && resultTotal === 0}
       <WordNotFound word={searchedTerm} title={`Lemų, prasidedančių „${searchedTerm}“, nerasta.`} current="sintakse">Ieškoma tik ALKSNIS medyne. Tai nereiškia, kad žodžio nėra lietuvių kalboje.</WordNotFound>
@@ -201,7 +205,7 @@
         {#if contextLoading}
           <p class="note" role="status" aria-live="polite">Kraunami sakiniai…</p>
         {:else if contextError}
-          <p class="notice error" role="alert">{contextError}</p>
+          <LoadError title="Nepavyko įkelti sakinių." detail={contextError} onretry={() => void selectLemma(selectedLemma!)} />
         {:else if contexts.length === 0}
           <p class="notice" role="status">Šiai lemai išsaugotų kontekstų nėra.</p>
         {:else}

@@ -125,6 +125,23 @@ it('loads only the profile at first, preserves nulls and case, and calculates ra
   expect(ratePerMillion(loaded, punctuation!, 'non-fiction')).toBeNull();
 });
 
+it('requests a damaged or failed lookup file again instead of repeating the cached failure', async () => {
+  const replies: Array<() => { ok: boolean; status: number; statusText: string; text: () => Promise<string> }> = [
+    () => { throw new TypeError('Failed to fetch'); },
+    () => ({ ok: true, status: 200, statusText: 'OK', text: async () => '{"records":' }),
+    () => ({ ok: true, status: 200, statusText: 'OK', text: async () => JSON.stringify(bucketContent) })
+  ];
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+    if (url.includes('/buckets/')) return replies.shift()!();
+    return { ok: true, status: 200, statusText: 'OK', json: async () => url.endsWith('manifest.json') ? profile : rootNode };
+  }));
+
+  const loaded = await loadCcllGenreProfile();
+  await expect(lookupCcllGenreWord(loaded, 'Kelios')).rejects.toThrow('Failed to fetch');
+  await expect(lookupCcllGenreWord(loaded, 'Kelios')).rejects.toThrow('netinkamas paieškos duomenų failo turinys');
+  expect((await lookupCcllGenreWord(loaded, 'Kelios'))?.word).toBe('Kelios');
+});
+
 it('rejects an escaping routing path before a request is made', () => {
   const invalid = structuredClone(profile);
   invalid.lookup.root = '../outside.json';

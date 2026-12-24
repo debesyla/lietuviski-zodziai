@@ -14,6 +14,7 @@
   import FrequencyDashboard from './FrequencyDashboard.svelte';
   import WordElsewhere from './WordElsewhere.svelte';
   import WordNotFound from './WordNotFound.svelte';
+  import LoadError from './LoadError.svelte';
   import Headline from './Headline.svelte';
 
   let { filename, datasets = [], selectedDatasetId = '', onselectDataset = () => {}, searchQuery = $bindable(''), onsearch = () => {}, afterTopWords }: {
@@ -30,6 +31,7 @@
   let dataset = $state<Dataset | null>(null);
   let loading = $state(true);
   let error = $state<string | null>(null);
+  let loadAttempt = $state(0);
   // A query from the address bar applies at once, without a flash of the whole list.
   let appliedSearchQuery = $state(untrack(() => normalizeWordQuery(searchQuery)));
   let searchPending = $state(false);
@@ -118,6 +120,7 @@
 
   $effect(() => {
     let cancelled = false;
+    loadAttempt;
     loading = true;
     error = null;
     dataset = null;
@@ -238,10 +241,7 @@
 {#if loading}
   <p class="note" role="status" aria-live="polite">{t('loading')}</p>
 {:else if error}
-  <div class="notice error" role="alert">
-    <p><strong>{t('errorLoadingData')}</strong></p>
-    <p>{error}</p>
-  </div>
+  <LoadError title={`${t('errorLoadingData')}.`} detail={error} onretry={() => loadAttempt += 1} />
   {@render afterTopWords?.()}
 {:else if dataset}
   {#if sortedFilteredWords.length > 0}

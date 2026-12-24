@@ -104,6 +104,7 @@ vi.mock('../../../src/lib/blkt-wordform-profile', () => ({
 }));
 
 import { loadBlktLicenceTexts, loadBlktWordformProfile, lookupBlktWordform } from '../../../src/lib/blkt-wordform-profile';
+import { WordQueryError } from '../../../src/lib/utils';
 import Page from '../../../src/routes/blkt-profilis/+page.svelte';
 
 beforeEach(() => {
@@ -257,4 +258,35 @@ it('forgets the lookup and ?q= when an empty query is submitted', async () => {
 
   expect(window.location.search).toBe('');
   expect(queryByRole('heading', { name: 'žodis' })).not.toBeInTheDocument();
+});
+
+it('offers a retry when a lookup or the licence texts fail to load', async () => {
+  vi.mocked(lookupBlktWordform).mockRejectedValueOnce(new Error('Failed to fetch'));
+  const user = userEvent.setup();
+  const { getByRole, getByText, queryByRole } = render(Page);
+  await waitFor(() => expect(getByRole('button', { name: 'ponas' })).toBeInTheDocument());
+  await user.click(getByRole('button', { name: 'ponas' }));
+  await waitFor(() => expect(getByRole('alert')).toHaveTextContent('Nepavyko įkelti žodžio „ponas“ duomenų.'));
+  await user.click(getByRole('button', { name: 'Bandyti dar kartą' }));
+  await waitFor(() => expect(getByRole('heading', { name: 'žodis' })).toBeInTheDocument());
+  expect(vi.mocked(lookupBlktWordform).mock.calls.map(([, word]) => word)).toEqual(['ponas', 'ponas']);
+
+  vi.mocked(loadBlktLicenceTexts).mockRejectedValueOnce(new Error('Licence missing'));
+  await user.click(getByRole('button', { name: 'Atsisiųsti JSON' }));
+  await waitFor(() => expect(getByRole('alert')).toHaveTextContent('Nepavyko paruošti JSON failo.'));
+  expect(getByText('Licence missing').closest('details')).toBeInTheDocument();
+  // The next word starts without the old download failure.
+  await user.click(getByRole('button', { name: 'tauta' }));
+  await waitFor(() => expect(getByRole('heading', { name: 'žodis' })).toBeInTheDocument());
+  expect(queryByRole('alert')).not.toBeInTheDocument();
+});
+
+it('asks for another word, not another attempt, when the form cannot be looked up', async () => {
+  vi.mocked(lookupBlktWordform).mockRejectedValueOnce(new WordQueryError('Įveskite kitą žodį.'));
+  const user = userEvent.setup();
+  const { getByLabelText, getByRole, queryByRole } = render(Page);
+  await waitFor(() => expect(getByRole('button', { name: 'Ieškoti' })).toBeInTheDocument());
+  await user.type(getByLabelText('Viena žodžio forma'), 'covid19{Enter}');
+  await waitFor(() => expect(getByRole('alert')).toHaveTextContent(/^Įveskite kitą žodį\.$/));
+  expect(queryByRole('button', { name: 'Bandyti dar kartą' })).not.toBeInTheDocument();
 });

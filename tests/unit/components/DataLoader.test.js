@@ -75,8 +75,20 @@ describe('DataLoader', () => {
       expect(queryByText('loading')).not.toBeInTheDocument();
     });
 
-    expect(getByText('errorLoadingData')).toBeInTheDocument();
-    expect(getByText('Load failed')).toBeInTheDocument();
+    expect(getByText('errorLoadingData.')).toBeInTheDocument();
+    expect(getByText('Load failed').closest('details')).toBeInTheDocument();
+  });
+
+  it('repeats a failed load on request', async () => {
+    loadDataset.mockRejectedValueOnce(new Error('Load failed')).mockResolvedValueOnce(mockDataset);
+    const { getByRole, getByText, queryByRole } = render(DataLoader, { filename: 'test.json' });
+
+    await waitFor(() => expect(getByRole('alert')).toBeInTheDocument());
+    getByRole('button', { name: 'Bandyti dar kartą' }).click();
+
+    await waitFor(() => expect(getByText('Test Author')).toBeInTheDocument());
+    expect(queryByRole('alert')).not.toBeInTheDocument();
+    expect(loadDataset).toHaveBeenCalledTimes(2);
   });
 
   it('ignores an older dataset response after the filename changes', async () => {

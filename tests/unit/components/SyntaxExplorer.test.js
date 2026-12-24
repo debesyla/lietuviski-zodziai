@@ -53,6 +53,22 @@ it('reports empty searches and context failures without inventing examples', asy
   vi.mocked(loadSyntaxContexts).mockRejectedValueOnce(new Error('Nepavyko įkelti sakinių.'));
   await user.click(getByRole('button', { name: 'kalba 2' }));
   await waitFor(() => expect(getByRole('alert')).toHaveTextContent('Nepavyko įkelti sakinių.'));
+  vi.mocked(loadSyntaxContexts).mockResolvedValueOnce([context('Pavykęs sakinys.')]);
+  await user.click(getByRole('button', { name: 'Bandyti dar kartą' }));
+  await waitFor(() => expect(getByText('Pavykęs sakinys.')).toBeInTheDocument());
+});
+
+it('repeats a failed lemma search on request', async () => {
+  const user = userEvent.setup();
+  vi.mocked(searchSyntaxLemmas).mockRejectedValueOnce(new Error('Failed to fetch'));
+  const { getByRole, getByLabelText, queryByRole } = render(SyntaxExplorer);
+  await waitFor(() => expect(getByRole('button', { name: 'Ieškoti' })).toBeInTheDocument());
+  await user.type(getByLabelText('Lemos pradžia'), 'kalb');
+  await user.click(getByRole('button', { name: 'Ieškoti' }));
+  await waitFor(() => expect(getByRole('alert')).toHaveTextContent('Nepavyko įkelti lemų, prasidedančių „kalb“.'));
+  await user.click(getByRole('button', { name: 'Bandyti dar kartą' }));
+  await waitFor(() => expect(getByRole('button', { name: 'kalba 2' })).toBeInTheDocument());
+  expect(queryByRole('alert')).not.toBeInTheDocument();
 });
 
 it('opens contexts straight away when the query is an exact lemma', async () => {
