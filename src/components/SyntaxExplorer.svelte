@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Headline from './Headline.svelte';
   import SectionHeading from './SectionHeading.svelte';
   import WordLookup from './WordLookup.svelte';
   import WordElsewhere from './WordElsewhere.svelte';
@@ -12,6 +13,8 @@
     type SyntaxLemma,
     type SyntaxOverviewData
   } from '$lib/syntax-context';
+  import { syntaxReadout } from '$lib/readout';
+  import { groupBySentence, sentenceParts } from '$lib/syntax-sentences';
   import { normalizeWordQuery, readWordQuery, useWordQuery } from '$lib/word-query';
 
   // Plain-language names for the most common ALKSNIS relation labels.
@@ -27,8 +30,6 @@
     AuxP: 'prielinksnis',
     AuxC: 'jungtukas'
   };
-  const closingPunctuation = /^[,.;:!?…)\]»“]+$/;
-  const openingPunctuation = /^[(\[«„]+$/;
 
   let overview = $state<SyntaxOverviewData | null>(null);
   let loading = $state(true);
@@ -46,6 +47,17 @@
   let searchRequest = 0;
   let contextRequest = 0;
   let contexts = $state<SyntaxContextExample[]>([]);
+  let expandedSentences = $state<Record<string, boolean>>({});
+
+  // Whole-treebank counts from the lemma index, never from the examples below.
+  const readout = $derived(selectedLemma ? syntaxReadout(selectedLemma) : null);
+  const sentences = $derived(groupBySentence(contexts).map((sentence) => ({ ...sentence, ...sentenceParts(sentence) })));
+  // The only match is already open, so a list of one would just repeat it.
+  const onlyExactMatch = $derived(resultTotal === 1 && isExact(results[0], searchedTerm));
+
+  function isExact(lemma: SyntaxLemma, term: string) {
+    return lemma.lemma.toLocaleLowerCase('lt') === term.toLocaleLowerCase('lt');
+  }
 
   function directionLabel(direction: SyntaxContextExample['direction']) {
     if (direction === 'head') return 'lema – pagrindinis žodis';
@@ -58,17 +70,6 @@
     const name = relationNames[label];
     if (!name) return '';
     return rest.includes('Co') ? `${name}, vienarūšis` : name;
-  }
-
-  // Source sentences are tokenised with spaces around punctuation.
-  function sentenceTokens(context: SyntaxContextExample) {
-    const tokens = context.sentenceText.split(' ').filter(Boolean);
-    const related = new Set([context.dependentForm, context.headForm]);
-    return tokens.map((text, index) => ({
-      text,
-      space: index > 0 && !closingPunctuation.test(text) && !openingPunctuation.test(tokens[index - 1]),
-      related: related.has(text)
-    }));
   }
 
   const address = useWordQuery((word) => {
@@ -104,7 +105,7 @@
       results = found.matches;
       resultTotal = found.total;
       // An exact lemma needs no extra click.
-      const exact = found.matches.find((lemma) => lemma.lemma.toLocaleLowerCase('lt') === term.toLocaleLowerCase('lt'));
+      const exact = found.matches.find((lemma) => isExact(lemma, term));
       if (exact) void selectLemma(exact);
     } catch (cause) {
       if (request !== searchRequest) return;
@@ -119,6 +120,7 @@
     const request = ++contextRequest;
     selectedLemma = lemma;
     contexts = [];
+    expandedSentences = {};
     contextError = null;
     contextLoading = true;
     try {
@@ -179,7 +181,7 @@
       <WordNotFound word={searchedTerm} title={`Lemų, prasidedančių „${searchedTerm}“, nerasta.`} current="sintakse">Ieškoma tik ALKSNIS medyne. Tai nereiškia, kad žodžio nėra lietuvių kalboje.</WordNotFound>
     {/if}
 
-    {#if results.length > 0}
+    {#if results.length > 0 && !onlyExactMatch}
       <p class="note" role="status" aria-live="polite">
         {#if resultTotal > results.length}Rasta {resultTotal}; rodomos pirmos {results.length}.{:else}Rasta lemų: {resultTotal}.{/if}
         Skaičius – pavartojimai tekstyne.
@@ -196,30 +198,53 @@
     {/if}
   </section>
 
+  <!-- One short sentence for screen readers instead of announcing the whole result. -->
+  <p class="sr-only" role="status" aria-live="polite">{readout?.text ?? ''}</p>
+
   <div class="sections">
-    {#if selectedLemma}
-      <section class="stack" aria-labelledby="contexts-title">
-        <SectionHeading id="contexts-title">Sakinių kontekstai: {selectedLemma.lemma}</SectionHeading>
-        <p class="note">Iki {overview.manifest.syntaxContext.exampleSelection.maxExamplesPerLemma} pavyzdžių šaltinio tvarka. Pažymėti susiję žodžiai.</p>
-        <WordElsewhere word={selectedLemma.lemma} current="sintakse" />
-        {#if contextLoading}
-          <p class="note" role="status" aria-live="polite">Kraunami sakiniai…</p>
-        {:else if contextError}
-          <LoadError title="Nepavyko įkelti sakinių." detail={contextError} onretry={() => void selectLemma(selectedLemma!)} />
-        {:else if contexts.length === 0}
-          <p class="notice" role="status">Šiai lemai išsaugotų kontekstų nėra.</p>
-        {:else}
-          <ol class="context-list">
-            {#each contexts as context}
-              <li>
-                <p><strong>{context.relation}</strong>{#if relationName(context.relation)}{' '}({relationName(context.relation)}){/if} <span class="inline-separator" aria-hidden="true">//</span> {directionLabel(context.direction)}</p>
-                <p class="note">priklausomasis: <strong>{context.dependentForm}</strong> ({context.dependentLemma}) <span class="inline-separator" aria-hidden="true">//</span> pagrindinis: <strong>{context.headForm}</strong> ({context.headLemma})</p>
-                <blockquote>{#each sentenceTokens(context) as token}{#if token.space}{' '}{/if}{#if token.related}<mark>{token.text}</mark>{:else}{token.text}{/if}{/each}</blockquote>
-                <p class="note">{context.genre} <span class="inline-separator" aria-hidden="true">//</span> {context.sourceSentenceId}</p>
-              </li>
-            {/each}
-          </ol>
-        {/if}
+    {#if selectedLemma && readout}
+      <section class="sections" aria-labelledby="result-title">
+        <div class="stack">
+          <h2 id="result-title">{selectedLemma.lemma}</h2>
+          <Headline
+            figure={readout.figure}
+            text={readout.text}
+            note="Skaičiai – iš viso medyno, be skyrybos ženklų. Nuo vieno pavartojimo gali priklausyti keli žodžiai arba nė vieno."
+          />
+          <WordElsewhere word={selectedLemma.lemma} current="sintakse" />
+        </div>
+        <section class="stack" aria-labelledby="contexts-title">
+          <SectionHeading level={3} id="contexts-title">Sakinių kontekstai: {selectedLemma.lemma}</SectionHeading>
+          <p class="note">Iki {overview.manifest.syntaxContext.exampleSelection.maxExamplesPerLemma} pirmųjų ryšių šaltinio tvarka, sugrupuotų pagal sakinį; tai ne visi lemos ryšiai. Pažymėti susiję žodžiai.</p>
+          {#if contextLoading}
+            <p class="note" role="status" aria-live="polite">Kraunami sakiniai…</p>
+          {:else if contextError}
+            <LoadError title="Nepavyko įkelti sakinių." detail={contextError} onretry={() => void selectLemma(selectedLemma!)} />
+          {:else if sentences.length === 0}
+            <p class="notice" role="status">Šiai lemai išsaugotų kontekstų nėra.</p>
+          {:else}
+            <ol class="context-list">
+              {#each sentences as sentence, index (sentence.key)}
+                {@const expanded = expandedSentences[sentence.key] ?? false}
+                <li>
+                  <blockquote>{#each (expanded ? null : sentence.clipped) ?? sentence.full as part}{#if part.gap}{' […] '}{:else}{#if part.space}{' '}{/if}{#if part.related}<mark>{part.text}</mark>{:else}{part.text}{/if}{/if}{/each}</blockquote>
+                  {#if sentence.clipped}
+                    <button type="button" class="text-button" onclick={() => { expandedSentences[sentence.key] = !expanded; }}>{expanded ? 'rodyti trumpiau' : 'rodyti visą'}<span class="sr-only"> ({index + 1} sakinys)</span></button>
+                  {/if}
+                  <p class="note">{sentence.genre} <span class="inline-separator" aria-hidden="true">//</span> {sentence.sourceSentenceId}</p>
+                  <ul class="relation-list" aria-label={`Ryšiai, ${index + 1} sakinys`}>
+                    {#each sentence.relations as context}
+                      <li>
+                        <p><strong>{context.relation}</strong>{#if relationName(context.relation)}{' '}({relationName(context.relation)}){/if} <span class="inline-separator" aria-hidden="true">//</span> {directionLabel(context.direction)}</p>
+                        <p class="note">priklausomasis: <strong>{context.dependentForm}</strong> ({context.dependentLemma}) <span class="inline-separator" aria-hidden="true">//</span> pagrindinis: <strong>{context.headForm}</strong> ({context.headLemma})</p>
+                      </li>
+                    {/each}
+                  </ul>
+                </li>
+              {/each}
+            </ol>
+          {/if}
+        </section>
       </section>
     {/if}
 
@@ -264,6 +289,7 @@
             {#each overview.manifest.syntaxContext.exclusions as exclusion}
               <li>{exclusion}</li>
             {/each}
+            <li>Pavyzdžių duomenyse nėra žodžio vietos sakinyje, todėl pasikartojanti forma pažymėta visur. Pagrindinis žodis medyne kartais yra skyrybos ženklas.</li>
             <li>Šaknies vaidmuo išsaugomas kaip šaltinio HEAD=0 / ROOT, be sugalvotos leksinės galvos.</li>
             <li>Žanrų lentelė aprašo šio šaltinio sandarą; ji nėra reikšmingumo ar visos kalbos palyginimas.</li>
           </ul>
@@ -286,9 +312,10 @@
   .lemma-results li + li { margin-top: 0; }
   .lemma-results button { text-align: left; }
   .lemma-results button[aria-pressed="true"] { font-weight: 700; text-decoration: none; }
-  .context-list { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+  .context-list { display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
   .context-list li + li { margin-top: 0; }
   .context-list li > * + * { margin-top: .25rem; }
+  .context-list .relation-list { display: grid; gap: .5rem; grid-template-columns: minmax(0, 1fr); margin-top: .75rem; }
   blockquote { border-left: 2px solid hsl(var(--theme) / .55); margin: .5rem 0; padding-left: .75rem; }
   mark { background: hsl(var(--theme) / .2); color: inherit; padding: 0 .15em; }
   .summary-columns { display: grid; gap: 1.5rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
