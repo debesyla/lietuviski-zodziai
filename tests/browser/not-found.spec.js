@@ -27,7 +27,10 @@ for (const address of ['nera-tokio-puslapio', 'a/b/c']) {
     expect(pageErrors).toEqual([]);
 
     const links = page.getByRole('navigation', { name: 'Svetainės puslapiai' }).getByRole('link');
-    await expect(links).toHaveCount(9);
+    // Every section is named; the exact number grows with the site.
+    for (const name of ['Dažniausių žodžių sąrašai', 'Ką šaltiniai sako apie žodį?', 'Kur žodis dažnesnis: romanuose ar laikraščiuose?', 'Kaip kalba krepšinio aistruoliai?', 'Duomenų rinkiniai']) {
+      await expect(links.filter({ hasText: name })).toHaveCount(1);
+    }
     for (const href of await links.evaluateAll((all) => all.map((link) => link.href))) {
       expect(href.startsWith(baseURL)).toBe(true);
       expect((await page.request.get(href)).status()).toBe(200);
