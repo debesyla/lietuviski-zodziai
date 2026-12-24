@@ -87,6 +87,16 @@ const products = [
     manifestUrl: '/data-products/slang/manifest.json'
   },
   {
+    id: 'bielinskiene-2019-delfi-1grams',
+    title: 'Lithuanian 1-gram frequency list from the Delfi.lt corpus',
+    productType: 'chunked-frequency-list',
+    publication: { status: 'published', scope: 'Delfi šaltinis.', access: 'JSON dalimis.' },
+    provenance: { sourceUrl: 'https://example.test/delfi', licence: 'CC BY 4.0', citation: 'Delfi citata.' },
+    views: [{ id: 'all-by-frequency', title: 'Žetonai' }],
+    viewCount: 1,
+    manifestUrl: '/data-products/delfi/manifest.json'
+  },
+  {
     id: 'blocked',
     title: 'Ribotas bandomasis šaltinis',
     productType: 'metadata-only',
@@ -156,6 +166,12 @@ describe('Public data catalogue page', () => {
     const slangCard = getByRole('article', { name: 'Kaip kalba krepšinio aistruoliai?' });
     expect(within(slangCard).getByRole('link', { name: 'Kaip kalba krepšinio aistruoliai?' })).toHaveAttribute('href', '/krepsinio-zargonas');
     expect(getByRole('region', { name: 'Tyrinėti naršyklėje' })).toContainElement(slangCard);
+
+    // A product that shares its page with others keeps its own name and opens its own list there.
+    const delfiCard = getByRole('article', { name: 'Delfi.lt viengramiai' });
+    expect(within(delfiCard).getByRole('link', { name: 'Delfi.lt viengramiai' })).toHaveAttribute('href', '/kiti-sarasai?source=delfi');
+    expect(within(delfiCard).getByRole('link', { name: 'JSON' })).toHaveAttribute('href', '/data-products/delfi/manifest.json');
+    expect(getByRole('region', { name: 'Tyrinėti naršyklėje' })).toContainElement(delfiCard);
 
     const blockedCard = getByRole('article', { name: 'Ribotas bandomasis šaltinis' });
     expect(within(blockedCard).getByText('Tik aprašas; duomenų eilutės neskelbiamos.')).toBeInTheDocument();

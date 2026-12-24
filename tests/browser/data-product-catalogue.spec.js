@@ -42,7 +42,7 @@ test('makes every public data product discoverable with scope, limits, and a saf
   await expect(parliament.getByText(/tai nėra autorystės nustatymo, politikų reitingavimo, citatų ar kalendorinės analizės priemonė/i)).toBeVisible();
   await expect(parliament.getByRole('link', { name: 'Parlamento kalbų dažniai' })).toHaveAttribute(
     'href',
-    /data-products\/kapociute-dzikiene-2017-parliament-frequency-aggregates\/manifest\.json$/
+    /kiti-sarasai\?source=seimas$/
   );
 
   const morphemicDictionary = page.getByRole('article', { name: 'Morfemikos žodynas' });

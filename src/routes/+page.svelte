@@ -76,7 +76,10 @@
           <h3><a href={toolUrl(tool)}>{tool.question}</a></h3>
           <p class="note">{tool.description}</p>
           <p class="note">{tool.source}{#if tool.unit}{' '}· ieškoma: {tool.unit}{/if}</p>
-          {#if tool.example}<p>Pabandykite: <a href={toolUrl(tool, tool.example)}>{tool.example}</a></p>{/if}
+          {#if tool.fact}
+            <p>Pavyzdys: <a href={toolUrl(tool, tool.example)}>{tool.fact.text}</a></p>
+            <p class="note">{tool.fact.note}</p>
+          {:else if tool.example}<p>Pabandykite: <a href={toolUrl(tool, tool.example)}>{tool.example}</a></p>{/if}
         </li>
       {/each}
       <li class="tool-card">

@@ -40,6 +40,7 @@ describe('portable site configuration', () => {
     expect(publicRoutes).toContain('zanru-profilis');
     expect(publicRoutes).toContain('sintakse');
     expect(publicRoutes).toContain('krepsinio-zargonas');
+    expect(publicRoutes).toContain('kiti-sarasai');
     expect(configured.basketballSlangUrl).toBe('https://zodziai.example.test/app/krepsinio-zargonas');
   });
 });

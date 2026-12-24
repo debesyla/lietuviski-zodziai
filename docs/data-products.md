@@ -140,6 +140,20 @@ complete NewGenLTU licence, including Attachment A, and the complete CC BY-SA
 make BLKT representative of all Lithuanian: media and document texts dominate
 its composition.
 
+## Top-word lists
+
+`static/top-words/` holds one small file for each list shown at `/kiti-sarasai`:
+Parliament lemmas, Delfi.lt tokens, MATAS lemmas with their part of speech, and
+CCLL aggregate word forms. Each has the first 50 rows of one complete published
+view, its totals over all rows, and the checksum of the view index it came
+from. Rows are copied as published, so the Delfi.lt list keeps its numbers and
+abbreviations. Only views ordered by falling count are allowed. The lists are
+separate: their counts are never compared, summed or ranked together.
+
+After `products:build`, run `npm run top-words:build`, which reads
+`static/data-products/` and needs no raw source. `products:verify` rebuilds
+every list from the complete products and stops if a committed file differs.
+
 ## Published collection coverage
 
 - `utka-2018-lemmatized-totals`, `dadurkevicius-2020-jcl-lemmas`, and

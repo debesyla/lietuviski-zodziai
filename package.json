@@ -17,6 +17,7 @@
 		"source:verify": "node scripts/verify-source-contracts.mjs",
 		"products:build": "node scripts/prepare-data-products.mjs",
 		"words:build": "node scripts/prepare-word-lookup.mjs",
+		"top-words:build": "node scripts/top-words.mjs",
 		"products:verify": "node scripts/verify-data-products.mjs",
 		"parliament:disclosure:verify": "node scripts/verify-parliament-disclosure.mjs",
 		"blkt:disclosure:verify": "node scripts/verify-blkt-disclosure.mjs",

@@ -6,8 +6,12 @@ import { base } from '$app/paths';
 export type ResearchPage = {
   id: string;
   path: string;
-  /** The published data product the page explores, as listed in the data catalogue. */
-  productId: string;
+  /**
+   * The published data product the page explores, which the catalogue then names
+   * by the page's question. Null when one page covers several products: they
+   * keep their own names there and link to their part of the page.
+   */
+  productId: string | null;
   question: string;
   /** Short lowercase name for the page <title>. */
   pageTitle: string;
@@ -15,6 +19,19 @@ export type ResearchPage = {
   source: string;
   unit: 'žodžio forma' | 'lema' | null;
   example?: string;
+  /** What the result for `example` says; the homepage card shows it in place of the bare word. */
+  fact?: ExampleFact;
+};
+
+/**
+ * An editorial example of one result, not the largest change of its source. The
+ * number is written out here so the homepage needs no request;
+ * tests/unit/example-facts.test.ts recomputes it from the published data.
+ */
+export type ExampleFact = {
+  text: string;
+  /** The source and how to read the number. */
+  note: string;
 };
 
 /** A page about any word: it also has a place in the section menu and the "kitur" links. */
@@ -46,7 +63,11 @@ export const researchTools: ResearchTool[] = [
     source: 'BLKT',
     unit: 'žodžio forma',
     shortLabel: 'laikotarpiai',
-    example: 'ponas'
+    example: 'ponas',
+    fact: {
+      text: 'forma „ponas“ 1922–1940 m. tekstuose pavartota 38,8 karto dažniau nei 2008–2026 m.',
+      note: 'Šaltinis: BLKT. Laikotarpių tekstų rinkiniai skiriasi, todėl skirtumas nebūtinai rodo kalbos pokytį.'
+    }
   },
   {
     id: 'karo-zodziu-palyginimas',
@@ -59,7 +80,11 @@ export const researchTools: ResearchTool[] = [
     unit: 'žodžio forma',
     shortLabel: 'karo metas',
     // CCLL2 has no "dronas", so that example could only compare the two wartime sources.
-    example: 'okupantai'
+    example: 'okupantai',
+    fact: {
+      text: 'forma „okupantai“ karo meto socialiniuose tinkluose pavartota 180 kartų dažniau nei CCLL2 tekstyne.',
+      note: 'Šaltinis: CCLL2 ir karo meto tekstų palyginimas; dažniai perskaičiuoti 100 mln. žodžių.'
+    }
   },
   {
     id: 'sintakse',
@@ -87,10 +112,10 @@ export const researchTools: ResearchTool[] = [
 ];
 
 /**
- * Pages about one specialist collection. They get a homepage card and the
+ * Pages about specialist collections. They get a homepage card and the
  * catalogue title link and belong to the "Žodžiai" section, but not to the
  * section menu, which is full, nor to the "kitur" links: they hold only the
- * entries of their own collection.
+ * entries of their own collections.
  */
 export const specialistCollections: ResearchPage[] = [
   {
@@ -103,6 +128,16 @@ export const specialistCollections: ResearchPage[] = [
     source: 'Krepšinio žargono duomenų bazė',
     unit: null,
     example: 'plytų vakarėlis'
+  },
+  {
+    id: 'kiti-sarasai',
+    path: '/kiti-sarasai',
+    productId: null,
+    question: 'Kokie žodžiai dažniausi Seime, Delfi.lt ir kitur?',
+    pageTitle: 'dažniausi žodžiai Seime ir Delfi.lt',
+    description: 'Po 50 dažniausių įrašų iš keturių atskirų sąrašų. Kiekvienas turi savo vienetą ir šaltinį.',
+    source: 'Seimo kalbos, Delfi.lt, MATAS, CCLL',
+    unit: null
   }
 ];
 

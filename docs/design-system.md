@@ -34,7 +34,9 @@ Every page uses the same column, `min(100%, 75ch)`, and the same parts:
    `Žodžiai` too, but is not in the row, which is full: the words on the
    homepage and the "kitur" line lead to it. The same short names are used in the "kitur" links, which are
    grouped by what each page searches (`kaip žodžio forma`, `kaip lema`). There
-   the homepage list is `sąrašas`, a lemma destination.
+   the homepage list is `sąrašas`, a lemma destination. `kiti-sarasai` is a
+   specialist collection page about several products: each keeps its own name in
+   the catalogue and links to its list.
 2. Page heading: `SectionHeading`, the `// Heading` label, followed by
    one plain sentence that says what the page answers.
 3. Main tool: the homepage explorer, or `WordLookup` on research pages.
@@ -152,9 +154,25 @@ the used one becomes disabled.
   `npm run words:build`. The DML6 card covers JCL forms used at least 100 times;
   a form outside it is not said to be missing from the dictionary.
 
+### Facts on the homepage cards
+
+A research card can show one checked `fact` (`$lib/research-tools`) in place of
+the bare example word. It is an editorial example, so it starts with
+`Pavyzdys:`, never "didžiausias pokytis". It names its one source, keeps that
+source's caveat and links to the result. The number is part of the copy, so the
+homepage loads nothing for it; `tests/unit/example-facts.test.ts` recomputes it
+from `static/data-products` with the same functions as the page it links to.
+
 The dictionary page has no lookup. Its headline compares the most and least
 frequent bands of the chart below it, follows the `skirtingas formas / visus
 pavartojimus` switch, and is announced the same way on load and on each switch.
+
+`kiti-sarasai` shows the top 50 of one source at a time, 20 of them as bars.
+`?source=` keeps the choice, as on the homepage. Each list names its own unit,
+and its headline and shares are parts of that source's complete total, so the
+lists are never put side by side. The Delfi.lt list is shown unfiltered, with
+its numbers and abbreviations, and says so. `$lib/top-words` owns the copy;
+`scripts/top-words.mjs` makes the files.
 
 The syntax page's headline gives a lemma's whole-treebank counts from the lemma
 index (`syntaxReadout`), never numbers taken from the examples below it. The

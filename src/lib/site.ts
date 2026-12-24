@@ -10,7 +10,8 @@ export const publicRoutes = [
   'blkt-profilis',
   'sintakse',
   'krepsinio-zargonas',
-  'zodis'
+  'zodis',
+  'kiti-sarasai'
 ] as const;
 
 function normalizePublicSiteUrl(value?: string) {
@@ -42,6 +43,7 @@ export function createSite(publicSiteUrl?: string) {
     wordPageUrl: `${url}/zodis`,
     /** The share image of every page without its own; see `social-images.json`. */
     socialImageFile: 'social-preview-v3.png',
+    topListsUrl: `${url}/kiti-sarasai`,
     description: 'Kurie lietuvių kalbos žodžiai vartojami dažniausiai, kaip jie keitėsi nuo 1922 m. ir kur jie dažnesni – romanuose ar spaudoje? Vieši tekstynų duomenys ir CSV.'
   } as const;
 }
