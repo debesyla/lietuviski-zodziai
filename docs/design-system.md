@@ -115,6 +115,14 @@ the used one becomes disabled.
   once, as the most frequent one, because one search opens them all. It
   clears a part-of-speech filter that would hide the word. `$lib/random-word`
   owns the rule.
+- `Kuris dažnesnis?` (`GuessGame`) is a `//` section under the research cards. It
+  starts only when its button is pressed: 10 pairs from the selected source, then
+  `Atspėjote 7 iš 10 šiame šaltinyje`. Each answer shows both counts and names the
+  source; no score combines sources. `$lib/guess-game` owns the rule for a fair
+  pair: places 50–5000, plain words with a single entry, the same part of speech
+  and a 1.5 to 4 times difference. A search or filter leaves the game alone, a
+  source change resets it, and nothing is written to the URL. Each step moves the
+  keyboard focus on, to the next button or the next question.
 
 The dictionary page has no lookup. Its headline compares the most and least
 frequent bands of the chart below it, follows the `skirtingas formas / visus

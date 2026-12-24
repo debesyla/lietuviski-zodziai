@@ -8,6 +8,7 @@
   import { t } from '$lib/translations';
   import { normalizeWordQuery } from '$lib/word-query';
   import { wordViews } from '$lib/word-views';
+  import type { GuessGame as Game } from '$lib/guess-game';
   import { findExactMatch, pickRandomWord, randomWordCandidates, RANDOM_WORD_MIN_FREQUENCY } from '$lib/random-word';
   import SectionHeading from './SectionHeading.svelte';
   import SearchBar from './SearchBar.svelte';
@@ -18,6 +19,7 @@
   import WordNotFound from './WordNotFound.svelte';
   import LoadError from './LoadError.svelte';
   import Headline from './Headline.svelte';
+  import GuessGame from './GuessGame.svelte';
 
   let { filename, datasets = [], selectedDatasetId = '', onselectDataset = () => {}, searchQuery = $bindable(''), onsearch = () => {}, random = Math.random, afterTopWords }: {
     filename: string;
@@ -27,7 +29,7 @@
     searchQuery?: string;
     /** Runs with the trimmed query once typing settles. */
     onsearch?: (query: string) => void;
-    /** Random numbers from 0 up to 1 for the random word; tests pass their own. */
+    /** Random numbers from 0 up to 1 for the random word and the game; tests pass their own. */
     random?: () => number;
     afterTopWords?: Snippet;
   } = $props();
@@ -43,6 +45,8 @@
   let sortKey = $state<WordSortKey>('frequency');
   let sortAsc = $state(false);
   let currentPage = $state(1);
+  // Kept here, because a search without results mounts the game in another place.
+  let game = $state<Game | null>(null);
 
   let typeLabels = $derived(dataset?.provenance.partOfSpeech?.labels ?? {});
 
@@ -152,6 +156,7 @@
     loading = true;
     error = null;
     dataset = null;
+    game = null;
     loadDataset(filename).then((d) => {
       if (cancelled) return;
       dataset = d;
@@ -196,6 +201,20 @@
     currentPage = 1;
   });
 </script>
+
+{#snippet belowTopWords()}
+  {@render afterTopWords?.()}
+  {#if dataset}
+    <GuessGame
+      words={rankedWords}
+      types={views.map((view) => view.type)}
+      source={datasetTitle(dataset.id, `${dataset.title} (${dataset.year})`)}
+      lemmas={dataset.entryKind === 'lemma'}
+      {random}
+      bind:game
+    />
+  {/if}
+{/snippet}
 
 <div class="headline-slot">
   {#if dataset && halfCoverageEntries !== null}
@@ -273,9 +292,9 @@
 {:else if dataset}
   <!-- Stays while a view hides every match, so the pressed button can be released. -->
   {#if sortedFilteredWords.length > 0 || hiddenByTypes}
-    <FrequencyDashboard words={filteredWords} {typeLabels} {views} {activeView} onview={toggleView} {afterTopWords} />
+    <FrequencyDashboard words={filteredWords} {typeLabels} {views} {activeView} onview={toggleView} afterTopWords={belowTopWords} />
   {:else}
-    {@render afterTopWords?.()}
+    {@render belowTopWords()}
   {/if}
 
   {#if sortedFilteredWords.length > 0 || !filtering}
