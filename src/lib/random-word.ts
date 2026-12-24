@@ -6,7 +6,7 @@ export const RANDOM_WORD_MIN_FREQUENCY = 5;
 
 // Lithuanian lowercasing only differs for a capital I, J or Į (it can keep their
 // dot) and is many times slower, which shows on a list of 170 thousand entries.
-const matchKey = (value: string) => /[IJĮÌÍĨ]/.test(value) ? value.toLocaleLowerCase('lt-LT') : value.toLowerCase();
+export const matchKey = (value: string) => /[IJĮÌÍĨ]/.test(value) ? value.toLocaleLowerCase('lt-LT') : value.toLowerCase();
 
 /** The first entry that is the whole query, ignoring case. */
 export function findExactMatch<T extends Word>(words: T[], query: string): T | undefined {

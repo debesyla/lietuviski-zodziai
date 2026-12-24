@@ -30,7 +30,9 @@ Every page uses the same column, `min(100%, 75ch)`, and the same parts:
    underline. Specialist collections, such as `krepsinio-zargonas`, also count
    as `Žodžiai` and show the row, but are not in it: they have a homepage card
    and the catalogue title link (`specialistCollections` in
-   `$lib/research-tools`), and no "kitur" link. The same short names are used in the "kitur" links, which are
+   `$lib/research-tools`), and no "kitur" link. The word page `zodis` counts as
+   `Žodžiai` too, but is not in the row, which is full: the words on the
+   homepage and the "kitur" line lead to it. The same short names are used in the "kitur" links, which are
    grouped by what each page searches (`kaip žodžio forma`, `kaip lema`). There
    the homepage list is `sąrašas`, a lemma destination.
 2. Page heading: `SectionHeading`, the `// Heading` label, followed by
@@ -61,8 +63,10 @@ Grid gaps own the spacing, so direct children have no margins.
 | `PageMeta` | Title, description, canonical URL and social tags for every route. |
 | `SectionHeading` | The `//` section label (`h2` or `h3`). The text is full colour for contrast; only the decorative `//` is dimmed (35%). |
 | `WordLookup` | Label, text input, primary button, hint and clickable example words. |
-| `RateBars` | Every horizontal bar chart: labelled rows, value on the right, `Neaptikta` for missing data. |
-| `WordElsewhere` | The "kitur" line: the same word on the other word pages. Pass `current` to leave out the page it is on. |
+| `RateBars` | Every horizontal bar chart: labelled rows, value on the right, `Neaptikta` for missing data. A row with `href` has its label as a link. |
+| `WordCard` | One source's card on the word page, with its own loading, absence and error states. |
+| `SyntaxSentence` | One ALKSNIS example sentence with its relations. |
+| `WordElsewhere` | The "kitur" line: the same word on the other word pages. `visi šaltiniai` opens the word page. Pass `current` to leave out the page it is on. |
 | `WordNotFound` | The no-result state of a word search, with the "kitur" links; asks for one word when several were entered, unless the page passes `phrases`. |
 | `LoadError` | Every failed load. Pass a Lithuanian `title`, the technical `detail` and an `onretry` that reruns the load. Loaders in `src/lib` must drop a failed promise from their cache, or the retry repeats the old failure. |
 | `ResultDownloads` | `Atsisiųsti CSV // JSON` next to a research result's word. |
@@ -115,6 +119,29 @@ the used one becomes disabled.
   once, as the most frequent one, because one search opens them all. It
   clears a part-of-speech filter that would hide the word. `$lib/random-word`
   owns the rule.
+
+### Word page
+
+`/zodis?q=` shows one word in every source, one card each, in the fixed order of
+`$lib/word-cards`. Words in the homepage table and the top-words bars link to it.
+
+- A card names its source, what it searches (`lema` or `žodžio forma`) and what
+  its numbers count, opens with the readout of the research page
+  (`$lib/source-readouts`), and links to the page with the whole source.
+- Cards load on their own. A missing word is said in its own card, in words, and
+  never hides the others. A retry moves the keyboard focus to the card's title.
+- The one status line is announced when the last card is done. It counts the
+  sources that have the word and never combines their numbers.
+- The entered word is never turned into its lemma or another form. Sources of
+  forms do not tell letter cases apart (one stores only capitals, the others only
+  lowercase), so a capitalised word is searched in lowercase and the card says so.
+- Most BLKT forms have both slices withheld; the card then opens with the
+  whole-corpus rate.
+- The lists have a few entries of several words; cards of forms then say that
+  they search one word.
+- Lists and the DML6 card read small files in `static/word-lookup`, made by
+  `npm run words:build`. The DML6 card covers JCL forms used at least 100 times;
+  a form outside it is not said to be missing from the dictionary.
 
 The dictionary page has no lookup. Its headline compares the most and least
 frequent bands of the chart below it, follows the `skirtingas formas / visus

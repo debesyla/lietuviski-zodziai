@@ -8,6 +8,7 @@ test('WordElsewhere links the word to the other lookup pages through ?q=', () =>
   expect(navigation).toBeInTheDocument();
   expect(getByRole('link', { name: 'laikotarpiai' })).toHaveAttribute('href', '/blkt-profilis?q=meil%C4%97');
   expect(getByRole('link', { name: 'karo metas' })).toHaveAttribute('href', '/karo-zodziu-palyginimas?q=meil%C4%97');
+  expect(getByRole('link', { name: 'visi šaltiniai' })).toHaveAttribute('href', '/zodis?q=meil%C4%97');
   expect(getByRole('link', { name: 'sąrašas' })).toHaveAttribute('href', '/?q=meil%C4%97');
   expect(getByRole('link', { name: 'sintaksė' })).toHaveAttribute('href', '/sintakse?q=meil%C4%97');
   expect(queryByRole('link', { name: 'žanrai' })).not.toBeInTheDocument();
@@ -18,7 +19,7 @@ test('WordElsewhere says which pages search the exact form and which the lemma',
   const { getByRole } = render(WordElsewhere, { word: 'meilė', current: 'zodyno-apreptis' });
 
   const navigation = getByRole('navigation', { name: '„meilė“ kituose šaltiniuose' });
-  expect(navigation).toHaveTextContent(/^„meilė“ kitur\s*kaip žodžio forma:\s*žanrai\s*\/\/\s*laikotarpiai\s*\/\/\s*karo metas;\s*kaip lema:\s*sąrašas\s*\/\/\s*sintaksė$/);
+  expect(navigation).toHaveTextContent(/^„meilė“ kitur\s*visi šaltiniai;\s*kaip žodžio forma:\s*žanrai\s*\/\/\s*laikotarpiai\s*\/\/\s*karo metas;\s*kaip lema:\s*sąrašas\s*\/\/\s*sintaksė$/);
 });
 
 test('WordElsewhere leaves out the page it is on', () => {

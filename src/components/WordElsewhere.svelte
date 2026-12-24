@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { toolUrl, wordDestinations } from '$lib/research-tools';
+  import { toolUrl, wordDestinations, wordPage } from '$lib/research-tools';
 
   // Links the same word to the other word pages through their `?q=`,
   // grouped by what each page searches, so a lemma is never passed off as a form.
@@ -14,6 +14,7 @@
 {#if word.trim()}
   <nav class="note elsewhere" aria-label={`„${word}“ kituose šaltiniuose`}>
     <span>„{word}“ kitur</span>
+    <span><a href={toolUrl(wordPage, word)}>visi šaltiniai</a><span aria-hidden="true">;</span></span>
     {#each groups as group, groupIndex (group.unit)}
       <span class="group">
         <span>kaip {group.unit}:</span>

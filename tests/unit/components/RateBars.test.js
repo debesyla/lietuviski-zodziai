@@ -14,3 +14,12 @@ it('does not label a positive rate as zero when it is below display precision', 
   const { getByRole } = render(RateBars, { rows: [{ label: 'Retas', value: .001 }], unit: 'Milijonui' });
   expect(getByRole('listitem', { name: 'Retas: <0,01' })).toBeInTheDocument();
 });
+
+it('links a label only when the row has an address', () => {
+  const { getAllByRole, getByRole } = render(RateBars, { rows: [
+    { label: 'meilė', value: 2, href: '/zodis?q=meil%C4%97' }, { label: 'karas', value: 1 }
+  ], unit: 'Dažniausi žodžiai' });
+  expect(getAllByRole('link')).toHaveLength(1);
+  expect(getByRole('link', { name: 'meilė' })).toHaveAttribute('href', '/zodis?q=meil%C4%97');
+  expect(getByRole('listitem', { name: 'meilė: 2' })).toBeInTheDocument();
+});

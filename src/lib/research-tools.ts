@@ -130,6 +130,18 @@ export function toolUrl(tool: Pick<ResearchPage, 'path'>, word?: string) {
 /** The homepage as a destination for a word: its frequency lists hold lemmas. */
 const wordList: WordDestination = { id: 'sarasas', path: '/', unit: 'lema', shortLabel: 'sąrašas' };
 
+/**
+ * One word in every source. The words on the homepage and the "kitur" line link
+ * to it. It explores no single data product, so it is not a research page, and
+ * the section menu, which is full, leaves it out.
+ */
+export const wordPage = {
+  id: 'zodis',
+  path: '/zodis',
+  question: 'Ką šaltiniai sako apie žodį?',
+  pageTitle: 'žodis visuose šaltiniuose'
+} as const;
+
 export type WordDestination = Pick<ResearchTool, 'id' | 'path' | 'unit' | 'shortLabel'>;
 
 /** Pages that take a one-word `?q=` lookup. */

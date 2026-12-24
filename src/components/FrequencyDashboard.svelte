@@ -5,6 +5,7 @@
   import { analyseFrequency, sampleByRank } from '$lib/analysis';
   import { formatNumber, pluralLt } from '$lib/utils';
   import { t } from '$lib/translations';
+  import { toolUrl, wordPage } from '$lib/research-tools';
   import type { Word } from '$lib/data';
   import type { WordView } from '$lib/word-views';
   import type { Snippet } from 'svelte';
@@ -121,7 +122,7 @@
       </div>
     {/if}
     {#if words.length > 0}
-      <RateBars rows={topWords.map((word) => ({ label: word.word, value: word.frequency }))} unit={t('topWords')} format={(value) => formatNumber(value ?? 0)} />
+      <RateBars rows={topWords.map((word) => ({ label: word.word, value: word.frequency, href: toolUrl(wordPage, word.word) }))} unit={t('topWords')} format={(value) => formatNumber(value ?? 0)} />
     {:else}
       <p class="note">{t('noMatchingWords')}</p>
     {/if}
