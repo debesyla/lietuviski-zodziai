@@ -30,6 +30,43 @@ function expectIncludes(content, expected, filename) {
   }
 }
 
+/** The prerendered catalogue describes every published product, and nothing else, as a schema.org Dataset. */
+async function verifyDatasetMarkup() {
+  const filename = 'duomenu-katalogas.html';
+  const [html, catalog] = await Promise.all([
+    readBuildFile(filename),
+    readBuildFile('data-products/catalog.json').then(JSON.parse)
+  ]);
+  const scripts = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((match) => match[1]);
+  if (scripts.length !== 1) throw new Error(`Expected one JSON-LD script in ${filename}, found ${scripts.length}`);
+  if (scripts[0].includes('<')) throw new Error(`The JSON-LD in ${filename} contains an unescaped "<"`);
+
+  const markup = JSON.parse(scripts[0]);
+  if (markup['@context'] !== 'https://schema.org') throw new Error(`The JSON-LD in ${filename} has the wrong @context`);
+  const entries = new Map(markup['@graph'].map((entry) => [entry['@id'], entry]));
+  const published = catalog.products.filter((product) => product.publicationStatus === 'published');
+  if (markup['@graph'].length !== published.length) {
+    throw new Error(`Expected ${published.length} JSON-LD datasets in ${filename}, found ${markup['@graph'].length}`);
+  }
+
+  for (const product of published) {
+    const entry = entries.get(`${siteUrl}/duomenu-katalogas#product-${product.id}`);
+    if (entry?.['@type'] !== 'Dataset') throw new Error(`${filename} has no JSON-LD dataset for ${product.id}`);
+    const invalid = (reason) => new Error(`The JSON-LD dataset for ${product.id} ${reason}`);
+    for (const field of ['name', 'description', 'url', 'isBasedOn', 'distribution', 'publisher']) {
+      if (!entry[field]) throw invalid(`has no ${field}`);
+    }
+    if (!entry.license && !entry.conditionsOfAccess) throw invalid('has neither license nor conditionsOfAccess');
+    if (!entry.creator?.length) throw invalid('has no creator');
+    if (/dago/i.test(JSON.stringify(entry.creator))) throw invalid('names dago.lt as a creator');
+    for (const { contentUrl } of entry.distribution) {
+      if (!contentUrl.startsWith(`${siteUrl}/`)) throw invalid(`links to ${contentUrl} outside the site`);
+      await access(path.join(outputRoot, contentUrl.slice(siteUrl.length + 1)));
+    }
+  }
+  return published.length;
+}
+
 const [home, methodology, robots, sitemap, socialImage] = await Promise.all([
   readBuildFile('index.html'),
   readBuildFile('apie.html'),
@@ -75,7 +112,7 @@ if (socialImage.readUInt32BE(16) !== 1200 || socialImage.readUInt32BE(20) !== 63
 
 expectIncludes(home, 'href="./apie"', 'index.html');
 expectIncludes(home, 'href="./duomenu-katalogas"', 'index.html');
-await access(path.join(outputRoot, 'data-products/catalog.json'));
+const datasets = await verifyDatasetMarkup();
 
 await access(path.join(outputRoot, 'social-preview.svg'));
 
@@ -83,5 +120,6 @@ console.log(JSON.stringify({
   entry: 'verified',
   canonical: `${siteUrl}/`,
   socialImage: '1200x630 PNG',
-  sitemap: 'verified'
+  sitemap: 'verified',
+  datasets
 }, null, 2));

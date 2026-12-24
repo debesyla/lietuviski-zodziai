@@ -61,3 +61,22 @@ test('makes every public data product discoverable with scope, limits, and a saf
 
   assertHealthy();
 });
+
+test('keeps one valid dataset description in the head and follows its links to an entry', async ({ page }) => {
+  const assertHealthy = observePageHealth(page);
+
+  await page.goto('duomenu-katalogas#product-rimkute-morphemic-dictionary');
+  await expect(page.locator('article.catalogue-entry')).toHaveCount(15);
+  await expect(page.locator('#product-rimkute-morphemic-dictionary')).toBeInViewport();
+
+  const markup = page.locator('head script[type="application/ld+json"]');
+  await expect(markup).toHaveCount(1);
+  const datasets = JSON.parse(await markup.textContent())['@graph'];
+  expect(datasets).toHaveLength(15);
+  // Every catalogue anchor used in the markup exists on the page.
+  for (const dataset of datasets) {
+    await expect(page.locator(new URL(dataset['@id']).hash)).toHaveCount(1);
+  }
+
+  assertHealthy();
+});

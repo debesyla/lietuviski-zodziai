@@ -1,3 +1,5 @@
+import type { DataProductType, PublicDataProduct } from './publication';
+
 // Short Lithuanian names shared by the source picker and the data catalogue.
 // Source metadata keeps the full original titles.
 export const datasetCopy: Record<string, { title: string; description: string }> = {
@@ -24,4 +26,27 @@ export function datasetTitle(id: string, fallback: string) {
 
 export function datasetDescription(id: string, fallback: string) {
   return datasetCopy[id]?.description ?? fallback;
+}
+
+/** What the numbers must not be read as; shown in the catalogue and in its structured data. */
+export function datasetLimitation(product: PublicDataProduct) {
+  const sourceSpecificLimits: Record<string, string> = {
+    'kapociute-dzikiene-2017-parliament-frequency-aggregates': 'Pateikiamos tik viso tekstyno suvestinės; tai nėra autorystės nustatymo, politikų reitingavimo, citatų ar kalendorinės analizės priemonė.',
+    'vssa-2026-blkt-wordform-profile': 'BLKT nėra reprezentatyvus visos lietuvių kalbos portretas, nes jame vyrauja žiniasklaida ir dokumentai. Tokenizatoriaus raidžių sekos nėra taisyklingumo ar lietuviškumo įvertinimas. Ieškoma tik viena tiksli forma; neskelbiami reitingai, potipiai, sankirtos ar saugos slenksčio nepasiekusios pjūvių šeimos.',
+    'rimkute-morphemic-dictionary': 'Dažniai aprašo tik žodyno šaltinio tekstyną. PDF turi 61 eilute daugiau nei vėlesnei gyvai „Morfema“ bazei nurodomi 72264 įrašai; gyvos bazės skaičius pateikiamas tik kontekstui, o ne kaip išgavimo tikslas. Tai nėra gyvos bazės eksportas.'
+  };
+  if (sourceSpecificLimits[product.id]) return sourceSpecificLimits[product.id];
+  if (product.publication.reason) return product.publication.reason;
+
+  const limits: Record<DataProductType, string> = {
+    'generic-frequency-dataset': 'Skaičiai nėra bendras visos lietuvių kalbos populiarumo reitingas.',
+    'chunked-wordform-list': 'Bendras ir subkorpusų dažnius reikia interpretuoti atskirai; tai nėra vienas bendras kalbos reitingas.',
+    'chunked-frequency-list': 'Kiekvienas skaičius aprašo tik nurodytą tekstyną, o ne visą lietuvių kalbą.',
+    'chunked-derived-frequency-list': 'Dažniai priklauso nuo šaltinio anotavimo ir atrankos; jie nėra bendras vartosenos matas.',
+    'chunked-lexical-collection': 'Tai nėra dažnumo sąrašas: laukai ir reikšmės išlaiko konkretaus šaltinio paskirtį.',
+    'chunked-syntactic-context': 'Kontekstai ir ryšiai aprašo tik šį medyną; iš jų negalima daryti bendrų kalbos vartosenos išvadų.',
+    'chunked-comparison': 'Metrikos yra skirtos tik nurodytiems šaltiniams palyginti, o ne jų dažniams sudėti ar reitinguoti.',
+    'metadata-only': 'Viešai pateiktas tik aprašas; žodyno eilutės, PDF puslapiai ir iš jų išgauti duomenys neskelbiami.'
+  };
+  return limits[product.productType];
 }
