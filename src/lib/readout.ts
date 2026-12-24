@@ -174,9 +174,9 @@ export function syntaxReadout({ lemma, tokenCount, headEdgeCount, dependentEdgeC
   let roles = `: ${timesPhrase(dependent)} kaip priklausomasis žodis ir ${timesPhrase(rootEdgeCount)} kaip sakinio šaknis`;
   if (rootEdgeCount === 0) roles = `, ${always}kaip priklausomasis žodis`;
   else if (dependent === 0) roles = `, ${always}kaip sakinio šaknis`;
-  const heads = headEdgeCount > 0
-    ? `Kiti žodžiai nuo jos priklauso ${timesPhrase(headEdgeCount)}.`
-    : 'Nuo jos priklausančių žodžių neaptikta.';
+  let heads = `Kiti žodžiai nuo jos priklauso ${timesPhrase(headEdgeCount)}.`;
+  if (headEdgeCount === 1) heads = 'Kitas žodis nuo jos priklauso 1 kartą.';
+  else if (headEdgeCount === 0) heads = 'Nuo jos priklausančių žodžių neaptikta.';
   return {
     figure: formatNumber(tokenCount),
     text: `Lema „${lemma}“ ALKSNIS medyne pavartota ${timesPhrase(tokenCount)}${roles}. ${heads}`

@@ -35,7 +35,7 @@ describe('syntax headline', () => {
       figure: '5',
       text: 'Lema „x“ ALKSNIS medyne pavartota 5 kartus: 3 kartus kaip priklausomasis žodis ir 2 kartus kaip sakinio šaknis. Kiti žodžiai nuo jos priklauso 7 kartus.'
     });
-    expect(syntaxReadout(counts(10, 0, 1)).text).toBe('Lema „x“ ALKSNIS medyne pavartota 10 kartų, visada kaip priklausomasis žodis. Kiti žodžiai nuo jos priklauso 1 kartą.');
+    expect(syntaxReadout(counts(10, 0, 1)).text).toBe('Lema „x“ ALKSNIS medyne pavartota 10 kartų, visada kaip priklausomasis žodis. Kitas žodis nuo jos priklauso 1 kartą.');
     expect(syntaxReadout(counts(1, 0, 0)).text).toBe('Lema „x“ ALKSNIS medyne pavartota 1 kartą, kaip priklausomasis žodis. Nuo jos priklausančių žodžių neaptikta.');
     expect(syntaxReadout(counts(1, 1, 0)).text).toContain('pavartota 1 kartą, kaip sakinio šaknis.');
   });
@@ -44,6 +44,11 @@ describe('syntax headline', () => {
     const lemmas = publishedRows<LemmaCounts>('lemmas-by-source-order');
     expect(lemmas.length).toBeGreaterThan(8000);
     expect(lemmas.filter((row) => row.dependentEdgeCount !== row.tokenCount || row.rootEdgeCount > row.tokenCount)).toEqual([]);
+    // The index covers the complete treebank: its totals are the source's own totals.
+    const { overview } = JSON.parse(readFileSync(`${views}/../manifest.json`, 'utf8')).syntaxContext;
+    const total = (field: 'tokenCount' | 'rootEdgeCount') => lemmas.reduce((sum, row) => sum + row[field], 0);
+    expect(total('tokenCount')).toBe(overview.nonPunctuationRows);
+    expect(total('rootEdgeCount')).toBe(overview.nonPunctuationRootRows);
     const word = lemmas.find((row) => row.lemma === 'žmogus');
     expect(word).toEqual({ lemma: 'žmogus', tokenCount: 145, headEdgeCount: 90, dependentEdgeCount: 145, rootEdgeCount: 1 });
   });
