@@ -135,7 +135,8 @@ the used one becomes disabled.
 - `Kuris dažnesnis?` (`GuessGame`) is a `//` section under the research cards. It
   starts only when its button is pressed: 10 pairs from the selected source, then
   `Atspėjote 7 iš 10 šiame šaltinyje`. Each answer shows both counts and names the
-  source; no score combines sources. `$lib/guess-game` owns the rule for a fair
+  source; no score combines sources. The final result can be shared with the
+  homepage address. `$lib/guess-game` owns the rule for a fair
   pair: places 50–5000, plain words with a single entry, the same part of speech
   and a 1.5 to 4 times difference. A search or filter leaves the game alone, a
   source change resets it, and nothing is written to the URL. Each step moves the
@@ -209,7 +210,8 @@ Lithuanian, and never merges, turns round or ranks pairs.
 - The browser title starts with the open word (`ponas – žodis nuo 1922 metų //
   dažniausi lietuviški žodžiai`) and loses it when the query is cleared. Pages
   pass `word` to `PageMeta` and never write `document.title` themselves. On the
-  syntax page the word is the open lemma; on the homepage it is the settled search.
+  syntax page the word is the open lemma; on the homepage and in the specialist
+  collections it is the settled search.
 - `og:title` is the page's question, which also leads the description. These
   tags are prerendered, so they never contain the word.
 - `Dalintis` shares one sentence that is on screen, normally the readout, and

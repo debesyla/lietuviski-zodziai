@@ -7,10 +7,15 @@ import { loadBasketballSlang, searchSlang } from '$lib/basketball-slang';
 import { loadBlktWordformProfile, lookupBlktWordform } from '$lib/blkt-wordform-profile';
 import { loadCcllGenreProfile, lookupCcllGenreWord, ratePerMillion } from '$lib/ccll-genre-profile';
 import { loadDml6CoverageProfile } from '$lib/dml6-coverage';
+import { searchForeignNames } from '$lib/foreign-names';
+import { searchHomoforms } from '$lib/homoforms';
+import { searchMorphemicDictionary } from '$lib/morphemic-dictionary';
 import { coverageReadout, formatPercent, namedPairSentence, pairReadout, shareText, spreadReadout, syntaxReadout, type RateRow } from '$lib/readout';
 import { researchPage, researchPages } from '$lib/research-tools';
+import { loadLookupIndex } from '$lib/source-lookup';
 import { loadSyntaxOverview, searchSyntaxLemmas } from '$lib/syntax-context';
-import { formatNumber } from '$lib/utils';
+import { loadTopWordList, topListSource, topWordsReadout } from '$lib/top-words';
+import { formatNumber, pluralLt } from '$lib/utils';
 import { loadWarContrastProfile, logRatioForPair, lookupWarContrastWord } from '$lib/war-contrast';
 
 type Card = {
@@ -23,6 +28,10 @@ type Card = {
   maximum?: number;
   /** A second sentence or a caveat that the page shows with the figure. */
   note?: string;
+  /** Authors that the source's rights notice asks to name; the alt text names them as the source. */
+  credit?: string;
+  /** The source of this example, when the page covers several. */
+  source?: string;
   /** What the bars count, and the source. */
   caption: string;
 };
@@ -36,6 +45,9 @@ function found<T>(value: T | null | undefined, id: string): T {
   if (value === null || value === undefined) throw new Error(`No example result for the share image of ${id}`);
   return value;
 }
+
+const index = (id: string) => loadLookupIndex(found(researchPage(id).productId, id));
+const unique = (values: string[]) => [...new Set(values)];
 
 const cards: Record<string, (id: string, example: string) => Promise<Card>> = {
   'zanru-profilis': async (id, example) => {
@@ -105,6 +117,48 @@ const cards: Record<string, (id: string, example: string) => Promise<Card>> = {
   'krepsinio-zargonas': async (id, example) => {
     const [entry] = searchSlang((await loadBasketballSlang()).entries, example).exact;
     return { figure: found(entry, id).entry, text: entry.senses.flatMap((sense) => sense.definitions).join('; '), rows: [], caption: 'krepšinio žargono duomenų bazė' };
+  },
+  homoformos: async (id, example) => {
+    const { exact } = await searchHomoforms(await index(id), example);
+    const lemmas = unique(exact.map((analysis) => analysis.lemma));
+    return {
+      figure: found(exact[0], id).homoform,
+      text: `${exact.length} ${pluralLt(exact.length, ['gramatinė analizė', 'gramatinės analizės', 'gramatinių analizių'])}, ${lemmas.length} ${pluralLt(lemmas.length, ['lema', 'lemos', 'lemų'])}: ${lemmas.map((lemma) => `„${lemma}“`).join(', ')}`,
+      rows: [],
+      caption: 'lietuvių kalbos homoformų sąrašas'
+    };
+  },
+  morfemika: async (id, example) => {
+    const { exact } = await searchMorphemicDictionary(await index(id), example);
+    return {
+      figure: found(exact[0], id).wordform,
+      text: unique(exact.map((entry) => entry.analysis)).join(', '),
+      rows: [],
+      credit: 'Rimkutė, Kazlauskienė, Raškinis 2011, „Dažninis lietuvių kalbos morfemikos žodynas“',
+      caption: 'pakeisti duomenys'
+    };
+  },
+  vardai: async (id, example) => {
+    const { exact } = await searchForeignNames(await index(id), example);
+    // Written as in the source, first pairs first: one string, then the other in parentheses.
+    const pairs = exact.slice(0, 2).map(({ first, parenthesized }) => `${first} (${parenthesized})`);
+    return {
+      figure: example,
+      text: `${found(exact.length || null, id)} ${pluralLt(exact.length, ['pora', 'poros', 'porų'])}, pirmosios sąraše: ${pairs.join(', ')}.`,
+      rows: [],
+      note: 'Poros surinktos automatiškai, todėl yra klaidų. Tai ne rašybos patarimas.',
+      caption: 'užsienio vardų porų sąrašas'
+    };
+  },
+  'kiti-sarasai': async () => {
+    const source = topListSource('seimas');
+    const list = await loadTopWordList(source);
+    return {
+      ...topWordsReadout(list, source),
+      rows: list.words.slice(0, 5).map((word) => ({ label: word.entry, value: word.count })),
+      source: source.label,
+      caption: `lemų pavartojimai · ${source.label}`
+    };
   }
 };
 
@@ -115,7 +169,7 @@ export async function socialImages(): Promise<SocialImage[]> {
     const { question } = page;
     const answer = card.rows.length > 0 ? card.text : `${card.figure}: ${card.text}`;
     // The image names its source in the last line, so the alt text names it too.
-    const alt = `${question} ${shareText(example, page, [answer, card.note].filter(Boolean).join(' '))}`;
+    const alt = `${question} ${shareText(example, { question, source: card.source ?? page.source }, [answer, card.note].filter(Boolean).join(' '))}`;
     return { id, file: `social-${id}-v${VERSION}.png`, alt, svg: cardSvg(question, alt, card) };
   }));
 }
@@ -142,7 +196,7 @@ function wrap(text: string, width: number, fontSize: number) {
 }
 
 /** The look of `static/social-preview.svg`: amber monospace on #222, bars on a dim track. */
-function cardSvg(question: string, alt: string, { figure, text, rows, format, maximum, note, caption }: Card) {
+function cardSvg(question: string, alt: string, { figure, text, rows, format, maximum, note, credit, caption }: Card) {
   const parts: string[] = [];
   const line = (x: number, y: number, size: number, content: string, attributes = '') =>
     parts.push(`<text x="${x}" y="${y}" font-size="${size}"${attributes}>${escapeXml(content)}</text>`);
@@ -183,7 +237,7 @@ function cardSvg(question: string, alt: string, { figure, text, rows, format, ma
       line(RIGHT, y + 8, 24, row.value === null ? 'Neaptikta' : show(row.value), ' text-anchor="end"');
     });
   }
-  if (note) line(LEFT, 556, 20, note, ' fill-opacity="0.65"');
+  if (note ?? credit) line(LEFT, 556, 20, (note ?? credit)!, ' fill-opacity="0.65"');
   line(LEFT, 586, 20, `${caption} · dago.lt/zodziai`, ' fill-opacity="0.65"');
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">

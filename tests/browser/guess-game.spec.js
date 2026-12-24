@@ -24,7 +24,8 @@ const overflow = (page) => page.evaluate(() => document.documentElement.scrollWi
 
 test('ten rounds can be played with the keyboard alone, without requests or a new address', async ({ page }, testInfo) => {
   const errors = await open(page);
-  const status = game(page).getByRole('status');
+  // The share button of the final result has a status of its own, after this one.
+  const status = game(page).getByRole('status').first();
   await expect(game(page).getByRole('group')).toHaveCount(0);
   await expect(status).toHaveText('');
   const address = page.url();

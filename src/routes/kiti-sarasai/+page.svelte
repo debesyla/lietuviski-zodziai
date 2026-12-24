@@ -99,6 +99,7 @@
   title={`${tool.pageTitle} // dažniausi lietuviški žodžiai`}
   description="50 dažniausių įrašų iš Seimo kalbų, Delfi.lt, MATAS ir CCLL sąrašų. Kiekvienas sąrašas atskirai, su savo vienetu ir šaltiniu."
   url={site.topListsUrl}
+  {tool}
 />
 
 <main>

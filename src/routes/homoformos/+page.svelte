@@ -19,6 +19,7 @@
   type Found = Awaited<ReturnType<typeof searchHomoforms>>;
 
   const tool = researchPage('homoformos');
+  let searchedWord = $state('');
 
   const count = (value: number, forms: [string, string, string]) => `${formatNumber(value)} ${pluralLt(value, forms)}`;
   const analysesPhrase = (value: number) => count(value, ['gramatinė analizė', 'gramatinės analizės', 'gramatinių analizių']);
@@ -48,6 +49,8 @@
   title={`${tool.pageTitle} // dažniausi lietuviški žodžiai`}
   description="Vienodai rašomos lietuvių kalbos žodžių formos: visos jų lemos ir gramatinės analizės iš homoformų sąrašo."
   url={site.homoformsUrl}
+  {tool}
+  word={searchedWord}
 />
 
 <main>
@@ -58,6 +61,7 @@
 
   <LookupExplorer
     {tool}
+    bind:word={searchedWord}
     label="Žodžio forma arba jos pradžia"
     placeholder="pvz., mano"
     hint="Rašykite formą taip, kaip ji parašyta tekste, su lietuviškomis raidėmis."

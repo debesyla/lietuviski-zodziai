@@ -22,5 +22,21 @@
   "krepsinio-zargonas": {
     "file": "social-krepsinio-zargonas-v1.png",
     "alt": "Kaip kalba krepšinio aistruoliai? plytų vakarėlis: Vartojama apibūdinant prastą žaidimą, kai komanda arba keli žaidėjai labai prastai meta į krepšį – daug metimų atsitrenkia į lanką ar lentą. Šaltinis – Krepšinio žargono duomenų bazė."
+  },
+  "homoformos": {
+    "file": "social-homoformos-v1.png",
+    "alt": "Kuo skiriasi vienodai parašyti žodžiai? mano: 4 gramatinės analizės, 4 lemos: „aš“, „manyti“, „Manas“, „manas“. Šaltinis – Lietuvių kalbos homoformų sąrašas."
+  },
+  "morfemika": {
+    "file": "social-morfemika-v1.png",
+    "alt": "Iš kokių dalių sudarytas žodis? įsipareigojimas: į-si-par-ei-g-oj-im-as. Šaltinis – Rimkutė, Kazlauskienė, Raškinis 2011, „Dažninis lietuvių kalbos morfemikos žodynas“, pakeisti duomenys."
+  },
+  "vardai": {
+    "file": "social-vardai-v1.png",
+    "alt": "Kaip įvairiai užrašomi užsienio vardai? Shakespeare: 9 poros, pirmosios sąraše: Vilijamo Šekspyro (William Shakespeare), Viljamą Šekspyrą (William Shakespeare). Poros surinktos automatiškai, todėl yra klaidų. Tai ne rašybos patarimas. Šaltinis – Užsienio vardų porų sąrašas."
+  },
+  "kiti-sarasai": {
+    "file": "social-kiti-sarasai-v1.png",
+    "alt": "Kokie žodžiai dažniausi Seime, Delfi.lt ir kitur? Seimo kalbų tekstyne 50 dažniausių lemų tenka 37,4 % visų pavartojimų. Šaltinis – Seimo kalbos."
   }
 }

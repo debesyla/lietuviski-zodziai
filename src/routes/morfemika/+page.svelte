@@ -16,6 +16,7 @@
   type Found = Awaited<ReturnType<typeof searchMorphemicDictionary>>;
 
   const tool = researchPage('morfemika');
+  let searchedWord = $state('');
 
   const count = (value: number, forms: [string, string, string]) => `${formatNumber(value)} ${pluralLt(value, forms)}`;
   const entriesPhrase = (value: number) => count(value, ['įrašas', 'įrašai', 'įrašų']);
@@ -42,6 +43,8 @@
   title={`${tool.pageTitle} // dažniausi lietuviški žodžiai`}
   description="Lietuvių kalbos žodžių formos, suskaidytos į morfemas: „Dažninio lietuvių kalbos morfemikos žodyno“ įrašai su tomu ir puslapiu."
   url={site.morphemicDictionaryUrl}
+  {tool}
+  word={searchedWord}
 />
 
 <main>
@@ -52,6 +55,7 @@
 
   <LookupExplorer
     {tool}
+    bind:word={searchedWord}
     label="Žodžio forma arba jos pradžia"
     placeholder="pvz., įsipareigojimas"
     hint="Žodyne yra ne visos žodžio formos. Jei tikslios nėra, įveskite tik jos pradžią."

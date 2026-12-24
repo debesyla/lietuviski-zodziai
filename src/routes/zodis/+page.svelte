@@ -49,6 +49,8 @@
   title={`${wordPage.pageTitle} // dažniausi lietuviški žodžiai`}
   description="Vieno lietuviško žodžio vieta dažnumo sąrašuose, vartosena pagal žanrą, laikotarpį ir karo metą, ryšiai sakinyje ir įrašas žodyne."
   url={site.wordPageUrl}
+  tool={wordPage}
+  word={searchedWord}
 />
 
 <main>

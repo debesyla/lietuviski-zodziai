@@ -14,6 +14,7 @@
   type Found = Awaited<ReturnType<typeof searchForeignNames>>;
 
   const tool = researchPage('vardai');
+  let searchedWord = $state('');
 
   const pairsPhrase = (value: number) => `${formatNumber(value)} ${pluralLt(value, ['pora', 'poros', 'porų'])}`;
 
@@ -36,6 +37,8 @@
   title={`${tool.pageTitle} // dažniausi lietuviški žodžiai`}
   description="Užsienio vardų ir pavardžių užrašymo poros, automatiškai surinktos iš tekstų. Sąraše yra klaidų ir nestandartinių variantų."
   url={site.foreignNamesUrl}
+  {tool}
+  word={searchedWord}
 />
 
 {#snippet pairs(shown: NamePair[], label: string)}
@@ -65,6 +68,7 @@
 
   <LookupExplorer
     {tool}
+    bind:word={searchedWord}
     label="Vardas, pavardė arba jų pradžia"
     placeholder="pvz., Shakespeare"
     hint="Ieškoma abiejose poros pusėse, bet kurio vardo žodžio pradžioje."

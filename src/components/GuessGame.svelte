@@ -3,8 +3,10 @@
   import type { Word } from '$lib/data';
   import { canPlay, correctAnswers, GAME_ROUNDS, moreFrequent, startGame, type GuessGame } from '$lib/guess-game';
   import { formatNumber } from '$lib/utils';
+  import { base } from '$app/paths';
   import RateBars from './RateBars.svelte';
   import SectionHeading from './SectionHeading.svelte';
+  import ShareButton from './ShareButton.svelte';
 
   let { words, types = [], source, lemmas = false, random = Math.random, game = $bindable(null) }: {
     /** The whole source, ranked: a search or a filter does not change the game. */
@@ -85,6 +87,7 @@
     {:else if finished}
       <p class="note">Šaltinis – {source}. Skaičiai aprašo tik šį šaltinį, ne visą lietuvių kalbą.</p>
       <p><button type="button" class="primary-button" bind:this={action} onclick={start}>Dar kartą</button></p>
+      <ShareButton text={`„Kuris dažnesnis?“ Atspėjau ${correctAnswers(game!)} iš ${game!.pairs.length}. Šaltinis – ${source}.`} href={`${base}/`} />
     {/if}
   </section>
 {/if}

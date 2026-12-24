@@ -11,7 +11,7 @@ export const publicRoutes = [
   'sintakse',
   'krepsinio-zargonas',
   'zodis',
-  'kiti-sarasai'
+  'kiti-sarasai',
   'homoformos',
   'morfemika',
   'vardai'

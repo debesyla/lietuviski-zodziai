@@ -136,3 +136,39 @@ test('a slang entry is shared with its meaning, and selected text stays when not
   await page.getByRole('link', { name: 'Visi krepšinio žargono įrašai' }).click();
   await expect(page).toHaveTitle(`krepšinio žargonas // ${SITE}`);
 });
+
+// These pages have no image of their own yet, but the same rule for titles.
+for (const { path, word, question, title } of [
+  { path: 'zodis', word: 'meilė', question: 'Ką šaltiniai sako apie žodį?', title: 'žodis visuose šaltiniuose' },
+  { path: 'homoformos', word: 'mano', question: 'Kuo skiriasi vienodai parašyti žodžiai?', title: 'homoformos' },
+  { path: 'morfemika', word: 'rasti', question: 'Iš kokių dalių sudarytas žodis?', title: 'žodžio morfemos' },
+  { path: 'vardai', word: 'Shakespeare', question: 'Kaip įvairiai užrašomi užsienio vardai?', title: 'užsienio vardų užrašymai' }
+]) {
+  test(`${path} has its question as the shared title and the word in the browser title`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page).toHaveTitle(`${title} // ${SITE}`);
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', `${question} // ${SITE}`);
+    await page.getByRole('textbox').fill(word);
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveTitle(`${word} – ${title} // ${SITE}`);
+    await page.goBack();
+    await expect(page).toHaveTitle(`${title} // ${SITE}`);
+  });
+}
+
+test('a finished game is shared as its result and the homepage address', async ({ page }) => {
+  await recordSharing(page, { sheet: true });
+  await page.goto('.');
+  const game = page.getByRole('region', { name: 'Kuris dažnesnis?' });
+  await game.getByRole('button', { name: 'Pradėti žaidimą' }).click();
+  for (let round = 1; round <= 10; round += 1) {
+    await game.getByRole('group').getByRole('button').first().click();
+    await game.getByRole('button', { name: round < 10 ? 'Kita pora' : 'Rodyti rezultatą' }).click();
+  }
+  const result = await game.getByText(/^Atspėjote \d+ iš 10/).innerText();
+  await game.getByRole('button', { name: 'Dalintis' }).click();
+  await expect.poll(() => page.evaluate(() => window.shared.length)).toBe(1);
+  const [{ text, url }] = await page.evaluate(() => window.shared);
+  expect(text).toBe(`„Kuris dažnesnis?“ Atspėjau ${result.match(/\d+/)[0]} iš 10. Šaltinis – 1 mln. tekstyno lemos (2018).`);
+  expect(url).toBe(await page.evaluate(() => new URL('.', location.href).href));
+});

@@ -30,9 +30,9 @@ test('makes every public data product discoverable with scope, limits, and a saf
   // The research row belongs to the "Žodžiai" section only.
   await expect(page.getByRole('navigation', { name: 'Žodžių tyrimai' })).toHaveCount(0);
 
-  for (const heading of ['Rinkiniai JSON formatu']) {
-    await expect(page.getByRole('heading', { name: heading })).toBeVisible();
-  }
+  // Every product can be explored in the browser, so the other groups are not shown.
+  await expect(page.locator('article.catalogue-entry').getByRole('link', { name: 'JSON' })).toHaveCount(15);
+  await expect(page.getByRole('heading', { name: 'Rinkiniai JSON formatu' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Tik šaltinių aprašai' })).toHaveCount(0);
 
   const parliament = page.getByRole('article', { name: 'Parlamento kalbų dažniai' });

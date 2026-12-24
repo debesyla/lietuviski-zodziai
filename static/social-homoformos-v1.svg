@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+  <title id="title">Kuo skiriasi vienodai parašyti žodžiai? mano: 4 gramatinės analizės, 4 lemos: „aš“, „manyti“, „Manas“, „manas“. Šaltinis – Lietuvių kalbos homoformų sąrašas.</title>
+  <rect width="1200" height="630" fill="#222" />
+  <g font-family="Menlo, 'DejaVu Sans Mono', monospace" fill="#ffbf00">
+    <text x="80" y="104" font-size="42" font-weight="700">Kuo skiriasi vienodai parašyti žodžiai?</text>
+    <text x="80" y="156" font-size="42" font-weight="700"><tspan fill-opacity="0.4">// dago</tspan></text>
+    <text x="80" y="306" font-size="80" font-weight="700">mano</text>
+    <text x="80" y="381" font-size="34">4 gramatinės analizės, 4 lemos: „aš“, „manyti“,</text>
+    <text x="80" y="429" font-size="34">„Manas“, „manas“</text>
+    <text x="80" y="586" font-size="20" fill-opacity="0.65">lietuvių kalbos homoformų sąrašas · dago.lt/zodziai</text>
+  </g>
+</svg>

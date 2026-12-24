@@ -10,7 +10,7 @@
   // The search of a specialist collection that is too large to load whole: the
   // address, loading, errors and announcements. The page passes what it finds and
   // how it looks. Nothing but the index loads until there is something to find.
-  let { tool, label, placeholder, hint, examples, search, readout, loadFailed, missingTitle, missing, result, start, reading, source, phrases = false }: {
+  let { tool, label, placeholder, hint, examples, search, readout, loadFailed, missingTitle, missing, result, start, reading, source, phrases = false, word = $bindable('') }: {
     tool: ResearchPage;
     label: string;
     placeholder: string;
@@ -31,6 +31,8 @@
     /** Extra lines of "Šaltinis ir licencija". */
     source?: Snippet<[LookupIndex]>;
     phrases?: boolean;
+    /** The searched text, for the page title. */
+    word?: string;
   } = $props();
 
   let index = $state.raw<LookupIndex | null>(null);
@@ -60,6 +62,8 @@
     }
   }
 
+  $effect(() => { word = searchedTerm; });
+
   const address = useWordQuery((word) => void lookup(word));
 
   function submit(value: string) {
@@ -77,7 +81,8 @@
     let cancelled = false;
     loadAttempt;
     loadError = null;
-    loadLookupIndex(tool.productId).then((loaded) => {
+    // Only pages of a single product use this component.
+    loadLookupIndex(tool.productId!).then((loaded) => {
       if (cancelled) return;
       index = loaded;
       void lookup(readWordQuery());

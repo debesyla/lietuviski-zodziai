@@ -36,6 +36,8 @@ export type ExampleFact = {
 
 /** A page about any word: it also has a place in the section menu and the "kitur" links. */
 export type ResearchTool = ResearchPage & {
+  /** Always one product; only a collection page covers several. */
+  productId: string;
   /** One or two lowercase words, used in the section menu and the "kitur" links. */
   shortLabel: string;
 };
