@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+  <title id="title">Kur žodis dažnesnis: romanuose ar laikraščiuose? Forma „meilė“ dažniausiai vartojama žanre „Grožinė literatūra“ (132,79 milijonui žodžių) – 3,6 karto dažniau nei žanre „Sakytinė kalba“. Beveik tiek pat – žanre „Negrožinė literatūra“. Žanre „Grožinė literatūra“ – 1,5 karto dažniau nei žanre „Periodika“. Šaltinis – CCLL.</title>
+  <rect width="1200" height="630" fill="#222" />
+  <g font-family="Menlo, 'DejaVu Sans Mono', monospace" fill="#ffbf00">
+    <text x="80" y="104" font-size="42" font-weight="700">Kur žodis dažnesnis: romanuose ar</text>
+    <text x="80" y="156" font-size="42" font-weight="700">laikraščiuose? <tspan fill-opacity="0.4">// dago</tspan></text>
+    <text x="80" y="268" font-size="80" font-weight="700">3,6×</text>
+    <text x="313" y="218" font-size="24">Forma „meilė“ dažniausiai vartojama žanre „Grožinė</text>
+    <text x="313" y="248" font-size="24">literatūra“ (132,79 milijonui žodžių) – 3,6 karto</text>
+    <text x="313" y="278" font-size="24">dažniau nei žanre „Sakytinė kalba“. Beveik tiek pat –</text>
+    <text x="313" y="308" font-size="24">žanre „Negrožinė literatūra“.</text>
+    <text x="80" y="356" font-size="24">Grožinė literatūra</text>
+    <rect x="459" y="336" width="501" height="24" fill-opacity="0.12" />
+    <rect x="459" y="336" width="501" height="24" />
+    <text x="1120" y="356" font-size="24" text-anchor="end">132,79</text>
+    <text x="80" y="395" font-size="24">Negrožinė literatūra</text>
+    <rect x="459" y="375" width="501" height="24" fill-opacity="0.12" />
+    <rect x="459" y="375" width="499" height="24" />
+    <text x="1120" y="395" font-size="24" text-anchor="end">132,25</text>
+    <text x="80" y="435" font-size="24">Administraciniai tekstai</text>
+    <rect x="459" y="415" width="501" height="24" fill-opacity="0.12" />
+    <rect x="459" y="415" width="146" height="24" />
+    <text x="1120" y="435" font-size="24" text-anchor="end">38,78</text>
+    <text x="80" y="475" font-size="24">Periodika</text>
+    <rect x="459" y="455" width="501" height="24" fill-opacity="0.12" />
+    <rect x="459" y="455" width="335" height="24" />
+    <text x="1120" y="475" font-size="24" text-anchor="end">88,72</text>
+    <text x="80" y="514" font-size="24">Sakytinė kalba</text>
+    <rect x="459" y="494" width="501" height="24" fill-opacity="0.12" />
+    <rect x="459" y="494" width="139" height="24" />
+    <text x="1120" y="514" font-size="24" text-anchor="end">36,73</text>
+    <text x="80" y="556" font-size="20" fill-opacity="0.65">Žanre „Grožinė literatūra“ – 1,5 karto dažniau nei žanre „Periodika“.</text>
+    <text x="80" y="586" font-size="20" fill-opacity="0.65">pavartojimai milijonui žodžių · CCLL · dago.lt/zodziai</text>
+  </g>
+</svg>

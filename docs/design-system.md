@@ -60,7 +60,7 @@ Grid gaps own the spacing, so direct children have no margins.
 
 | Component | Use |
 | --- | --- |
-| `PageMeta` | Title, description, canonical URL and social tags for every route. |
+| `PageMeta` | Title, description, canonical URL and social tags for every route. A research page passes `tool` and the open `word`; see [Shared links](#shared-links). |
 | `SectionHeading` | The `//` section label (`h2` or `h3`). The text is full colour for contrast; only the decorative `//` is dimmed (35%). |
 | `WordLookup` | Label, text input, primary button, hint and clickable example words. |
 | `RateBars` | Every horizontal bar chart: labelled rows, value on the right, `Neaptikta` for missing data. A row with `href` has its label as a link. |
@@ -69,7 +69,8 @@ Grid gaps own the spacing, so direct children have no margins.
 | `WordElsewhere` | The "kitur" line: the same word on the other word pages. `visi šaltiniai` opens the word page. Pass `current` to leave out the page it is on. |
 | `WordNotFound` | The no-result state of a word search, with the "kitur" links; asks for one word when several were entered, unless the page passes `phrases`. |
 | `LoadError` | Every failed load. Pass a Lithuanian `title`, the technical `detail` and an `onretry` that reruns the load. Loaders in `src/lib` must drop a failed promise from their cache, or the retry repeats the old failure. |
-| `ResultDownloads` | `Atsisiųsti CSV // JSON` next to a research result's word. |
+| `ResultDownloads` | `Atsisiųsti CSV // JSON` next to a research result's word, followed by `Dalintis` when given `share`. |
+| `ShareButton` | `Dalintis` on its own, where a result has no downloads beside it. |
 | `TableScroll` | Wraps wide tables; becomes a focusable, labelled region only when it overflows. |
 | `DataLoader`, `FrequencyDashboard`, `DataTable` | The homepage explorer. |
 
@@ -156,6 +157,30 @@ than 40 words is clipped around the highlighted words (`$lib/syntax-sentences`)
 with a `rodyti visą` toggle; clipping never hides a highlighted word.
 The source keeps some lemmas apart by letter case (`šis` and `Šis`); a search
 opens the one spelled as typed, and falls back to another case.
+
+### Shared links
+
+- The browser title starts with the open word (`ponas – žodis nuo 1922 metų //
+  dažniausi lietuviški žodžiai`) and loses it when the query is cleared. Pages
+  pass `word` to `PageMeta` and never write `document.title` themselves. On the
+  syntax page the word is the open lemma; on the homepage it is the settled search.
+- `og:title` is the page's question, which also leads the description. These
+  tags are prerendered, so they never contain the word.
+- `Dalintis` shares one sentence that is on screen, normally the readout, and
+  the address that opens it. The dictionary page's switch is not in its address,
+  so that link always opens `skirtingas formas`. The sentence names its source
+  (`shareText`); without a readout only the word and the page's question are
+  shared, never a value. It opens the system share sheet, or else copies the
+  text, or else shows it selected in a text field. Closing the share sheet is
+  not an error.
+- Every research page has a 1200×630 image, `static/social-<page>-v<n>.png`:
+  its question and the headline, bars and caveat for its homepage example.
+  `$lib/server/social-cards` computes them with the page's own loaders and
+  readouts. `npm run social:build` writes the images, their SVG sources and the
+  alt texts (`src/lib/social-images.json`); a unit test fails when they no
+  longer match the data or the copy. After an image has been published, raise
+  `VERSION` before changing it and keep the old file, because social networks
+  store images by address. The other pages use `social-preview-v3.png`.
 
 Shared CSS classes: `.stack`, `.sections`, `.section-head` (heading plus an action on one
 line), `.note` (secondary text), `.notice` and `.notice.error` (left-ruled

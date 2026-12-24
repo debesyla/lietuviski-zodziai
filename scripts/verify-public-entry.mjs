@@ -22,6 +22,9 @@ const publicRoutes = [
   'zodis'
 ];
 
+/** Large enough for flat bars and text; a photo-like export would be a mistake. */
+const maximumImageBytes = 200_000;
+
 async function readBuildFile(filename) {
   return readFile(path.join(outputRoot, filename), 'utf8');
 }
@@ -69,14 +72,13 @@ async function verifyDatasetMarkup() {
   return published.length;
 }
 
-const [home, methodology, notFound, htaccess, robots, sitemap, socialImage] = await Promise.all([
+const [home, methodology, notFound, htaccess, robots, sitemap] = await Promise.all([
   readBuildFile('index.html'),
   readBuildFile('apie.html'),
   readBuildFile('404.html'),
   readBuildFile('.htaccess'),
   readBuildFile('robots.txt'),
-  readBuildFile('sitemap.xml'),
-  readFile(path.join(outputRoot, 'social-preview-v3.png'))
+  readBuildFile('sitemap.xml')
 ]);
 
 for (const expected of [
@@ -126,16 +128,54 @@ for (const route of publicRoutes) {
   expectIncludes(sitemap, `<loc>${siteUrl}/${route}</loc>`, 'sitemap.xml');
 }
 
-if (!socialImage.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) {
-  throw new Error('social-preview-v3.png is not a PNG file');
+async function verifySocialImage(filename) {
+  const image = await readFile(path.join(outputRoot, filename));
+  if (!image.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) {
+    throw new Error(`${filename} is not a PNG file`);
+  }
+  if (image.readUInt32BE(16) !== 1200 || image.readUInt32BE(20) !== 630) {
+    throw new Error(`${filename} must be 1200 by 630 pixels`);
+  }
+  if (image.length > maximumImageBytes) throw new Error(`${filename} is larger than ${maximumImageBytes} bytes`);
 }
-if (socialImage.readUInt32BE(16) !== 1200 || socialImage.readUInt32BE(20) !== 630) {
-  throw new Error('social-preview-v3.png must be 1200 by 630 pixels');
+
+/** Every research page previews its own question and result; the other pages share one image. */
+async function verifySharePreviews() {
+  const images = JSON.parse(await readFile(path.join(repositoryRoot, 'src/lib/social-images.json'), 'utf8'));
+  const suffix = ' // dažniausi lietuviški žodžiai';
+  const titles = new Set();
+  for (const [route, { file, alt }] of Object.entries(images)) {
+    if (!publicRoutes.includes(route)) throw new Error(`${file} belongs to no public page`);
+    const filename = `${route}.html`;
+    const html = await readBuildFile(filename);
+    const title = html.match(/<meta property="og:title" content="([^"]*)"/)?.[1] ?? '';
+    const question = title.slice(0, -suffix.length);
+    if (!title.endsWith(suffix) || !question.endsWith('?')) throw new Error(`The og:title of ${filename} is not its question: ${title}`);
+    if (titles.has(title)) throw new Error(`${filename} repeats the og:title of another page`);
+    titles.add(title);
+    for (const expected of [
+      `<meta name="twitter:title" content="${title}"`,
+      `<meta name="description" content="${question} `,
+      `<meta property="og:description" content="${question} `,
+      `<meta property="og:image" content="${siteUrl}/${file}"`,
+      `<meta name="twitter:image" content="${siteUrl}/${file}"`,
+      `<meta property="og:image:alt" content="${alt}"`,
+      `<meta name="twitter:image:alt" content="${alt}"`
+    ]) {
+      expectIncludes(html, expected, filename);
+    }
+    await verifySocialImage(file);
+  }
+  // Earlier shares still point at the older files.
+  await Promise.all(['social-preview.png', 'social-preview-v2.png'].map((filename) => access(path.join(outputRoot, filename))));
+  await verifySocialImage('social-preview-v3.png');
+  return titles.size;
 }
 
 expectIncludes(home, 'href="./apie"', 'index.html');
 expectIncludes(home, 'href="./duomenu-katalogas"', 'index.html');
 const datasets = await verifyDatasetMarkup();
+const sharePreviews = await verifySharePreviews();
 
 await access(path.join(outputRoot, 'social-preview.svg'));
 
@@ -143,6 +183,7 @@ console.log(JSON.stringify({
   entry: 'verified',
   canonical: `${siteUrl}/`,
   socialImage: '1200x630 PNG',
+  sharePreviews,
   sitemap: 'verified',
   notFound: `${basePath}/404.html`,
   datasets

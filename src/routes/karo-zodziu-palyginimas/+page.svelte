@@ -17,9 +17,9 @@
   } from '$lib/war-contrast';
   import { saveCsv, saveJson } from '$lib/download';
   import { site } from '$lib/site';
-  import { researchTool } from '$lib/research-tools';
+  import { researchTool, toolUrl } from '$lib/research-tools';
   import { isSingleWord, normalizeWordQuery, readWordQuery, useWordQuery } from '$lib/word-query';
-  import { timesPhrase } from '$lib/readout';
+  import { shareText, timesPhrase } from '$lib/readout';
   import { warContrasts, warRates, warReadout } from '$lib/source-readouts';
   import { formatNumber } from '$lib/utils';
 
@@ -157,6 +157,8 @@
   title={`${tool.pageTitle} // dažniausi lietuviški žodžiai`}
   description="Žodžio formos dažnis CCLL2 tekstyne, karo meto žiniasklaidoje ir socialiniuose tinkluose, perskaičiuotas 100 mln. žodžių."
   url={site.wartimeContrastUrl}
+  {tool}
+  word={searchedWord}
 />
 
 <main>
@@ -199,7 +201,7 @@
               <div class="section-head">
                 <!-- The source stores forms in capitals; show them like the other research pages. -->
                 <h2 id="result-title">{result.word.toLocaleLowerCase('lt-LT')}</h2>
-                <ResultDownloads oncsv={downloadCsv} onjson={downloadJson} />
+                <ResultDownloads oncsv={downloadCsv} onjson={downloadJson} share={{ text: readout?.text ?? shareText(result.word.toLocaleLowerCase('lt-LT'), tool), href: toolUrl(tool, result.word.toLocaleLowerCase('lt-LT')) }} />
               </div>
               {#if result.word !== result.normalizedWord}<p class="note">Normalizuota forma: {result.normalizedWord}</p>{/if}
             </div>

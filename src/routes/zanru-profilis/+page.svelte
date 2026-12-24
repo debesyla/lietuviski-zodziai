@@ -18,8 +18,9 @@
   } from '$lib/ccll-genre-profile';
   import { saveCsv, saveJson } from '$lib/download';
   import { site } from '$lib/site';
-  import { researchTool } from '$lib/research-tools';
+  import { researchTool, toolUrl } from '$lib/research-tools';
   import { isSingleWord, normalizeWordQuery, readWordQuery, useWordQuery } from '$lib/word-query';
+  import { shareText } from '$lib/readout';
   import { genreRates, genreReadout } from '$lib/source-readouts';
   import { formatNumber } from '$lib/utils';
 
@@ -134,6 +135,8 @@
   title={`${tool.pageTitle} // dažniausi lietuviški žodžiai`}
   description="Tikslios žodžio formos dažnis penkiuose CCLL žanruose: grožinėje ir negrožinėje literatūroje, administraciniuose tekstuose, periodikoje ir sakytinėje kalboje."
   url={site.genreProfileUrl}
+  {tool}
+  word={searchedWord}
 />
 
 <main>
@@ -173,7 +176,7 @@
           <div class="stack">
             <div class="section-head">
               <h2 id="result-title">{result.word}</h2>
-              <ResultDownloads oncsv={downloadCsv} onjson={downloadResult} />
+              <ResultDownloads oncsv={downloadCsv} onjson={downloadResult} share={{ text: shareText(result.word, tool, readout?.text), href: toolUrl(tool, result.word) }} />
             </div>
             {#if readout}<Headline figure={readout.figure} text={readout.text} />{/if}
             <WordElsewhere word={result.word} current="zanru-profilis" />
