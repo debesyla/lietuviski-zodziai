@@ -27,7 +27,10 @@ Every page uses the same column, `min(100%, 75ch)`, and the same parts:
    (`aria-current="true"`). Inside that section a smaller, dimmer second row
    lists the five research pages by their short names (`Žanrai // Laikotarpiai
    // Karo metas // Sintaksė // Žodynas`); the current one is bold without an
-   underline. The same short names are used in the "kitur" links, which are
+   underline. Specialist collections, such as `krepsinio-zargonas`, also count
+   as `Žodžiai` and show the row, but are not in it: they have a homepage card
+   and the catalogue title link (`specialistCollections` in
+   `$lib/research-tools`), and no "kitur" link. The same short names are used in the "kitur" links, which are
    grouped by what each page searches (`kaip žodžio forma`, `kaip lema`). There
    the homepage list is `sąrašas`, a lemma destination.
 2. Page heading: `SectionHeading`, the `// Heading` label, followed by
@@ -60,7 +63,7 @@ Grid gaps own the spacing, so direct children have no margins.
 | `WordLookup` | Label, text input, primary button, hint and clickable example words. |
 | `RateBars` | Every horizontal bar chart: labelled rows, value on the right, `Neaptikta` for missing data. |
 | `WordElsewhere` | The "kitur" line: the same word on the other word pages. Pass `current` to leave out the page it is on. |
-| `WordNotFound` | The no-result state of a word search, with the "kitur" links; asks for one word when several were entered. |
+| `WordNotFound` | The no-result state of a word search, with the "kitur" links; asks for one word when several were entered, unless the page passes `phrases`. |
 | `ResultDownloads` | `Atsisiųsti CSV // JSON` next to a research result's word. |
 | `TableScroll` | Wraps wide tables; becomes a focusable, labelled region only when it overflows. |
 | `DataLoader`, `FrequencyDashboard`, `DataTable` | The homepage explorer. |
@@ -86,6 +89,11 @@ const address = useWordQuery((word) => { query = word; void lookup(word); });
   A source change keeps the query and resets the part-of-speech filter.
 - An empty word removes `?q=`. Other parameters are kept.
 - `isSingleWord` guards the lookup of a page that searches one word form.
+- A specialist collection searches whole entries, which can be several words.
+  `?q=` with an entry's name, or one of its variants, opens every entry it
+  names; any other text lists the entries that contain it. Without `?q=` the
+  page lists the collection alphabetically, 20 entries at a time, and each
+  entry is a link to its own `?q=`.
 
 Each result announces one short sentence, its readout, through a persistent
 `.sr-only` status; the result itself is not a live region.
@@ -104,7 +112,7 @@ messages, as in the dago.lt tools), `.facts` (label and value grid),
 | State | Treatment |
 | --- | --- |
 | Loading | A `.note` with `role="status"`; no zero values or empty tables. |
-| Empty result | `WordNotFound`: a `.notice` that names the word, says what its absence means in this source and that it is not zero, then the "kitur" links. No totals are shown. Several words get a request for one instead. |
+| Empty result | `WordNotFound`: a `.notice` that names the word, says what its absence means in this source and that it is not zero, then the "kitur" links. No totals are shown. Several words get a request for one instead, except in a specialist collection. |
 | Error | A `.notice.error` with `role="alert"` and a short recovery hint. |
 | Search pending | The homepage shows `Ieškoma…` in place of the totals line. |
 | Search or filter active | The homepage totals line (`Įrašai // Pavartojimai`) appears; without one, the headline note gives the whole source. An exact match adds its place by frequency, as a range when tied. |
@@ -122,6 +130,7 @@ tables scroll inside `TableScroll`.
 - Missing measurements stay `Neaptikta`; they are never drawn as zero.
 - Every chart has a table equivalent and every result set can be downloaded,
   as CSV first and JSON with full provenance. An empty CSV cell means not
-  observed, never zero.
+  observed, never zero. In a specialist collection it means the source leaves
+  the field empty; the page then leaves the field out.
 - The homepage table keeps each word's rank in the whole dataset, so a search
   does not renumber results. Charts rank within the active filters.

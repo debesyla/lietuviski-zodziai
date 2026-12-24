@@ -17,7 +17,8 @@ const publicRoutes = [
   'karo-zodziu-palyginimas',
   'zanru-profilis',
   'blkt-profilis',
-  'sintakse'
+  'sintakse',
+  'krepsinio-zargonas'
 ];
 
 async function readBuildFile(filename) {

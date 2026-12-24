@@ -77,6 +77,16 @@ const products = [
     manifestUrl: '/data-products/syntax/manifest.json'
   },
   {
+    id: 'birvinskaite-2026-lithuanian-basketball-slang',
+    title: 'Lithuanian basketball slang lexical database',
+    productType: 'chunked-lexical-collection',
+    publication: { status: 'published', scope: 'Žargono šaltinis.', access: 'JSON dalimis.' },
+    provenance: { sourceUrl: 'https://example.test/slang', licence: 'CC BY 4.0', citation: 'Žargono citata.' },
+    views: [{ id: 'lexical-entries', title: 'Įrašai' }],
+    viewCount: 1,
+    manifestUrl: '/data-products/slang/manifest.json'
+  },
+  {
     id: 'blocked',
     title: 'Ribotas bandomasis šaltinis',
     productType: 'metadata-only',
@@ -141,6 +151,11 @@ describe('Public data catalogue page', () => {
 
     const syntaxCard = getByRole('article', { name: 'Su kuo žodis jungiasi sakinyje?' });
     expect(within(syntaxCard).getByRole('link', { name: 'Su kuo žodis jungiasi sakinyje?' })).toHaveAttribute('href', '/sintakse');
+
+    // A specialist collection opens its own page too, not the raw manifest.
+    const slangCard = getByRole('article', { name: 'Kaip kalba krepšinio aistruoliai?' });
+    expect(within(slangCard).getByRole('link', { name: 'Kaip kalba krepšinio aistruoliai?' })).toHaveAttribute('href', '/krepsinio-zargonas');
+    expect(getByRole('region', { name: 'Tyrinėti naršyklėje' })).toContainElement(slangCard);
 
     const blockedCard = getByRole('article', { name: 'Ribotas bandomasis šaltinis' });
     expect(within(blockedCard).getByText('Tik aprašas; duomenų eilutės neskelbiamos.')).toBeInTheDocument();

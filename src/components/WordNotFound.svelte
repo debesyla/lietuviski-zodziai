@@ -5,13 +5,14 @@
 
   // The no-result state of every word search. `title` names the word, the
   // content says what its absence does and does not mean in this source.
-  let { word, title, current, children }: { word: string; title: string; current: string; children: Snippet } = $props();
+  // Pass `phrases` when the page also finds entries of several words.
+  let { word, title, current, phrases = false, children }: { word: string; title: string; current: string; phrases?: boolean; children: Snippet } = $props();
 </script>
 
 <div class="stack not-found">
-  {#if isSingleWord(word)}
+  {#if phrases || isSingleWord(word)}
     <p class="notice" role="status"><strong>{title}</strong> {@render children()}</p>
-    <WordElsewhere {word} {current} />
+    {#if isSingleWord(word)}<WordElsewhere {word} {current} />{/if}
   {:else}
     <p class="notice" role="status"><strong>Įveskite vieną žodį.</strong> „{word}“ – keli žodžiai, o ši paieška skirta vienam.</p>
   {/if}

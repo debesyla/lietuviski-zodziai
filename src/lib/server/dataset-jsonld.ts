@@ -1,6 +1,6 @@
 import { datasetDescription, datasetLimitation, datasetTitle } from '$lib/dataset-labels';
 import type { PublicDataProduct } from '$lib/publication';
-import { researchTools } from '$lib/research-tools';
+import { researchPages } from '$lib/research-tools';
 import { site } from '$lib/site';
 
 type Creator =
@@ -101,7 +101,7 @@ function dataset(product: PublicDataProduct) {
   if (!creator?.length) throw new Error(`Check the citation and add the creators of ${product.id}`);
 
   const anchor = `${site.catalogueUrl}#product-${product.id}`;
-  const tool = researchTools.find((candidate) => candidate.productId === product.id);
+  const tool = researchPages.find((candidate) => candidate.productId === product.id);
   return {
     '@type': 'Dataset',
     '@id': anchor,
