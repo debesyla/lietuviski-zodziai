@@ -16,7 +16,7 @@
     'dadurkevicius-dml6-vs-jcl-comparison', 'utka-ccll2-war-ukraine-comparison',
     'utka-ccll-wordforms', 'vssa-2026-blkt-wordform-profile', 'rimkute-2019-alksnis-syntactic-context',
     'birvinskaite-2026-lithuanian-basketball-slang', 'zemriete-2025-lithuanian-homoforms',
-    'rimkute-morphemic-dictionary'
+    'rimkute-morphemic-dictionary', 'raskinis-2025-foreign-name-transliterations'
   ];
 
   let products = $state<PublicDataProduct[]>([]);
@@ -82,6 +82,10 @@
       'rimkute-morphemic-dictionary': {
         href: `${base}/morfemika`,
         label: 'Ieškoti morfemikos žodyne'
+      },
+      'raskinis-2025-foreign-name-transliterations': {
+        href: `${base}/vardai`,
+        label: 'Ieškoti vardų porų'
       }
     };
 

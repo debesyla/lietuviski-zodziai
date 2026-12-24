@@ -20,7 +20,8 @@ const publicRoutes = [
   'sintakse',
   'krepsinio-zargonas',
   'homoformos',
-  'morfemika'
+  'morfemika',
+  'vardai'
 ];
 
 async function readBuildFile(filename) {

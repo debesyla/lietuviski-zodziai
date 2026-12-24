@@ -126,6 +126,17 @@ export const specialistCollections: ResearchPage[] = [
     source: 'Rimkutė, Kazlauskienė, Raškinis 2011, „Dažninis lietuvių kalbos morfemikos žodynas“, pakeisti duomenys',
     unit: 'žodžio forma',
     example: 'įsipareigojimas'
+  },
+  {
+    id: 'vardai',
+    path: '/vardai',
+    productId: 'raskinis-2025-foreign-name-transliterations',
+    question: 'Kaip įvairiai užrašomi užsienio vardai?',
+    pageTitle: 'užsienio vardų užrašymai',
+    description: '68167 užrašų poros, automatiškai surinktos iš tekstų, su klaidomis ir nestandartiniais variantais.',
+    source: 'Užsienio vardų porų sąrašas',
+    unit: null,
+    example: 'Shakespeare'
   }
 ];
 
