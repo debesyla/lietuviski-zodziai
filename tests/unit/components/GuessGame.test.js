@@ -1,5 +1,5 @@
 import axe from 'axe-core';
-import { render, waitFor } from '@testing-library/svelte/svelte5';
+import { fireEvent, render, waitFor } from '@testing-library/svelte/svelte5';
 import { expect, it } from 'vitest';
 import GuessGame from '../../../src/components/GuessGame.svelte';
 
@@ -60,6 +60,16 @@ it('says when the guess was wrong', async () => {
   });
   second.click();
   await waitFor(() => expect(getByRole('status')).toHaveTextContent(/^Ne, dažnesnis žodis – /));
+});
+
+it('does not take the second click of a double click as an answer', async () => {
+  const { container, getByRole } = render(GuessGame, props);
+  getByRole('button', { name: 'Pradėti žaidimą' }).click();
+  await waitFor(() => expect(container.querySelector('.choices button')).not.toBeNull());
+  await fireEvent.click(container.querySelector('.choices button'), { detail: 2 });
+  expect(getByRole('status')).toHaveTextContent('');
+  await fireEvent.click(container.querySelector('.choices button'), { detail: 1 });
+  expect(getByRole('status')).toHaveTextContent(/^Taip, /);
 });
 
 it('is left out when the source is too short for the band', () => {

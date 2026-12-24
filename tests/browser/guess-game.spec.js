@@ -96,8 +96,9 @@ test('a search keeps the game and a source change resets it', async ({ page }) =
 });
 
 test('a double tap on the start button does not answer the first pair', async ({ page }) => {
+  // On a narrow phone the choices appear where the start button was.
+  await page.setViewportSize({ width: 375, height: 812 });
   const errors = await open(page);
-  // On phones the first choices appear where the start button was.
   await start(page).dblclick();
   await expect(question(page, 1)).toBeVisible();
   await expect(game(page).getByRole('group').getByRole('button')).toHaveCount(2);
