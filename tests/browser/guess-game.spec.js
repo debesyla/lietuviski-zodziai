@@ -94,3 +94,16 @@ test('a search keeps the game and a source change resets it', async ({ page }) =
   await expect(game(page).getByRole('status')).toHaveText(/ Šaltinis – CCLL lemos \(2025\)\.$/);
   expect(errors).toEqual([]);
 });
+
+test('a double tap on the start button does not answer the first pair', async ({ page }) => {
+  const errors = await open(page);
+  // On phones the first choices appear where the start button was.
+  await start(page).dblclick();
+  await expect(question(page, 1)).toBeVisible();
+  await expect(game(page).getByRole('group').getByRole('button')).toHaveCount(2);
+  await expect(game(page).getByRole('status')).toHaveText('');
+  // A plain click still answers.
+  await game(page).getByRole('group').getByRole('button').first().click();
+  await expect(game(page).getByRole('status')).toHaveText(/^(Taip|Ne), /);
+  expect(errors).toEqual([]);
+});

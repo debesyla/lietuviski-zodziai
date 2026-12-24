@@ -43,8 +43,10 @@
     question?.focus();
   }
 
-  async function choose(index: number) {
+  async function choose(index: number, event: MouseEvent) {
     if (!game || answer !== undefined) return;
+    // The second tap of a double tap on the previous button is not an answer.
+    if (event.detail > 1) return;
     game = { ...game, answers: [...game.answers, index] };
     await tick();
     action?.focus();
@@ -70,7 +72,7 @@
       {#if answer === undefined}
         <div class="choices" role="group" aria-labelledby="guess-game-question">
           {#each pair as word, index (word.word)}
-            <button type="button" class="primary-button" onclick={() => choose(index)}>{word.word}</button>
+            <button type="button" class="primary-button" onclick={(event) => choose(index, event)}>{word.word}</button>
           {/each}
         </div>
       {/if}
