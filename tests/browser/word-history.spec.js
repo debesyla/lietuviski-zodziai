@@ -2,6 +2,12 @@ import { expect, test } from '@playwright/test';
 
 const query = (page) => new URL(page.url()).searchParams.get('q');
 
+// Playwright's page.reload() adds a history entry in Firefox; the browser's own reload does not.
+const reload = (page) => Promise.all([
+  page.waitForEvent('load'),
+  page.evaluate(() => { setTimeout(() => location.reload()); })
+]);
+
 test('back and forward restore research lookups, also after a reload and from another page', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -31,7 +37,7 @@ test('back and forward restore research lookups, also after a reload and from an
   await page.goForward();
   await expect(result('meilė')).toBeVisible();
 
-  await page.reload();
+  await reload(page);
   await expect(result('meilė')).toBeVisible();
   await page.goBack();
   await expect(result('mama')).toBeVisible();
@@ -72,7 +78,7 @@ test('the homepage search is shareable, survives a source change and leaves one 
   await expect(input).toHaveValue('meilė');
   expect(new URL(page.url()).searchParams.get('source')).toBe('petkevicius-2025-ccll-lemmas');
 
-  await page.reload();
+  await reload(page);
   await expect(page.getByText(/^„meilė“ – vieta pagal dažnumą: .* iš 142228\./)).toBeVisible();
 
   await input.fill('kvailiojimasx');
