@@ -27,7 +27,8 @@ Every page uses the same column, `min(100%, 75ch)`, and the same parts:
    (`aria-current="true"`). Inside that section a smaller, dimmer second row
    lists the five research pages by their short names (`Žanrai // Laikotarpiai
    // Karo metas // Sintaksė // Žodynas`); the current one is bold without an
-   underline. Specialist collections, such as `krepsinio-zargonas`, also count
+   underline. Specialist collections (`krepsinio-zargonas`, `homoformos`,
+   `morfemika` and `vardai`) also count
    as `Žodžiai` and show the row, but are not in it: they have a homepage card
    and the catalogue title link (`specialistCollections` in
    `$lib/research-tools`), and no "kitur" link. The word page `zodis` counts as
@@ -71,6 +72,9 @@ Grid gaps own the spacing, so direct children have no margins.
 | `WordElsewhere` | The "kitur" line: the same word on the other word pages. `visi šaltiniai` opens the word page. Pass `current` to leave out the page it is on. |
 | `WordNotFound` | The no-result state of a word search, with the "kitur" links; asks for one word when several were entered, unless the page passes `phrases`. |
 | `LoadError` | Every failed load. Pass a Lithuanian `title`, the technical `detail` and an `onretry` that reruns the load. Loaders in `src/lib` must drop a failed promise from their cache, or the retry repeats the old failure. |
+| `LookupExplorer` | The search of a specialist collection too large to load whole (`homoformos`, `morfemika`, `vardai`): address, loading, errors with a retry, one announcement and the closing disclosures. The page passes its search and snippets for the result. |
+| `PagedList` | A titled block of results with downloads, 20 at a time; keeps the keyboard focus when the used paging button becomes disabled. |
+| `EntryList` | Entries as links with a two-line preview, inside `PagedList`. |
 | `ResultDownloads` | `Atsisiųsti CSV // JSON` next to a research result's word, followed by `Dalintis` when given `share`. |
 | `ShareButton` | `Dalintis` on its own, where a result has no downloads beside it. |
 | `TableScroll` | Wraps wide tables; becomes a focusable, labelled region only when it overflows. |
@@ -102,6 +106,12 @@ const address = useWordQuery((word) => { query = word; void lookup(word); });
   names; any other text lists the entries that contain it. Without `?q=` the
   page lists the collection alphabetically, 20 entries at a time, and each
   entry is a link to its own `?q=`.
+
+- A collection with too many entries to load (`homoformos`, `morfemika`,
+  `vardai`) lists nothing without `?q=` and loads only its index then. A
+  search shows every exact match, and next to it at most 100 entries that start
+  with the query, with a `Rodomos tik pirmosios 100 …` note when there are more.
+  The lookup files are described in [data-products.md](data-products.md).
 
 Each result announces one short sentence, its readout, through a persistent
 `.sr-only` status; the result itself is not a live region. On the homepage the
@@ -183,6 +193,16 @@ than 40 words is clipped around the highlighted words (`$lib/syntax-sentences`)
 with a `rodyti visą` toggle; clipping never hides a highlighted word.
 The source keeps some lemmas apart by letter case (`šis` and `Šis`); a search
 opens the one spelled as typed, and falls back to another case.
+
+The homoform page shows the MATAS frequency and the component frequency as two
+labelled facts of every analysis; they are never summed, and the order is the
+source's. A morphology is given in words only for abbreviations with a certain
+meaning, always with the literal value under it. The morpheme page draws the
+parts between the hyphens as boxes above the literal analysis; joining them with
+hyphens gives it back, and an analysis with an empty part is shown only
+literally. Its rights notices stay visible outside the disclosures. The name page
+calls the two strings `Prieš skliaustus` and `Skliaustuose`, never original or
+Lithuanian, and never merges, turns round or ranks pairs.
 
 ### Shared links
 

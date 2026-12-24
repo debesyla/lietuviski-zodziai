@@ -144,7 +144,7 @@ describe('Public data catalogue page', () => {
       '/data-products/lexical/manifest.json'
     );
 
-    const morphemicCard = getByRole('article', { name: 'Morfemikos žodynas' });
+    const morphemicCard = getByRole('article', { name: 'Iš kokių dalių sudarytas žodis?' });
     expect(within(morphemicCard).getByText('Rightsholder permission')).toBeInTheDocument();
     expect(within(morphemicCard).getByText(/Leidžiama išgauti ir taisyti PDF duomenis/)).toBeInTheDocument();
     expect(within(morphemicCard).getByText(/Rimkutė, Erika/)).toBeInTheDocument();

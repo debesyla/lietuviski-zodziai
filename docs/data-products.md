@@ -42,6 +42,35 @@ provenance before release; it also runs the BLKT disclosure quarantine, which
 rejects extra files or keys, raw-text/identity fields, crossed dimensions,
 threshold failures, partial-family disclosure, and payloads over 64 KiB.
 
+### Lookup files
+
+The chunks of three products follow the source order, so finding one word in
+them would take the whole collection. `npm run lookups:build` derives
+`static/lookups/<product>/` from the published chunks, without the raw sources:
+
+- `index.json` holds the provenance and rights notices, whole-source totals and
+  the first key of each bucket.
+- `buckets/NNN.json` holds the records of one contiguous key range, at most
+  64 KiB. A search loads the bucket of its key, and the next ones only while a
+  prefix still needs more matches.
+
+A record is `[source order from 1, ...published values]`. `homoformType` is a
+position in the index `dictionary`. The key of a word is its NFC, lower-case
+form (`src/lib/lookup-keys.js`, shared with the browser). Both strings of a name
+pair are keys, each from the start of every word in it, so a surname finds the
+pair. All records of a key are in one bucket.
+
+The index also counts homoforms and analyses per source type. The number at the
+start of `homoformType`, such as `1.3.`, identifies the type, because the source
+spells some types with stray spaces or a doubled name; the most frequent
+spelling is its label. Seven homoforms have analyses of two types and count in
+both.
+
+`products:verify` checks that every published record is in the bucket of each of
+its keys exactly once with its values unchanged, and that a rebuild gives the
+same files. Run `npm run lookups:build` after `products:build` changes one of
+these products.
+
 Use `--output`, `--static-root`, `--plan`, or `--contract` only for an isolated
 review or test build. The normal command has no hard-coded local source path.
 

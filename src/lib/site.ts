@@ -12,6 +12,9 @@ export const publicRoutes = [
   'krepsinio-zargonas',
   'zodis',
   'kiti-sarasai'
+  'homoformos',
+  'morfemika',
+  'vardai'
 ] as const;
 
 function normalizePublicSiteUrl(value?: string) {
@@ -44,6 +47,9 @@ export function createSite(publicSiteUrl?: string) {
     /** The share image of every page without its own; see `social-images.json`. */
     socialImageFile: 'social-preview-v3.png',
     topListsUrl: `${url}/kiti-sarasai`,
+    homoformsUrl: `${url}/homoformos`,
+    morphemicDictionaryUrl: `${url}/morfemika`,
+    foreignNamesUrl: `${url}/vardai`,
     description: 'Kurie lietuvių kalbos žodžiai vartojami dažniausiai, kaip jie keitėsi nuo 1922 m. ir kur jie dažnesni – romanuose ar spaudoje? Vieši tekstynų duomenys ir CSV.'
   } as const;
 }

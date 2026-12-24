@@ -21,6 +21,9 @@ const publicRoutes = [
   'krepsinio-zargonas',
   'zodis',
   'kiti-sarasai'
+  'homoformos',
+  'morfemika',
+  'vardai'
 ];
 
 /** Large enough for flat bars and text; a photo-like export would be a mistake. */

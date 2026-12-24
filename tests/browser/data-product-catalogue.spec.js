@@ -45,12 +45,13 @@ test('makes every public data product discoverable with scope, limits, and a saf
     /kiti-sarasai\?source=seimas$/
   );
 
-  const morphemicDictionary = page.getByRole('article', { name: 'Morfemikos žodynas' });
+  const morphemicDictionary = page.getByRole('article', { name: 'Iš kokių dalių sudarytas žodis?' });
   await morphemicDictionary.locator('summary').click();
   await expect(morphemicDictionary.getByText('Rightsholder permission', { exact: true })).toBeVisible();
   await expect(morphemicDictionary.getByText(/72325 įrašai/i)).toBeVisible();
   await expect(morphemicDictionary.getByText(/61 eilute daugiau.*tik kontekstui.*ne kaip išgavimo tikslas/i)).toBeVisible();
-  await expect(morphemicDictionary.getByRole('link', { name: 'Morfemikos žodynas' })).toHaveAttribute(
+  await expect(morphemicDictionary.getByRole('link', { name: 'Iš kokių dalių sudarytas žodis?' })).toHaveAttribute('href', /morfemika$/);
+  await expect(morphemicDictionary.getByRole('link', { name: 'JSON' })).toHaveAttribute(
     'href',
     /data-products\/rimkute-morphemic-dictionary\/manifest\.json$/
   );

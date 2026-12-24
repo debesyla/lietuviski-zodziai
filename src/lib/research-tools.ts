@@ -130,6 +130,40 @@ export const specialistCollections: ResearchPage[] = [
     example: 'plytų vakarėlis'
   },
   {
+    id: 'homoformos',
+    path: '/homoformos',
+    productId: 'zemriete-2025-lithuanian-homoforms',
+    question: 'Kuo skiriasi vienodai parašyti žodžiai?',
+    pageTitle: 'homoformos',
+    description: '63135 formos, kurias galima suprasti keliaip: jų lemos ir gramatinės analizės.',
+    source: 'Lietuvių kalbos homoformų sąrašas',
+    unit: 'žodžio forma',
+    example: 'mano'
+  },
+  {
+    id: 'morfemika',
+    path: '/morfemika',
+    productId: 'rimkute-morphemic-dictionary',
+    question: 'Iš kokių dalių sudarytas žodis?',
+    pageTitle: 'žodžio morfemos',
+    description: 'Žodžių formos, suskaidytos į morfemas: 72325 žodyno įrašai. Skelbiama leidus autorių teisių turėtojams.',
+    // The rights notice asks to name the authors and to call the data modified.
+    source: 'Rimkutė, Kazlauskienė, Raškinis 2011, „Dažninis lietuvių kalbos morfemikos žodynas“, pakeisti duomenys',
+    unit: 'žodžio forma',
+    example: 'įsipareigojimas'
+  },
+  {
+    id: 'vardai',
+    path: '/vardai',
+    productId: 'raskinis-2025-foreign-name-transliterations',
+    question: 'Kaip įvairiai užrašomi užsienio vardai?',
+    pageTitle: 'užsienio vardų užrašymai',
+    description: '68167 užrašų poros, automatiškai surinktos iš tekstų, su klaidomis ir nestandartiniais variantais.',
+    source: 'Užsienio vardų porų sąrašas',
+    unit: null,
+    example: 'Shakespeare'
+  },
+  {
     id: 'kiti-sarasai',
     path: '/kiti-sarasai',
     productId: null,
