@@ -39,6 +39,17 @@ it('pushes one history entry per new word and keeps other parameters and the pat
   expect(window.location.search).toBe('?source=a');
 });
 
+it('adds no entry for the word a differently spelled link already opened', () => {
+  const url = `/sintakse?q=${encodeURIComponent(' meile\u0307 ')}`;
+  const { address } = mount(url);
+  const entries = window.history.length;
+  address.push(readWordQuery());
+  expect(window.history.length).toBe(entries);
+  expect(window.location.search).toBe(url.slice('/sintakse'.length));
+  address.push('');
+  expect(window.location.search).toBe('');
+});
+
 it('replaces the entry and writes other parameters beside the word', () => {
   const { address } = mount('/');
   const entries = window.history.length;

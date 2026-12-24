@@ -57,8 +57,9 @@ export function useWordQuery(onrestore: (word: string) => void) {
     if (!ownsAddress()) return;
     const url = new URL(window.location.href);
     for (const [name, value] of Object.entries({ ...params, [QUERY_PARAM]: normalizeWordQuery(word) })) {
-      // An unchanged value keeps the spelling of the shared link.
-      if (value === (url.searchParams.get(name) ?? '')) continue;
+      // An unchanged value keeps the spelling of the shared link, also one
+      // with stray spaces or decomposed letters: it already opened this word.
+      if (value === normalizeWordQuery(url.searchParams.get(name) ?? '')) continue;
       if (value) url.searchParams.set(name, value);
       else url.searchParams.delete(name);
     }
