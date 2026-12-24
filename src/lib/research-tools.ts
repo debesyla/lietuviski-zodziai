@@ -1,9 +1,9 @@
 import { base } from '$app/paths';
 
-// One inventory of the research pages, shared by the homepage cards and the
-// "same word elsewhere" links. `unit` says what the page searches, because
-// the homepage lists lemmas while most research pages expect an exact form.
-export type ResearchTool = {
+// One inventory of the pages that explore a data product, shared by the homepage
+// cards, the catalogue titles and the menu. `unit` says what the page searches,
+// because the homepage lists lemmas while most research pages expect an exact form.
+export type ResearchPage = {
   id: string;
   path: string;
   /** The published data product the page explores, as listed in the data catalogue. */
@@ -14,9 +14,13 @@ export type ResearchTool = {
   description: string;
   source: string;
   unit: 'žodžio forma' | 'lema' | null;
+  example?: string;
+};
+
+/** A page about any word: it also has a place in the section menu and the "kitur" links. */
+export type ResearchTool = ResearchPage & {
   /** One or two lowercase words, used in the section menu and the "kitur" links. */
   shortLabel: string;
-  example?: string;
 };
 
 export const researchTools: ResearchTool[] = [
@@ -82,18 +86,43 @@ export const researchTools: ResearchTool[] = [
   }
 ];
 
-export function researchTool(id: string) {
-  const tool = researchTools.find((candidate) => candidate.id === id);
-  if (!tool) throw new Error(`Unknown research tool: ${id}`);
-  return tool;
+/**
+ * Pages about one specialist collection. They get a homepage card and the
+ * catalogue title link and belong to the "Žodžiai" section, but not to the
+ * section menu, which is full, nor to the "kitur" links: they hold only the
+ * entries of their own collection.
+ */
+export const specialistCollections: ResearchPage[] = [
+  {
+    id: 'krepsinio-zargonas',
+    path: '/krepsinio-zargonas',
+    productId: 'birvinskaite-2026-lithuanian-basketball-slang',
+    question: 'Kaip kalba krepšinio aistruoliai?',
+    pageTitle: 'krepšinio žargonas',
+    description: 'Žargono žodžiai ir posakiai iš rungtynių, interviu ir tinklalaidžių: reikšmės ir pavyzdžiai.',
+    source: 'Krepšinio žargono duomenų bazė',
+    unit: null,
+    example: 'plytų vakarėlis'
+  }
+];
+
+export const researchPages: ResearchPage[] = [...researchTools, ...specialistCollections];
+
+function findPage<T extends ResearchPage>(pages: T[], id: string) {
+  const page = pages.find((candidate) => candidate.id === id);
+  if (!page) throw new Error(`Unknown research page: ${id}`);
+  return page;
 }
+
+export const researchTool = (id: string) => findPage(researchTools, id);
+export const researchPage = (id: string) => findPage(researchPages, id);
 
 /** "karo metas" → "Karo metas" for the menu. */
 export function menuLabel(tool: ResearchTool) {
   return tool.shortLabel.charAt(0).toLocaleUpperCase('lt-LT') + tool.shortLabel.slice(1);
 }
 
-export function toolUrl(tool: Pick<ResearchTool, 'path'>, word?: string) {
+export function toolUrl(tool: Pick<ResearchPage, 'path'>, word?: string) {
   const url = `${base}${tool.path}`;
   return word ? `${url}?q=${encodeURIComponent(word.trim())}` : url;
 }

@@ -11,6 +11,7 @@ const pages = [
   { path: 'karo-zodziu-palyginimas?q=karas', profile: '**/data-products/**', lookup: '**/buckets/**', message: 'Nepavyko įkelti palyginimo duomenų.', done: (page) => page.getByRole('heading', { name: /^karas$/ }) },
   { path: 'sintakse?q=kalba', profile: '**/data-products/**', message: 'Nepavyko įkelti sintaksės duomenų.', done: (page) => page.getByRole('heading', { name: 'Sakinių kontekstai: kalba' }) },
   { path: 'zodyno-apreptis', profile: '**/data-products/**', message: 'Nepavyko įkelti aprėpties duomenų.', done: (page) => page.getByRole('heading', { name: 'Rasta DML6 pagal dažnumą' }) },
+  { path: 'krepsinio-zargonas?q=trajakas', profile: '**/data-products/**', message: 'Nepavyko įkelti krepšinio žargono.', done: (page) => page.getByRole('heading', { name: 'trajakas', exact: true }) },
   { path: 'duomenu-katalogas', profile: '**/data-products/**', message: 'Nepavyko įkelti katalogo.', done: (page) => page.getByText('Tyrinėti naršyklėje') }
 ];
 

@@ -40,5 +40,7 @@ describe('portable site configuration', () => {
     expect(configured.socialImageUrl).toBe('https://zodziai.example.test/app/social-preview-v3.png');
     expect(publicRoutes).toContain('zanru-profilis');
     expect(publicRoutes).toContain('sintakse');
+    expect(publicRoutes).toContain('krepsinio-zargonas');
+    expect(configured.basketballSlangUrl).toBe('https://zodziai.example.test/app/krepsinio-zargonas');
   });
 });

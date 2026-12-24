@@ -7,7 +7,7 @@
   import { t } from '$lib/translations';
   import { loadCatalog, type DatasetCatalog } from '$lib/data';
   import { site } from '$lib/site';
-  import { researchTools, toolUrl } from '$lib/research-tools';
+  import { researchPages, toolUrl } from '$lib/research-tools';
   import { readUrlParam, readWordQuery, useWordQuery } from '$lib/word-query';
 
   const catalogueUrl = `${base}/duomenu-katalogas`;
@@ -64,7 +64,7 @@
   <section class="stack" aria-labelledby="research-tools-title">
     <SectionHeading id="research-tools-title">Ką dar galima ištirti</SectionHeading>
     <ul class="research-tools" aria-labelledby="research-tools-title">
-      {#each researchTools as tool (tool.id)}
+      {#each researchPages as tool (tool.id)}
         <li class="tool-card">
           <h3><a href={toolUrl(tool)}>{tool.question}</a></h3>
           <p class="note">{tool.description}</p>

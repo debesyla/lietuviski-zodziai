@@ -3,13 +3,13 @@
 	import { page } from '$app/state';
 	import '../app.css';
 	import { t } from '$lib/translations';
-	import { menuLabel, researchTools, toolUrl } from '$lib/research-tools';
+	import { menuLabel, researchPages, researchTools, toolUrl } from '$lib/research-tools';
 
 	let { children } = $props();
 	const homeUrl = `${base}/`;
-	// Research pages belong to the "Žodžiai" section of the menu.
+	// Research pages and specialist collections belong to the "Žodžiai" section of the menu.
 	const navigation = [
-		{ href: homeUrl, routes: ['/', ...researchTools.map((tool) => tool.path)], label: 'Žodžiai' },
+		{ href: homeUrl, routes: ['/', ...researchPages.map((tool) => tool.path)], label: 'Žodžiai' },
 		{ href: `${homeUrl}duomenu-katalogas`, routes: ['/duomenu-katalogas'], label: 'Duomenys' },
 		{ href: `${homeUrl}apie`, routes: ['/apie'], label: 'Apie' }
 	];
@@ -19,7 +19,7 @@
 		return routes.includes(page.route.id ?? '') ? 'true' : undefined;
 	}
 
-	// The research pages get their own quieter row, shown only inside the "Žodžiai" section.
+	// The research pages, without the specialist collections, get their own quieter row, shown only inside the "Žodžiai" section.
 	const inWordsSection = $derived(navigation[0].routes.includes(page.route.id ?? ''));
 </script>
 

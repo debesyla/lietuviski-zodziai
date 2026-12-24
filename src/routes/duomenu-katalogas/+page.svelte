@@ -7,14 +7,15 @@
   import { datasetDescription, datasetLimitation, datasetTitle } from '$lib/dataset-labels';
   import { loadPublicDataProducts, type PublicDataProduct } from '$lib/publication';
   import { site } from '$lib/site';
-  import { researchTools } from '$lib/research-tools';
+  import { researchPages } from '$lib/research-tools';
 
   type PrimaryAction = { href: string; label: string } | null;
   const homeUrl = `${base}/`;
   const explorerOrder = [
     'utka-2018-lemmatized-totals', 'dadurkevicius-2020-jcl-lemmas', 'petkevicius-2025-ccll-lemmas',
     'dadurkevicius-dml6-vs-jcl-comparison', 'utka-ccll2-war-ukraine-comparison',
-    'utka-ccll-wordforms', 'vssa-2026-blkt-wordform-profile', 'rimkute-2019-alksnis-syntactic-context'
+    'utka-ccll-wordforms', 'vssa-2026-blkt-wordform-profile', 'rimkute-2019-alksnis-syntactic-context',
+    'birvinskaite-2026-lithuanian-basketball-slang'
   ];
 
   let products = $state<PublicDataProduct[]>([]);
@@ -29,7 +30,7 @@
 
   // A product with its own research page is named by that page's question, as in the menu and the homepage cards.
   function displayTitle(product: PublicDataProduct) {
-    return researchTools.find((tool) => tool.productId === product.id)?.question ?? datasetTitle(product.id, product.title);
+    return researchPages.find((tool) => tool.productId === product.id)?.question ?? datasetTitle(product.id, product.title);
   }
   function description(product: PublicDataProduct) { return datasetDescription(product.id, product.publication.scope); }
   function explorerRank(product: PublicDataProduct) { const index = explorerOrder.indexOf(product.id); return index < 0 ? explorerOrder.length : index; }
@@ -68,6 +69,10 @@
       'vssa-2026-blkt-wordform-profile': {
         href: `${base}/blkt-profilis`,
         label: 'Tyrinėti BLKT žodžio profilį'
+      },
+      'birvinskaite-2026-lithuanian-basketball-slang': {
+        href: `${base}/krepsinio-zargonas`,
+        label: 'Naršyti krepšinio žargoną'
       }
     };
 
