@@ -290,3 +290,28 @@ it('asks for another word, not another attempt, when the form cannot be looked u
   await waitFor(() => expect(getByRole('alert')).toHaveTextContent(/^Įveskite kitą žodį\.$/));
   expect(queryByRole('button', { name: 'Bandyti dar kartą' })).not.toBeInTheDocument();
 });
+
+it.each([['arrive', false], ['fail', true]])('keeps a JSON download with its own word when the licence texts %s after another lookup', async (_name, fails) => {
+  let settle;
+  vi.mocked(loadBlktLicenceTexts).mockReturnValueOnce(new Promise((resolve, reject) => {
+    settle = () => fails ? reject(new Error('Licence missing')) : resolve([]);
+  }));
+  vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:blkt-result');
+  vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+  const names = [];
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () { names.push(this.download); });
+  const user = userEvent.setup();
+  const { getByRole, queryByRole } = render(Page);
+  await waitFor(() => expect(getByRole('button', { name: 'ponas' })).toBeInTheDocument());
+  await user.click(getByRole('button', { name: 'ponas' }));
+  await waitFor(() => expect(getByRole('heading', { name: 'žodis' })).toBeInTheDocument());
+  await user.click(getByRole('button', { name: 'Atsisiųsti JSON' }));
+
+  vi.mocked(lookupBlktWordform).mockResolvedValueOnce({ ...result, word: 'tauta' });
+  await user.click(getByRole('button', { name: 'tauta' }));
+  await waitFor(() => expect(getByRole('heading', { name: 'tauta' })).toBeInTheDocument());
+  settle();
+  await waitFor(() => expect(getByRole('button', { name: 'Atsisiųsti JSON' })).toBeEnabled());
+  expect(names).toEqual(fails ? [] : ['blkt-žodis.json']);
+  expect(queryByRole('alert')).not.toBeInTheDocument();
+});

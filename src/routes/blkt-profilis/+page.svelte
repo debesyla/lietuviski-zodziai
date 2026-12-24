@@ -133,34 +133,37 @@
   }
 
   async function downloadResult() {
-    if (!result || !profile || downloadLoading) return;
+    // Another word may be opened while the licence texts load.
+    const activeProfile = profile;
+    const activeResult = result;
+    if (!activeResult || !activeProfile || downloadLoading) return;
     downloadLoading = true;
     downloadError = null;
     try {
-      const licences = await loadBlktLicenceTexts(profile);
+      const licences = await loadBlktLicenceTexts(activeProfile);
       saveJson({
         schemaVersion: 1,
-        productId: profile.manifest.id,
-        word: result.word,
-        sourceScopeCaveat: profile.metadata.sourceScopeCaveat,
-        sourceLicences: profile.metadata.sourceLicences,
-        corpus: result.corpus,
-        documentTypes: result.documentTypes,
-        periods: result.periods,
-        rate: profile.metadata.rate,
-        tokenizer: profile.metadata.tokenizer,
-        disclosure: profile.metadata.disclosure,
-        permission: profile.metadata.permission,
-        exclusions: profile.metadata.exclusions,
+        productId: activeProfile.manifest.id,
+        word: activeResult.word,
+        sourceScopeCaveat: activeProfile.metadata.sourceScopeCaveat,
+        sourceLicences: activeProfile.metadata.sourceLicences,
+        corpus: activeResult.corpus,
+        documentTypes: activeResult.documentTypes,
+        periods: activeResult.periods,
+        rate: activeProfile.metadata.rate,
+        tokenizer: activeProfile.metadata.tokenizer,
+        disclosure: activeProfile.metadata.disclosure,
+        permission: activeProfile.metadata.permission,
+        exclusions: activeProfile.metadata.exclusions,
         source: {
-          url: profile.manifest.provenance.sourceUrl,
-          licence: profile.manifest.provenance.licence,
-          citation: profile.manifest.provenance.citation,
-          rights: { ...profile.metadata.rights, licences }
+          url: activeProfile.manifest.provenance.sourceUrl,
+          licence: activeProfile.manifest.provenance.licence,
+          citation: activeProfile.manifest.provenance.citation,
+          rights: { ...activeProfile.metadata.rights, licences }
         }
-      }, `blkt-${result.word}.json`);
+      }, `blkt-${activeResult.word}.json`);
     } catch (cause) {
-      downloadError = cause instanceof Error ? cause.message : String(cause);
+      if (result === activeResult) downloadError = cause instanceof Error ? cause.message : String(cause);
     } finally {
       downloadLoading = false;
     }
