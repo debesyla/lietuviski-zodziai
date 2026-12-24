@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { SlangEntry } from '$lib/basketball-slang';
   import { researchPage, toolUrl } from '$lib/research-tools';
+  import { shareText } from '$lib/readout';
   import { isSingleWord } from '$lib/word-query';
   import ResultDownloads from './ResultDownloads.svelte';
   import WordElsewhere from './WordElsewhere.svelte';
@@ -9,9 +10,10 @@
   // `elsewhere` adds the "kitur" links; among entries with one name only one needs them.
   let { entry, elsewhere, oncsv, onjson }: { entry: SlangEntry; elsewhere: boolean; oncsv: () => void; onjson: () => void } = $props();
 
+  const page = researchPage('krepsinio-zargonas');
   const share = $derived({
-    text: `„${entry.entry}“ krepšinio žargone: ${entry.senses.flatMap((sense) => sense.definitions).join('; ')}`,
-    href: toolUrl(researchPage('krepsinio-zargonas'), entry.entry)
+    text: shareText(entry.entry, page, `„${entry.entry}“ krepšinio žargone: ${entry.senses.flatMap((sense) => sense.definitions).join('; ')}`),
+    href: toolUrl(page, entry.entry)
   });
   const titleId = $derived(`slang-entry-${entry.id}`);
   const hasFacts = $derived(Boolean(entry.userGroups.length || entry.source.name || entry.source.url || entry.source.date || entry.entryCompilers.length));

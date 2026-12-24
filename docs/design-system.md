@@ -140,10 +140,12 @@ opens the one spelled as typed, and falls back to another case.
 - `og:title` is the page's question, which also leads the description. These
   tags are prerendered, so they never contain the word.
 - `Dalintis` shares one sentence that is on screen, normally the readout, and
-  the address that opens it. The sentence names its source (`shareText`); without
-  a readout only the word and the page's question are shared, never a value. It
-  opens the system share sheet, or else copies the text, or else shows it
-  selected in a text field. Closing the share sheet is not an error.
+  the address that opens it. The dictionary page's switch is not in its address,
+  so that link always opens `skirtingas formas`. The sentence names its source
+  (`shareText`); without a readout only the word and the page's question are
+  shared, never a value. It opens the system share sheet, or else copies the
+  text, or else shows it selected in a text field. Closing the share sheet is
+  not an error.
 - Every research page has a 1200×630 image, `static/social-<page>-v<n>.png`:
   its question and the headline, bars and caveat for its homepage example.
   `$lib/server/social-cards` computes them with the page's own loaders and

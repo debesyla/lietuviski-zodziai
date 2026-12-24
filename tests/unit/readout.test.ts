@@ -157,6 +157,8 @@ describe('shareText', () => {
   it('names the source once and never invents a value', () => {
     expect(shareText('ponas', page, 'Forma „ponas“ dažniausiai vartota 1922–1940 m.')).toBe('Forma „ponas“ dažniausiai vartota 1922–1940 m. Šaltinis – BLKT.');
     expect(shareText('ponas', page, 'Tekstyne BLKT aptikta.')).toBe('Tekstyne BLKT aptikta.');
+    expect(shareText('', { ...page, source: 'JCL + DML6' }, 'JCL pavartotos formos, DML6 įrašą turi.')).toBe('JCL pavartotos formos, DML6 įrašą turi.');
+    expect(shareText('ponas', page, 'Be taško gale')).toBe('Be taško gale. Šaltinis – BLKT.');
     expect(shareText('ponas', page)).toBe('„ponas“. Kaip žodžio vartosena keitėsi nuo 1922 metų?');
   });
 });

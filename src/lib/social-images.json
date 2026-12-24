@@ -1,11 +1,11 @@
 {
   "zanru-profilis": {
     "file": "social-zanru-profilis-v1.png",
-    "alt": "Kur žodis dažnesnis: romanuose ar laikraščiuose? Forma „meilė“ dažniausiai vartojama žanre „Grožinė literatūra“ (132,79 milijonui žodžių) – 3,6 karto dažniau nei žanre „Sakytinė kalba“. Beveik tiek pat – žanre „Negrožinė literatūra“. Žanre „Grožinė literatūra“ – 1,5 karto dažniau nei žanre „Periodika“."
+    "alt": "Kur žodis dažnesnis: romanuose ar laikraščiuose? Forma „meilė“ dažniausiai vartojama žanre „Grožinė literatūra“ (132,79 milijonui žodžių) – 3,6 karto dažniau nei žanre „Sakytinė kalba“. Beveik tiek pat – žanre „Negrožinė literatūra“. Žanre „Grožinė literatūra“ – 1,5 karto dažniau nei žanre „Periodika“. Šaltinis – CCLL."
   },
   "blkt-profilis": {
     "file": "social-blkt-profilis-v1.png",
-    "alt": "Kaip žodžio vartosena keitėsi nuo 1922 metų? Forma „ponas“ dažniausiai vartota 1922–1940 m. (498,02 milijonui žodžių) – 38,8 karto dažniau nei 2008–2026 m. Laikotarpių tekstų rinkiniai skiriasi, todėl skirtumas nebūtinai rodo kalbos pokytį."
+    "alt": "Kaip žodžio vartosena keitėsi nuo 1922 metų? Forma „ponas“ dažniausiai vartota 1922–1940 m. (498,02 milijonui žodžių) – 38,8 karto dažniau nei 2008–2026 m. Laikotarpių tekstų rinkiniai skiriasi, todėl skirtumas nebūtinai rodo kalbos pokytį. Šaltinis – BLKT."
   },
   "karo-zodziu-palyginimas": {
     "file": "social-karo-zodziu-palyginimas-v1.png",
@@ -21,6 +21,6 @@
   },
   "krepsinio-zargonas": {
     "file": "social-krepsinio-zargonas-v1.png",
-    "alt": "Kaip kalba krepšinio aistruoliai? plytų vakarėlis: Vartojama apibūdinant prastą žaidimą, kai komanda arba keli žaidėjai labai prastai meta į krepšį – daug metimų atsitrenkia į lanką ar lentą"
+    "alt": "Kaip kalba krepšinio aistruoliai? plytų vakarėlis: Vartojama apibūdinant prastą žaidimą, kai komanda arba keli žaidėjai labai prastai meta į krepšį – daug metimų atsitrenkia į lanką ar lentą. Šaltinis – Krepšinio žargono duomenų bazė."
   }
 }

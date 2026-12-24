@@ -25,6 +25,11 @@ it('matches the published data and copy', async () => {
   }
 });
 
+it('names the source in every alt text', () => {
+  const sources = { 'zanru-profilis': 'CCLL', 'blkt-profilis': 'BLKT', 'karo-zodziu-palyginimas': 'CCLL2', sintakse: 'ALKSNIS', 'zodyno-apreptis': 'DML6', 'krepsinio-zargonas': 'Krepšinio žargono duomenų bazė' };
+  for (const { id, alt } of images) expect(alt).toContain(sources[id as keyof typeof sources]);
+});
+
 it('shows the results the site is known for, with their units', () => {
   const svg = (id: string) => images.find((image) => image.id === id)!.svg;
   expect(svg('blkt-profilis')).toMatch(/>38,8×<[^]*pavartojimai milijonui žodžių · BLKT/);

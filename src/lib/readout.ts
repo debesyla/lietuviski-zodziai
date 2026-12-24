@@ -37,7 +37,8 @@ function sentence(text: string) {
  */
 export function shareText(word: string, page: { question: string; source: string }, readout?: string) {
   if (!readout) return `„${word}“. ${page.question}`;
-  return readout.includes(page.source) ? readout : `${readout} Šaltinis – ${page.source}.`;
+  // Two sources are written "JCL + DML6"; the dictionary sentence names each.
+  return page.source.split(' + ').every((source) => readout.includes(source)) ? readout : `${sentence(readout)} Šaltinis – ${page.source}.`;
 }
 
 /** Below this multiplier two rates read as "about the same". */

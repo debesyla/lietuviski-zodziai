@@ -105,6 +105,8 @@ test('the title follows the word through lookups, back, forward, a reload and cl
 test('the homepage title carries the settled search and resets with it', async ({ page }) => {
   await page.goto('?q=namas');
   await expect(page).toHaveTitle(`namas – ${SITE} // dago`);
+  // The list is still loading; until it is drawn, the button moves away from under the pointer.
+  await expect(page.getByText(/„namas“ – vieta pagal dažnumą/)).toBeVisible();
   await page.getByRole('button', { name: 'Išvalyti paiešką' }).click();
   await expect(page).toHaveTitle(`${SITE} // dago`);
 });
@@ -128,7 +130,7 @@ test('a slang entry is shared with its meaning, and selected text stays when not
   await page.getByRole('button', { name: 'Dalintis' }).click();
   const field = page.getByRole('textbox', { name: 'Nepavyko nukopijuoti. Nukopijuokite patys:' });
   await expect(field).toBeFocused();
-  await expect(field).toHaveValue(/^„plytų vakarėlis“ krepšinio žargone: Vartojama .+ http\S+krepsinio-zargonas\?q=plyt%C5%B3%20vakar%C4%97lis$/);
+  await expect(field).toHaveValue(/^„plytų vakarėlis“ krepšinio žargone: Vartojama .+ lentą\. Šaltinis – Krepšinio žargono duomenų bazė\. http\S+krepsinio-zargonas\?q=plyt%C5%B3%20vakar%C4%97lis$/);
   expect(await field.evaluate((element) => element.selectionEnd - element.selectionStart === element.value.length)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.getByRole('link', { name: 'Visi krepšinio žargono įrašai' }).click();

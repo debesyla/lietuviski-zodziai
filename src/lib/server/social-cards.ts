@@ -7,7 +7,7 @@ import { loadBasketballSlang, searchSlang } from '$lib/basketball-slang';
 import { loadBlktWordformProfile, lookupBlktWordform } from '$lib/blkt-wordform-profile';
 import { loadCcllGenreProfile, lookupCcllGenreWord, ratePerMillion } from '$lib/ccll-genre-profile';
 import { loadDml6CoverageProfile } from '$lib/dml6-coverage';
-import { coverageReadout, formatPercent, namedPairSentence, pairReadout, spreadReadout, syntaxReadout, type RateRow } from '$lib/readout';
+import { coverageReadout, formatPercent, namedPairSentence, pairReadout, shareText, spreadReadout, syntaxReadout, type RateRow } from '$lib/readout';
 import { researchPage, researchPages } from '$lib/research-tools';
 import { loadSyntaxOverview, searchSyntaxLemmas } from '$lib/syntax-context';
 import { formatNumber } from '$lib/utils';
@@ -111,9 +111,11 @@ const cards: Record<string, (id: string, example: string) => Promise<Card>> = {
 export async function socialImages(): Promise<SocialImage[]> {
   return Promise.all(researchPages.map(async ({ id, example = '' }) => {
     const card = await found(cards[id], id)(id, example);
-    const { question } = researchPage(id);
+    const page = researchPage(id);
+    const { question } = page;
     const answer = card.rows.length > 0 ? card.text : `${card.figure}: ${card.text}`;
-    const alt = [question, answer, card.note].filter(Boolean).join(' ');
+    // The image names its source in the last line, so the alt text names it too.
+    const alt = `${question} ${shareText(example, page, [answer, card.note].filter(Boolean).join(' '))}`;
     return { id, file: `social-${id}-v${VERSION}.png`, alt, svg: cardSvg(question, alt, card) };
   }));
 }
