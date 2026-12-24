@@ -27,3 +27,14 @@ export function normalizeSiteUrl(value, basePath = '') {
   url.pathname = normalizedPath;
   return url.toString().replace(/\/$/, '');
 }
+
+/**
+ * Adds the not-found page to the Apache configuration. ErrorDocument needs the
+ * full URL path, which is known only once the base path is configured.
+ */
+export function withNotFoundPage(htaccess, basePath = '') {
+  if (!/^[\w./~-]*$/.test(basePath)) {
+    throw new Error('BASE_PATH may contain only letters, digits and . _ ~ - / to be used in .htaccess');
+  }
+  return `${htaccess.trimEnd()}\n\n# Added by the build: unknown addresses get the site's own page, with status 404.\nErrorDocument 404 ${basePath}/404.html\n`;
+}

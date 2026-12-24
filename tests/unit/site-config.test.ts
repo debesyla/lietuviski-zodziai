@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeBasePath, normalizeSiteUrl } from '../../scripts/site-config.mjs';
+import { normalizeBasePath, normalizeSiteUrl, withNotFoundPage } from '../../scripts/site-config.mjs';
 import { createSite, publicRoutes } from '../../src/lib/site';
 
 describe('portable site configuration', () => {
@@ -20,6 +20,16 @@ describe('portable site configuration', () => {
     expect(() => normalizeSiteUrl('https://example.test/other', '/lietuviu-zodziai'))
       .toThrow(/must end with the configured BASE_PATH/);
     expect(() => normalizeSiteUrl('file:///tmp/site')).toThrow(/http or https/);
+  });
+
+  it('names the 404 page under the configured base path and keeps the rewrite rules', () => {
+    const rules = 'RewriteEngine On\nRewriteRule ^ - [L]\n';
+    expect(withNotFoundPage(rules)).toMatch(/\nErrorDocument 404 \/404\.html\n$/);
+    const configured = withNotFoundPage(rules, '/zodziai');
+    expect(configured.startsWith(rules)).toBe(true);
+    expect(configured).toMatch(/\nErrorDocument 404 \/zodziai\/404\.html\n$/);
+    expect(() => withNotFoundPage(rules, '/a b')).toThrow(/BASE_PATH/);
+    expect(() => withNotFoundPage(rules, '/a\nDeny from all')).toThrow(/BASE_PATH/);
   });
 
   it('builds every public metadata URL from one configured base URL', () => {

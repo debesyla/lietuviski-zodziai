@@ -6,6 +6,8 @@ RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
 
 # Canonical routes have no trailing slash and map to prerendered .html files.
+# Every route is one segment deep. A deeper address below a real page, such as
+# apie/x, must not match: it would be rewritten in a loop and end as a 500.
 RewriteRule ^(.+)/$ $1 [R=308,L]
 RewriteCond %{REQUEST_FILENAME}.html -f
-RewriteRule ^(.+)$ $1.html [L]
+RewriteRule ^([^/]+)$ $1.html [L]
