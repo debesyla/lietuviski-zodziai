@@ -118,6 +118,15 @@ the used one becomes disabled.
   clears a part-of-speech filter that would hide the word. `$lib/random-word`
   owns the rule.
 
+### Facts on the homepage cards
+
+A research card can show one checked `fact` (`$lib/research-tools`) in place of
+the bare example word. It is an editorial example, so it starts with
+`Pavyzdys:`, never "didžiausias pokytis". It names its one source, keeps that
+source's caveat and links to the result. The number is part of the copy, so the
+homepage loads nothing for it; `tests/unit/example-facts.test.ts` recomputes it
+from `static/data-products` with the same functions as the page it links to.
+
 The dictionary page has no lookup. Its headline compares the most and least
 frequent bands of the chart below it, follows the `skirtingas formas / visus
 pavartojimus` switch, and is announced the same way on load and on each switch.

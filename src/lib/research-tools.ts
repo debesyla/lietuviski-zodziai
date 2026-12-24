@@ -19,6 +19,19 @@ export type ResearchPage = {
   source: string;
   unit: 'žodžio forma' | 'lema' | null;
   example?: string;
+  /** What the result for `example` says; the homepage card shows it in place of the bare word. */
+  fact?: ExampleFact;
+};
+
+/**
+ * An editorial example of one result, not the largest change of its source. The
+ * number is written out here so the homepage needs no request;
+ * tests/unit/example-facts.test.ts recomputes it from the published data.
+ */
+export type ExampleFact = {
+  text: string;
+  /** The source and how to read the number. */
+  note: string;
 };
 
 /** A page about any word: it also has a place in the section menu and the "kitur" links. */
@@ -50,7 +63,11 @@ export const researchTools: ResearchTool[] = [
     source: 'BLKT',
     unit: 'žodžio forma',
     shortLabel: 'laikotarpiai',
-    example: 'ponas'
+    example: 'ponas',
+    fact: {
+      text: 'forma „ponas“ 1922–1940 m. tekstuose pavartota 38,8 karto dažniau nei 2008–2026 m.',
+      note: 'Šaltinis: BLKT. Laikotarpių tekstų rinkiniai skiriasi, todėl skirtumas nebūtinai rodo kalbos pokytį.'
+    }
   },
   {
     id: 'karo-zodziu-palyginimas',
@@ -63,7 +80,11 @@ export const researchTools: ResearchTool[] = [
     unit: 'žodžio forma',
     shortLabel: 'karo metas',
     // CCLL2 has no "dronas", so that example could only compare the two wartime sources.
-    example: 'okupantai'
+    example: 'okupantai',
+    fact: {
+      text: 'forma „okupantai“ karo meto socialiniuose tinkluose pavartota 180 kartų dažniau nei CCLL2 tekstyne.',
+      note: 'Šaltinis: CCLL2 ir karo meto tekstų palyginimas; dažniai perskaičiuoti 100 mln. žodžių.'
+    }
   },
   {
     id: 'sintakse',
