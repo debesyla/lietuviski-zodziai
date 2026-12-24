@@ -80,3 +80,15 @@ test('opens and closes a clipped sentence from the keyboard', async ({ page }) =
   await page.keyboard.press('Space');
   await expect(quote).toContainText('[…]');
 });
+
+test('opens the lemma in the letter case that was typed', async ({ page }) => {
+  // The source lists the rare "Šis" before the common "šis".
+  await page.goto('sintakse?q=šis');
+  await expect(page.getByRole('heading', { name: 'šis', exact: true })).toBeVisible();
+  await expect(page.locator('.headline-figure')).toHaveText('353');
+  await expect(page.getByRole('list', { name: 'Rastos lemos' }).getByRole('button').first()).toHaveText(/^šis\s+353$/);
+
+  await page.getByRole('textbox').fill('Šis');
+  await page.getByRole('textbox').press('Enter');
+  await expect(page.locator('.headline-figure')).toHaveText('1');
+});

@@ -340,6 +340,12 @@ export async function searchSyntaxLemmas(manifest: SyntaxContextManifest, query:
       rootEdgeCount: asCount(row, 'rootEdgeCount')
     }))
     .filter((lemma) => lemma.lemma.toLocaleLowerCase('lt').startsWith(normalizedQuery));
+  // The source keeps "šis" and "Šis" apart. The spelling the visitor typed comes
+  // first, then its other letter cases, so neither the limit nor the source
+  // order puts a rare capitalised variant in its place.
+  const typed = query.trim();
+  const rank = ({ lemma }: SyntaxLemma) => lemma === typed ? 0 : lemma.toLocaleLowerCase('lt') === normalizedQuery ? 1 : 2;
+  matches.sort((left, right) => rank(left) - rank(right));
   return { matches: matches.slice(0, limit), total: matches.length };
 }
 

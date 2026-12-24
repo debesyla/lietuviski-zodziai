@@ -101,6 +101,8 @@ occurrence can have several or none. Under it each sentence appears once,
 grouped by its source ID, with its relations listed below. A sentence longer
 than 40 words is clipped around the highlighted words (`$lib/syntax-sentences`)
 with a `rodyti visą` toggle; clipping never hides a highlighted word.
+The source keeps some lemmas apart by letter case (`šis` and `Šis`); a search
+opens the one spelled as typed, and falls back to another case.
 
 Shared CSS classes: `.stack`, `.sections`, `.section-head` (heading plus an action on one
 line), `.note` (secondary text), `.notice` and `.notice.error` (left-ruled
