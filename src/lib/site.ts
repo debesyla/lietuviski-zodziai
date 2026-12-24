@@ -38,7 +38,8 @@ export function createSite(publicSiteUrl?: string) {
     blktProfileUrl: `${url}/blkt-profilis`,
     syntaxExplorerUrl: `${url}/sintakse`,
     basketballSlangUrl: `${url}/krepsinio-zargonas`,
-    socialImageUrl: `${url}/social-preview-v3.png`,
+    /** The share image of every page without its own; see `social-images.json`. */
+    socialImageFile: 'social-preview-v3.png',
     description: 'Kurie lietuvių kalbos žodžiai vartojami dažniausiai, kaip jie keitėsi nuo 1922 m. ir kur jie dažnesni – romanuose ar spaudoje? Vieši tekstynų duomenys ir CSV.'
   } as const;
 }

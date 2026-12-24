@@ -4,6 +4,7 @@
   import Headline from '../../components/Headline.svelte';
   import LoadError from '../../components/LoadError.svelte';
   import PageMeta from '../../components/PageMeta.svelte';
+  import ShareButton from '../../components/ShareButton.svelte';
   import TableScroll from '../../components/TableScroll.svelte';
   import {
     coverageCategoryDefinitions,
@@ -17,7 +18,7 @@
   import { coverageReadout, formatPercent, type CoverageMeasure } from '$lib/readout';
   import { formatNumber } from '$lib/utils';
   import { site } from '$lib/site';
-  import { researchTool } from '$lib/research-tools';
+  import { researchTool, toolUrl } from '$lib/research-tools';
 
   const tool = researchTool('zodyno-apreptis');
 
@@ -143,6 +144,7 @@
   title={`${tool.pageTitle} // dažniausi lietuviški žodžiai`}
   description="Kuri Jungtinio lietuvių kalbos tekstyno žodžių formų dalis aptinkama Dabartinės lietuvių kalbos žodyne (DML6), pagal dažnumą."
   url={site.coverageProfileUrl}
+  {tool}
 />
 
 <main>
@@ -165,7 +167,12 @@
       <label><input type="radio" name="measure" value="tokens" bind:group={measure} /> visus pavartojimus</label>
     </fieldset>
 
-    {#if readout}<Headline figure={readout.figure} text={readout.text} />{/if}
+    {#if readout}
+      <div class="stack">
+        <Headline figure={readout.figure} text={readout.text} />
+        <p class="share"><ShareButton text={readout.text} href={toolUrl(tool)} /></p>
+      </div>
+    {/if}
 
     <div class="sections">
       <section class="stack" aria-labelledby="found-title">
@@ -269,6 +276,7 @@
 </main>
 
 <style>
+  .share { align-items: baseline; display: flex; flex-wrap: wrap; gap: .5rem; }
   .measure { border: 0; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 0; padding: 0; }
   .measure legend { float: left; font-weight: 700; margin-right: .5rem; padding: 0; }
   .measure label { align-items: center; display: inline-flex; gap: .5rem; }

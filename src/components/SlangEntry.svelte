@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { SlangEntry } from '$lib/basketball-slang';
+  import { researchPage, toolUrl } from '$lib/research-tools';
   import { isSingleWord } from '$lib/word-query';
   import ResultDownloads from './ResultDownloads.svelte';
   import WordElsewhere from './WordElsewhere.svelte';
@@ -8,6 +9,10 @@
   // `elsewhere` adds the "kitur" links; among entries with one name only one needs them.
   let { entry, elsewhere, oncsv, onjson }: { entry: SlangEntry; elsewhere: boolean; oncsv: () => void; onjson: () => void } = $props();
 
+  const share = $derived({
+    text: `„${entry.entry}“ krepšinio žargone: ${entry.senses.flatMap((sense) => sense.definitions).join('; ')}`,
+    href: toolUrl(researchPage('krepsinio-zargonas'), entry.entry)
+  });
   const titleId = $derived(`slang-entry-${entry.id}`);
   const hasFacts = $derived(Boolean(entry.userGroups.length || entry.source.name || entry.source.url || entry.source.date || entry.entryCompilers.length));
 </script>
@@ -15,7 +20,7 @@
 <article class="stack slang-entry" aria-labelledby={titleId}>
   <div class="section-head">
     <h2 id={titleId}>{entry.entry}</h2>
-    <ResultDownloads {oncsv} {onjson} />
+    <ResultDownloads {oncsv} {onjson} {share} />
   </div>
   {#if entry.variants.length > 0}
     <p class="note">{entry.variants.length === 1 ? 'Variantas' : 'Variantai'}: {entry.variants.join(', ')}</p>

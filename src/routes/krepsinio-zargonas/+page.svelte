@@ -109,6 +109,8 @@
   title={`${tool.pageTitle} // dažniausi lietuviški žodžiai`}
   description="Lietuviško krepšinio žargono žodžiai ir posakiai: reikšmės, vartojimo pavyzdžiai, variantai ir šaltiniai."
   url={site.basketballSlangUrl}
+  {tool}
+  word={searchedTerm}
 />
 
 <main>

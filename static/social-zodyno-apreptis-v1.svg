@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+  <title id="title">Ar visi dažni žodžiai yra žodyne? Iš skirtingų žodžių formų, kurios JCL pavartotos bent 1000 kartų, DML6 įrašą turi 80,5 %, o iš pavartotų 1 kartą – 13,8 %.</title>
+  <rect width="1200" height="630" fill="#222" />
+  <g font-family="Menlo, 'DejaVu Sans Mono', monospace" fill="#ffbf00">
+    <text x="80" y="104" font-size="42" font-weight="700">Ar visi dažni žodžiai yra žodyne? <tspan fill-opacity="0.4">// dago</tspan></text>
+    <text x="80" y="216" font-size="80" font-weight="700">80,5 %</text>
+    <text x="409" y="166" font-size="24">Iš skirtingų žodžių formų, kurios JCL pavartotos</text>
+    <text x="409" y="196" font-size="24">bent 1000 kartų, DML6 įrašą turi 80,5 %, o iš</text>
+    <text x="409" y="226" font-size="24">pavartotų 1 kartą – 13,8 %.</text>
+    <text x="80" y="280" font-size="24">1</text>
+    <rect x="213" y="260" width="747" height="24" fill-opacity="0.12" />
+    <rect x="213" y="260" width="103" height="24" />
+    <text x="1120" y="280" font-size="24" text-anchor="end">13,8 %</text>
+    <text x="80" y="331" font-size="24">2–4</text>
+    <rect x="213" y="311" width="747" height="24" fill-opacity="0.12" />
+    <rect x="213" y="311" width="159" height="24" />
+    <text x="1120" y="331" font-size="24" text-anchor="end">21,4 %</text>
+    <text x="80" y="382" font-size="24">5–9</text>
+    <rect x="213" y="362" width="747" height="24" fill-opacity="0.12" />
+    <rect x="213" y="362" width="229" height="24" />
+    <text x="1120" y="382" font-size="24" text-anchor="end">30,7 %</text>
+    <text x="80" y="433" font-size="24">10–99</text>
+    <rect x="213" y="413" width="747" height="24" fill-opacity="0.12" />
+    <rect x="213" y="413" width="317" height="24" />
+    <text x="1120" y="433" font-size="24" text-anchor="end">42,5 %</text>
+    <text x="80" y="484" font-size="24">100–999</text>
+    <rect x="213" y="464" width="747" height="24" fill-opacity="0.12" />
+    <rect x="213" y="464" width="466" height="24" />
+    <text x="1120" y="484" font-size="24" text-anchor="end">62,4 %</text>
+    <text x="80" y="535" font-size="24">1000+</text>
+    <rect x="213" y="515" width="747" height="24" fill-opacity="0.12" />
+    <rect x="213" y="515" width="602" height="24" />
+    <text x="1120" y="535" font-size="24" text-anchor="end">80,5 %</text>
+    <text x="80" y="586" font-size="20" fill-opacity="0.65">DML6 įrašą turinčių formų dalis pagal dažnumą JCL · dago.lt/zodziai</text>
+  </g>
+</svg>

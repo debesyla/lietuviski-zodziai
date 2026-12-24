@@ -2,6 +2,7 @@
   import Headline from './Headline.svelte';
   import SectionHeading from './SectionHeading.svelte';
   import WordLookup from './WordLookup.svelte';
+  import ShareButton from './ShareButton.svelte';
   import WordElsewhere from './WordElsewhere.svelte';
   import WordNotFound from './WordNotFound.svelte';
   import LoadError from './LoadError.svelte';
@@ -13,9 +14,14 @@
     type SyntaxLemma,
     type SyntaxOverviewData
   } from '$lib/syntax-context';
+  import { researchTool, toolUrl } from '$lib/research-tools';
   import { syntaxReadout } from '$lib/readout';
   import { groupBySentence, sentenceParts } from '$lib/syntax-sentences';
   import { normalizeWordQuery, readWordQuery, useWordQuery } from '$lib/word-query';
+
+  /** The lemma that is open, or else the searched text, for the page title. */
+  let { word = $bindable('') }: { word?: string } = $props();
+  const tool = researchTool('sintakse');
 
   // Plain-language names for the most common ALKSNIS relation labels.
   const relationNames: Record<string, string> = {
@@ -71,6 +77,8 @@
     if (!name) return '';
     return rest.includes('Co') ? `${name}, vienarūšis` : name;
   }
+
+  $effect(() => { word = selectedLemma?.lemma ?? searchedTerm; });
 
   const address = useWordQuery((word) => {
     query = word;
@@ -205,7 +213,11 @@
     {#if selectedLemma && readout}
       <section class="sections" aria-labelledby="result-title">
         <div class="stack">
-          <h2 id="result-title">{selectedLemma.lemma}</h2>
+          <div class="section-head">
+            <h2 id="result-title">{selectedLemma.lemma}</h2>
+            <!-- The address of the lemma itself, also when it was picked from a list of matches. -->
+            <span class="share"><ShareButton text={readout.text} href={toolUrl(tool, selectedLemma.lemma)} /></span>
+          </div>
           <Headline
             figure={readout.figure}
             text={readout.text}
@@ -308,6 +320,7 @@
 {/if}
 
 <style>
+  .share { align-items: baseline; display: inline-flex; flex-wrap: wrap; gap: .5rem; }
   .lemma-results { display: grid; gap: .25rem 2rem; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); list-style: none; padding: 0; }
   .lemma-results li + li { margin-top: 0; }
   .lemma-results button { text-align: left; }

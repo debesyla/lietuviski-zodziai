@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+  <title id="title">Su kuo žodis jungiasi sakinyje? Lema „žmogus“ ALKSNIS medyne pavartota 145 kartus: 144 kartus kaip priklausomasis žodis ir 1 kartą kaip sakinio šaknis. Kiti žodžiai nuo jos priklauso 90 kartų.</title>
+  <rect width="1200" height="630" fill="#222" />
+  <g font-family="Menlo, 'DejaVu Sans Mono', monospace" fill="#ffbf00">
+    <text x="80" y="104" font-size="42" font-weight="700">Su kuo žodis jungiasi sakinyje? <tspan fill-opacity="0.4">// dago</tspan></text>
+    <text x="80" y="216" font-size="80" font-weight="700">145</text>
+    <text x="264" y="166" font-size="24">Lema „žmogus“ ALKSNIS medyne pavartota 145 kartus: 144</text>
+    <text x="264" y="196" font-size="24">kartus kaip priklausomasis žodis ir 1 kartą kaip sakinio</text>
+    <text x="264" y="226" font-size="24">šaknis. Kiti žodžiai nuo jos priklauso 90 kartų.</text>
+    <text x="80" y="379" font-size="24">priklausomasis žodis</text>
+    <rect x="401" y="359" width="559" height="24" fill-opacity="0.12" />
+    <rect x="401" y="359" width="555" height="24" />
+    <text x="1120" y="379" font-size="24" text-anchor="end">144</text>
+    <text x="80" y="435" font-size="24">sakinio šaknis</text>
+    <rect x="401" y="415" width="559" height="24" fill-opacity="0.12" />
+    <rect x="401" y="415" width="4" height="24" />
+    <text x="1120" y="435" font-size="24" text-anchor="end">1</text>
+    <text x="80" y="586" font-size="20" fill-opacity="0.65">lemos „žmogus“ pavartojimai · ALKSNIS · dago.lt/zodziai</text>
+  </g>
+</svg>

@@ -18,17 +18,24 @@
   let loadAttempt = $state(0);
   let selectedDatasetId = $state('');
   let searchQuery = $state('');
+  // The word in the address, for the title; `searchQuery` changes with every letter.
+  let searchedWord = $state('');
 
   let selectedDataset = $derived(catalog?.datasets.find((dataset) => dataset.id === selectedDatasetId));
 
   const address = useWordQuery(readAddress);
 
   function readAddress() {
-    searchQuery = readWordQuery();
+    searchQuery = searchedWord = readWordQuery();
     if (!catalog) return;
     const requestedSource = readUrlParam('source');
     selectedDatasetId = catalog.datasets.find(dataset => dataset.id === requestedSource)?.id
       ?? catalog.defaultDatasetId ?? catalog.datasets[0]?.id ?? '';
+  }
+
+  function search(word: string) {
+    searchedWord = word;
+    address.replace(word);
   }
 
   function selectDataset(event: Event) {
@@ -58,7 +65,7 @@
   });
 </script>
 
-<PageMeta title="dažniausi lietuviški žodžiai // dago" url={site.homeUrl} />
+<PageMeta title="dažniausi lietuviški žodžiai // dago" url={site.homeUrl} word={searchedWord} />
 
 {#snippet researchCards()}
   <section class="stack" aria-labelledby="research-tools-title">
@@ -93,7 +100,7 @@
       <LoadError title="Nepavyko įkelti duomenų sąrašo." detail={catalogError} onretry={() => loadAttempt += 1} />
       {@render researchCards()}
     {:else if catalog && catalog.datasets.length > 0}
-      {#if selectedDataset}<DataLoader filename={selectedDataset.file} datasets={catalog.datasets} {selectedDatasetId} onselectDataset={selectDataset} bind:searchQuery onsearch={(word) => address.replace(word)} afterTopWords={researchCards} />{/if}
+      {#if selectedDataset}<DataLoader filename={selectedDataset.file} datasets={catalog.datasets} {selectedDatasetId} onselectDataset={selectDataset} bind:searchQuery onsearch={search} afterTopWords={researchCards} />{/if}
     {:else}
       <p role="status">{t('noDatasets')}</p>
       {@render researchCards()}

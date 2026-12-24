@@ -19,6 +19,7 @@
 		"products:verify": "node scripts/verify-data-products.mjs",
 		"parliament:disclosure:verify": "node scripts/verify-parliament-disclosure.mjs",
 		"blkt:disclosure:verify": "node scripts/verify-blkt-disclosure.mjs",
+		"social:build": "node scripts/prepare-social-images.mjs",
 		"public:verify": "node scripts/verify-public-provenance.mjs && node scripts/verify-parliament-disclosure.mjs && node scripts/verify-blkt-disclosure.mjs",
 		"test": "vitest run",
 		"test:browser": "playwright test",

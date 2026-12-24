@@ -20,9 +20,9 @@
   } from '$lib/blkt-wordform-profile';
   import { saveCsv, saveJson, type CsvCell } from '$lib/download';
   import { site } from '$lib/site';
-  import { researchTool } from '$lib/research-tools';
+  import { researchTool, toolUrl } from '$lib/research-tools';
   import { isSingleWord, normalizeWordQuery, readWordQuery, useWordQuery } from '$lib/word-query';
-  import { spreadReadout } from '$lib/readout';
+  import { shareText, spreadReadout } from '$lib/readout';
   import { formatNumber, WordQueryError } from '$lib/utils';
 
   const tool = researchTool('blkt-profilis');
@@ -193,6 +193,8 @@
   title={`${tool.pageTitle} // dažniausi lietuviški žodžiai`}
   description="Žodžio formos dažnis Bendrajame lietuvių kalbos tekstyne pagal teksto tipą ir laikotarpį; skelbiami tik saugos slenksčius praėję suvestiniai duomenys."
   url={site.blktProfileUrl}
+  {tool}
+  word={searchedWord}
 />
 
 <main>
@@ -234,7 +236,7 @@
           <div class="stack">
             <div class="section-head">
               <h2 id="result-title">{result.word}</h2>
-              <ResultDownloads oncsv={downloadCsv} onjson={() => void downloadResult()} busy={downloadLoading} />
+              <ResultDownloads oncsv={downloadCsv} onjson={() => void downloadResult()} busy={downloadLoading} share={{ text: shareText(result.word, tool, readout?.text), href: toolUrl(tool, result.word) }} />
             </div>
             {#if downloadError}<LoadError title="Nepavyko paruošti JSON failo." detail={downloadError} onretry={() => void downloadResult()} />{/if}
             {#if readout}<Headline figure={readout.figure} text={readout.text} note={readout.note} />{/if}

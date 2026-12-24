@@ -30,6 +30,16 @@ function sentence(text: string) {
   return text.endsWith('.') ? text : `${text}.`;
 }
 
+/**
+ * The sentence a visitor shares: the readout on screen, with its source named
+ * when the sentence itself does not. Without a readout there is no value to
+ * share, only the word and the page's question.
+ */
+export function shareText(word: string, page: { question: string; source: string }, readout?: string) {
+  if (!readout) return `„${word}“. ${page.question}`;
+  return readout.includes(page.source) ? readout : `${readout} Šaltinis – ${page.source}.`;
+}
+
 /** Below this multiplier two rates read as "about the same". */
 const SAME_RATE = 1.05;
 
