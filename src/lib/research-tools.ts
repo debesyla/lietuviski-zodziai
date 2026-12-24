@@ -114,6 +114,18 @@ export const specialistCollections: ResearchPage[] = [
     source: 'Lietuvių kalbos homoformų sąrašas',
     unit: 'žodžio forma',
     example: 'mano'
+  },
+  {
+    id: 'morfemika',
+    path: '/morfemika',
+    productId: 'rimkute-morphemic-dictionary',
+    question: 'Iš kokių dalių sudarytas žodis?',
+    pageTitle: 'žodžio morfemos',
+    description: 'Žodžių formos, suskaidytos į morfemas: 72325 žodyno įrašai. Skelbiama leidus autorių teisių turėtojams.',
+    // The rights notice asks to name the authors and to call the data modified.
+    source: 'Rimkutė, Kazlauskienė, Raškinis 2011, „Dažninis lietuvių kalbos morfemikos žodynas“, pakeisti duomenys',
+    unit: 'žodžio forma',
+    example: 'įsipareigojimas'
   }
 ];
 

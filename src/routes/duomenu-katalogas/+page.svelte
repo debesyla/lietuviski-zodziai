@@ -15,7 +15,8 @@
     'utka-2018-lemmatized-totals', 'dadurkevicius-2020-jcl-lemmas', 'petkevicius-2025-ccll-lemmas',
     'dadurkevicius-dml6-vs-jcl-comparison', 'utka-ccll2-war-ukraine-comparison',
     'utka-ccll-wordforms', 'vssa-2026-blkt-wordform-profile', 'rimkute-2019-alksnis-syntactic-context',
-    'birvinskaite-2026-lithuanian-basketball-slang', 'zemriete-2025-lithuanian-homoforms'
+    'birvinskaite-2026-lithuanian-basketball-slang', 'zemriete-2025-lithuanian-homoforms',
+    'rimkute-morphemic-dictionary'
   ];
 
   let products = $state<PublicDataProduct[]>([]);
@@ -77,6 +78,10 @@
       'zemriete-2025-lithuanian-homoforms': {
         href: `${base}/homoformos`,
         label: 'Ieškoti homoformų'
+      },
+      'rimkute-morphemic-dictionary': {
+        href: `${base}/morfemika`,
+        label: 'Ieškoti morfemikos žodyne'
       }
     };
 

@@ -10,7 +10,8 @@ export const publicRoutes = [
   'blkt-profilis',
   'sintakse',
   'krepsinio-zargonas',
-  'homoformos'
+  'homoformos',
+  'morfemika'
 ] as const;
 
 function normalizePublicSiteUrl(value?: string) {
@@ -40,6 +41,7 @@ export function createSite(publicSiteUrl?: string) {
     syntaxExplorerUrl: `${url}/sintakse`,
     basketballSlangUrl: `${url}/krepsinio-zargonas`,
     homoformsUrl: `${url}/homoformos`,
+    morphemicDictionaryUrl: `${url}/morfemika`,
     socialImageUrl: `${url}/social-preview-v3.png`,
     description: 'Kurie lietuvių kalbos žodžiai vartojami dažniausiai, kaip jie keitėsi nuo 1922 m. ir kur jie dažnesni – romanuose ar spaudoje? Vieši tekstynų duomenys ir CSV.'
   } as const;
