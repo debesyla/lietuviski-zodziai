@@ -27,7 +27,7 @@ for (const address of ['nera-tokio-puslapio', 'a/b/c']) {
     expect(pageErrors).toEqual([]);
 
     const links = page.getByRole('navigation', { name: 'Svetainės puslapiai' }).getByRole('link');
-    await expect(links).toHaveCount(7);
+    await expect(links).toHaveCount(8);
     for (const href of await links.evaluateAll((all) => all.map((link) => link.href))) {
       expect(href.startsWith(baseURL)).toBe(true);
       expect((await page.request.get(href)).status()).toBe(200);

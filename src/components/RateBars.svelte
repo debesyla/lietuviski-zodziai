@@ -1,7 +1,8 @@
 <script lang="ts">
   import { formatNumber } from '$lib/utils';
 
-  type Row = { label: string; value: number | null };
+  // `href` makes the label a link, for example from a word to its page.
+  type Row = { label: string; value: number | null; href?: string };
 
   let {
     rows,
@@ -24,7 +25,7 @@
 <div class="rates" class:short role="list" aria-label={unit}>
   {#each rows as row}
     <div class="rate" role="listitem" aria-label={`${row.label}: ${format(row.value)}`}>
-      <span class="label">{row.label}</span>
+      <span class="label">{#if row.href}<a href={row.href}>{row.label}</a>{:else}{row.label}{/if}</span>
       <span class="track" aria-hidden="true"><span class="bar" style:width={`${Math.min(1, (row.value ?? 0) / maximum) * 100}%`}></span></span>
       <span class="value" class:absent={row.value === null}>{format(row.value)}</span>
     </div>
@@ -40,6 +41,10 @@
   .bar { background: hsl(var(--theme)); display: block; height: 100%; }
   .value { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
   .absent { color: hsl(var(--theme) / .7); }
+  /* Linked labels are full touch targets on phones. */
+  @media (max-width: 40rem) {
+    .label a { align-items: center; display: flex; min-height: 44px; min-width: 44px; }
+  }
   @media (max-width: 36rem) {
     .rates:not(.short) .rate { gap: .25rem 1rem; grid-template-columns: minmax(0, 1fr) auto; }
     .rates:not(.short) .track { grid-column: 1 / -1; grid-row: 2; }

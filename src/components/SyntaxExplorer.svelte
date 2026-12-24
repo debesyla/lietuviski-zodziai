@@ -1,6 +1,7 @@
 <script lang="ts">
   import Headline from './Headline.svelte';
   import SectionHeading from './SectionHeading.svelte';
+  import SyntaxSentence from './SyntaxSentence.svelte';
   import WordLookup from './WordLookup.svelte';
   import WordElsewhere from './WordElsewhere.svelte';
   import WordNotFound from './WordNotFound.svelte';
@@ -14,22 +15,9 @@
     type SyntaxOverviewData
   } from '$lib/syntax-context';
   import { syntaxReadout } from '$lib/readout';
-  import { groupBySentence, sentenceParts } from '$lib/syntax-sentences';
+  import { relationName } from '$lib/syntax-relations';
+  import { groupBySentence } from '$lib/syntax-sentences';
   import { normalizeWordQuery, readWordQuery, useWordQuery } from '$lib/word-query';
-
-  // Plain-language names for the most common ALKSNIS relation labels.
-  const relationNames: Record<string, string> = {
-    Atr: 'pažyminys',
-    Obj: 'papildinys',
-    Adv: 'aplinkybė',
-    Sub: 'veiksnys',
-    Pred: 'tarinys',
-    App: 'priedėlis',
-    Par: 'įterpinys',
-    Coord: 'sujungimas',
-    AuxP: 'prielinksnis',
-    AuxC: 'jungtukas'
-  };
 
   let overview = $state<SyntaxOverviewData | null>(null);
   let loading = $state(true);
@@ -47,29 +35,15 @@
   let searchRequest = 0;
   let contextRequest = 0;
   let contexts = $state<SyntaxContextExample[]>([]);
-  let expandedSentences = $state<Record<string, boolean>>({});
 
   // Whole-treebank counts from the lemma index, never from the examples below.
   const readout = $derived(selectedLemma ? syntaxReadout(selectedLemma) : null);
-  const sentences = $derived(groupBySentence(contexts).map((sentence) => ({ ...sentence, ...sentenceParts(sentence) })));
+  const sentences = $derived(groupBySentence(contexts));
   // The only match is already open, so a list of one would just repeat it.
   const onlyExactMatch = $derived(resultTotal === 1 && isExact(results[0], searchedTerm));
 
   function isExact(lemma: SyntaxLemma, term: string) {
     return lemma.lemma.toLocaleLowerCase('lt') === term.toLocaleLowerCase('lt');
-  }
-
-  function directionLabel(direction: SyntaxContextExample['direction']) {
-    if (direction === 'head') return 'lema – pagrindinis žodis';
-    if (direction === 'root') return 'lema – sakinio šaknis';
-    return 'lema – priklausomasis žodis';
-  }
-
-  function relationName(relation: string) {
-    const [label, ...rest] = relation.split('_');
-    const name = relationNames[label];
-    if (!name) return '';
-    return rest.includes('Co') ? `${name}, vienarūšis` : name;
   }
 
   const address = useWordQuery((word) => {
@@ -120,7 +94,6 @@
     const request = ++contextRequest;
     selectedLemma = lemma;
     contexts = [];
-    expandedSentences = {};
     contextError = null;
     contextLoading = true;
     try {
@@ -225,22 +198,7 @@
           {:else}
             <ol class="context-list">
               {#each sentences as sentence, index (sentence.key)}
-                {@const expanded = expandedSentences[sentence.key] ?? false}
-                <li>
-                  <blockquote>{#each (expanded ? null : sentence.clipped) ?? sentence.full as part}{#if part.gap}{' […] '}{:else}{#if part.space}{' '}{/if}{#if part.related}<mark>{part.text}</mark>{:else}{part.text}{/if}{/if}{/each}</blockquote>
-                  {#if sentence.clipped}
-                    <button type="button" class="text-button" onclick={() => { expandedSentences[sentence.key] = !expanded; }}>{expanded ? 'rodyti trumpiau' : 'rodyti visą'}<span class="sr-only"> ({index + 1} sakinys)</span></button>
-                  {/if}
-                  <p class="note">{sentence.genre} <span class="inline-separator" aria-hidden="true">//</span> {sentence.sourceSentenceId}</p>
-                  <ul class="relation-list" aria-label={`Ryšiai, ${index + 1} sakinys`}>
-                    {#each sentence.relations as context}
-                      <li>
-                        <p><strong>{context.relation}</strong>{#if relationName(context.relation)}{' '}({relationName(context.relation)}){/if} <span class="inline-separator" aria-hidden="true">//</span> {directionLabel(context.direction)}</p>
-                        <p class="note">priklausomasis: <strong>{context.dependentForm}</strong> ({context.dependentLemma}) <span class="inline-separator" aria-hidden="true">//</span> pagrindinis: <strong>{context.headForm}</strong> ({context.headLemma})</p>
-                      </li>
-                    {/each}
-                  </ul>
-                </li>
+                <li><SyntaxSentence {sentence} number={index + 1} /></li>
               {/each}
             </ol>
           {/if}
@@ -314,9 +272,5 @@
   .lemma-results button[aria-pressed="true"] { font-weight: 700; text-decoration: none; }
   .context-list { display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
   .context-list li + li { margin-top: 0; }
-  .context-list li > * + * { margin-top: .25rem; }
-  .context-list .relation-list { display: grid; gap: .5rem; grid-template-columns: minmax(0, 1fr); margin-top: .75rem; }
-  blockquote { border-left: 2px solid hsl(var(--theme) / .55); margin: .5rem 0; padding-left: .75rem; }
-  mark { background: hsl(var(--theme) / .2); color: inherit; padding: 0 .15em; }
   .summary-columns { display: grid; gap: 1.5rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 </style>

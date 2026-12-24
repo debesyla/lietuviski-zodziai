@@ -15,6 +15,7 @@
   } from '$lib/dml6-coverage';
   import { saveFile } from '$lib/download';
   import { coverageReadout, formatPercent, type CoverageMeasure } from '$lib/readout';
+  import { coverageCategoryNames } from '$lib/source-readouts';
   import { formatNumber } from '$lib/utils';
   import { site } from '$lib/site';
   import { researchTool } from '$lib/research-tools';
@@ -23,12 +24,6 @@
 
   type Band = Dml6CoverageProfile['summary']['bands'][number];
 
-  const categoryNames: Record<string, string> = {
-    'not in DML6': 'Nerasta DML6',
-    'main entry': 'Pagrindinis įrašas',
-    'geographic name': 'Vietovardis',
-    abbreviation: 'Santrumpa'
-  };
   const notFoundCode = 0;
 
   let profile = $state<Dml6CoverageProfile | null>(null);
@@ -43,7 +38,7 @@
   let requestNumber = 0;
 
   let categories = $derived<CoverageCategoryDefinition[]>(profile
-    ? coverageCategoryDefinitions(profile).map((category) => ({ ...category, label: categoryNames[category.label] ?? category.label }))
+    ? coverageCategoryDefinitions(profile).map((category) => ({ ...category, label: coverageCategoryNames[category.label] ?? category.label }))
     : []);
   // The bars and the headline read the same rows, so the sentence can only restate the chart.
   let foundRows = $derived(profile

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from '$lib/translations';
+  import { toolUrl, wordPage } from '$lib/research-tools';
   import TableScroll from './TableScroll.svelte';
   import { formatNumber, sortWords } from '$lib/utils';
   import type { WordSortKey } from '$lib/utils';
@@ -76,7 +77,7 @@
       {#each sortedWords as word}
         <tr>
           <td class="number">{word.rank === undefined ? '' : formatNumber(word.rank)}</td>
-          <td>{word.word}</td>
+          <td><a class="word" href={toolUrl(wordPage, word.word)}>{word.word}</a></td>
           <td class="number">{formatNumber(word.frequency)}</td>
           <td>{displayType(word.type)}</td>
         </tr>
@@ -91,5 +92,6 @@
   .sort-button:is(:hover, :focus-visible) { text-decoration: underline dashed; text-decoration-color: hsl(var(--theme) / .5); text-underline-offset: .125em; }
   @media (max-width: 40rem) {
     table { min-width: 31rem; white-space: nowrap; }
+    .word { align-items: center; display: flex; min-height: 44px; min-width: 44px; }
   }
 </style>

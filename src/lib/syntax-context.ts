@@ -310,8 +310,12 @@ function asDirection(row: Row): SyntaxContextExample['direction'] {
   return value as SyntaxContextExample['direction'];
 }
 
+export async function loadSyntaxManifest(): Promise<SyntaxContextManifest> {
+  return validateManifest(await fetchJson(productUrl('manifest.json')));
+}
+
 export async function loadSyntaxOverview(): Promise<SyntaxOverviewData> {
-  const manifest = validateManifest(await fetchJson(productUrl('manifest.json')));
+  const manifest = await loadSyntaxManifest();
   const [relationRows, genreRows] = await Promise.all([
     loadRows(manifest, 'relations-by-frequency'),
     loadRows(manifest, 'genres-by-source-order')

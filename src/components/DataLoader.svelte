@@ -8,6 +8,7 @@
   import { t } from '$lib/translations';
   import { normalizeWordQuery } from '$lib/word-query';
   import { wordViews } from '$lib/word-views';
+  import { placeReadout, tiedPlaces } from '$lib/word-place';
   import { findExactMatch, pickRandomWord, randomWordCandidates, RANDOM_WORD_MIN_FREQUENCY } from '$lib/random-word';
   import SectionHeading from './SectionHeading.svelte';
   import SearchBar from './SearchBar.svelte';
@@ -74,32 +75,9 @@
   // A whole-word match can be carried to the research pages; a partial query cannot.
   let exactMatch = $derived(findExactMatch(filteredWords, appliedSearchQuery));
 
-  // Words with the same frequency share their places, so a tie reads as a range
-  // ("25398–41977") rather than an arbitrary single rank.
-  let exactMatchPlaces = $derived.by(() => {
-    if (!exactMatch) return null;
-    const frequency = exactMatch.frequency;
-    let first = 1;
-    let last = 0;
-    for (const word of rankedWords) {
-      if (word.frequency > frequency) first++;
-      if (word.frequency >= frequency) last++;
-    }
-    return { first, last };
-  });
-
-  let exactMatchReadout = $derived.by(() => {
-    if (!exactMatch || !exactMatchPlaces) return '';
-    const { first, last } = exactMatchPlaces;
-    const places = first === last ? formatNumber(first) : `${formatNumber(first)}–${formatNumber(last)}`;
-    let text = `„${exactMatch.word}“ – vieta pagal dažnumą: ${places} iš ${formatNumber(rankedWords.length)}.`;
-    // The headline's half-coverage list; a tie across its edge gets no verdict.
-    if (halfCoverageEntries !== null) {
-      if (last <= halfCoverageEntries) text += ' Patenka į pusę pavartojimų sudarančių žodžių sąrašą.';
-      else if (first > halfCoverageEntries) text += ' Į pusę pavartojimų sudarančių žodžių sąrašą nepatenka.';
-    }
-    return text;
-  });
+  let exactMatchReadout = $derived(exactMatch
+    ? placeReadout(exactMatch.word, tiedPlaces(rankedWords, exactMatch.frequency), rankedWords.length, halfCoverageEntries)
+    : '');
 
   // The source picker shows the short name; the headline note says what the source is.
   function sourceDescription(source: Dataset) {

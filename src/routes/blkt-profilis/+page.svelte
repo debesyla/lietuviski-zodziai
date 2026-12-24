@@ -22,7 +22,7 @@
   import { site } from '$lib/site';
   import { researchTool } from '$lib/research-tools';
   import { isSingleWord, normalizeWordQuery, readWordQuery, useWordQuery } from '$lib/word-query';
-  import { spreadReadout } from '$lib/readout';
+  import { blktRates, blktReadout, blktSlices } from '$lib/source-readouts';
   import { formatNumber, WordQueryError } from '$lib/utils';
 
   const tool = researchTool('blkt-profilis');
@@ -41,25 +41,8 @@
   let downloadError = $state<string | null>(null);
   let requestNumber = 0;
 
-  const slices = $derived(result ? [
-    { id: 'types', title: 'Pagal teksto tipą', column: 'Teksto tipas', items: result.documentTypes, withheld: 'Šio žodžio teksto tipų pjūvis neskelbiamas. Atskiros saugos ribos nepasiekusios reikšmės neatskleidžiamos.' },
-    { id: 'periods', title: 'Pagal laikotarpį', column: 'Laikotarpis', items: result.periods, withheld: 'Šio žodžio laikotarpių pjūvis neskelbiamas. Atskiros saugos ribos nepasiekusios reikšmės neatskleidžiamos.' }
-  ] : []);
-
-  // Periods answer this page's question; text types stand in when periods are withheld.
-  const readout = $derived.by(() => {
-    if (!result) return null;
-    const rows = (items: { label: string; ratePerMillion: number }[]) => items.map((item) => ({ label: item.label, value: item.ratePerMillion }));
-    if (result.periods) {
-      const byPeriod = spreadReadout(result.word, rows(result.periods), (label) => `${label} m.`, 'vartota');
-      if (byPeriod) return { ...byPeriod, note: 'Laikotarpių tekstų rinkiniai skiriasi, todėl skirtumas nebūtinai rodo kalbos pokytį.' };
-    }
-    if (result.documentTypes) {
-      const byType = spreadReadout(result.word, rows(result.documentTypes), (label) => `teksto tipe „${label}“`, 'vartojama');
-      if (byType) return { ...byType, note: '' };
-    }
-    return null;
-  });
+  const slices = $derived(result ? blktSlices(result) : []);
+  const readout = $derived(result ? blktReadout(result) : null);
 
   function formatInteger(value: number) {
     return formatNumber(value);
@@ -255,7 +238,7 @@
               <SectionHeading level={3} id={`${slice.id}-title`}>{slice.title}</SectionHeading>
               {#if slice.items}
                 <p class="note">Pavartojimai milijonui žodžių</p>
-                <RateBars rows={slice.items.map(item => ({ label: item.label, value: item.ratePerMillion }))} unit="Pavartojimai milijonui žodžių" />
+                <RateBars rows={blktRates(slice.items)} unit="Pavartojimai milijonui žodžių" />
                 <details>
                   <summary>Lentelė</summary>
                   <TableScroll label={`Rezultatai ${slice.title.toLowerCase()}`}>

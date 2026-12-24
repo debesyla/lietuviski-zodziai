@@ -3,13 +3,13 @@
 	import { page } from '$app/state';
 	import '../app.css';
 	import { t } from '$lib/translations';
-	import { menuLabel, researchPages, researchTools, toolUrl } from '$lib/research-tools';
+	import { menuLabel, researchPages, researchTools, toolUrl, wordPage } from '$lib/research-tools';
 
 	let { children } = $props();
 	const homeUrl = `${base}/`;
-	// Research pages and specialist collections belong to the "Žodžiai" section of the menu.
+	// The word page, research pages and specialist collections belong to the "Žodžiai" section of the menu.
 	const navigation = [
-		{ href: homeUrl, routes: ['/', ...researchPages.map((tool) => tool.path)], label: 'Žodžiai' },
+		{ href: homeUrl, routes: ['/', wordPage.path, ...researchPages.map((tool) => tool.path)], label: 'Žodžiai' },
 		{ href: `${homeUrl}duomenu-katalogas`, routes: ['/duomenu-katalogas'], label: 'Duomenys' },
 		{ href: `${homeUrl}apie`, routes: ['/apie'], label: 'Apie' }
 	];
