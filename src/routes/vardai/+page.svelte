@@ -58,7 +58,7 @@
 <main>
   <header class="stack">
     <SectionHeading>{tool.question}</SectionHeading>
-    <p>Vardų ir pavardžių poros iš naujienų tekstų: vienas užrašas sąraše stovi prieš skliaustus, kitas – skliaustuose.</p>
+    <p>Vardų ir pavardžių poros, daugiausia iš naujienų portalų: vienas užrašas sąraše stovi prieš skliaustus, kitas – skliaustuose.</p>
   </header>
 
   <p class="notice"><strong>Čia yra klaidų.</strong> Poros surinktos automatiškai: pasitaiko rašybos klaidų, nestandartinių variantų ir porų, kurios nėra to paties vardo užrašai. Tai ne rašybos patarimas.</p>

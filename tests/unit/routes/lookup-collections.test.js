@@ -108,6 +108,14 @@ it('morphemes: a doubled hyphen in the source is shown only literally', async ()
   expect(result.querySelector('.morphemes')).toBeNull();
 });
 
+it('morphemes: offers no empty list of abbreviations', async () => {
+  // The only abbreviation of "ego; dktv." has no certain meaning.
+  const { findByRole } = await open(Morphemes, 'morfemika', 'ego');
+  const result = await findByRole('article', { name: 'ego' });
+  expect(within(result).getByText('ego; dktv.')).toBeInTheDocument();
+  expect(within(result).queryByText('Santrumpos')).not.toBeInTheDocument();
+});
+
 it('names: labels both strings neutrally, warns about noise and links each string', async () => {
   const { container, findByRole, getByText } = await open(Names, 'vardai', 'Viljamas Šekspyras');
   const table = await findByRole('table');

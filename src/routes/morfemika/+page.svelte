@@ -65,6 +65,7 @@
 
     {#snippet result({ exact, prefix, truncated }, term, index)}
       {#if exact.length > 0}
+        {@const explained = abbreviationsIn(exact)}
         <article class="stack word" aria-labelledby="word-title">
           <div class="section-head">
             <h2 id="word-title">{exact[0].wordform}</h2>
@@ -88,14 +89,16 @@
               </li>
             {/each}
           </ul>
-          <details>
-            <summary>Santrumpos</summary>
-            <div class="details-body">
-              <ul class="abbreviations">
-                {#each abbreviationsIn(exact) as [short, name] (short)}<li>{short} – {name}</li>{/each}
-              </ul>
-            </div>
-          </details>
+          {#if explained.length > 0}
+            <details>
+              <summary>Santrumpos</summary>
+              <div class="details-body">
+                <ul class="abbreviations">
+                  {#each explained as [short, name] (short)}<li>{short} – {name}</li>{/each}
+                </ul>
+              </div>
+            </details>
+          {/if}
           <WordElsewhere word={exact[0].wordform} />
         </article>
       {/if}
