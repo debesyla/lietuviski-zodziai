@@ -65,7 +65,7 @@ export const topListSources: TopListSource[] = [
     place: 'Delfi.lt tekstyne',
     description: 'Skaičiuojami žetonai: žodžių formos, skaičiai ir santrumpos su tašku, kaip juos suskaidė šaltinis.',
     notes: ({ total }) => [
-      `Nieko neišmetėme, todėl tarp žodžių yra „1“, „m.“ ar „proc.“. Visame sąraše raidžių neturi ${formatNumber(total.entriesWithoutLetters)} iš ${formatNumber(total.entries)} įrašų, daugiausia skaičiai.`,
+      `Nieko neišmetėme, todėl tarp žodžių yra ir „1“ bei „m.“. Visame sąraše raidžių neturi ${formatNumber(total.entriesWithoutLetters)} iš ${formatNumber(total.entries)} įrašų, daugiausia skaičiai.`,
       `Vien iš skyrybos ar kitų ženklų sudarytų įrašų šaltinio sąraše yra tik ${formatNumber(total.punctuationEntries)}; taško ir kablelio tarp jų nėra.`
     ]
   },

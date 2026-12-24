@@ -9,7 +9,6 @@
   import TableScroll from '../../components/TableScroll.svelte';
   import { base } from '$app/paths';
   import { saveCsv, saveJson } from '$lib/download';
-  import { formatPercent } from '$lib/readout';
   import { researchPage } from '$lib/research-tools';
   import { site } from '$lib/site';
   import {
@@ -69,6 +68,11 @@
 
   function barLabel(word: TopWord) {
     return word.partOfSpeech === null ? word.entry : `${word.entry} (${partOfSpeechName(word.partOfSpeech)})`;
+  }
+
+  // Two decimals, because most of these shares differ by less than 0,1 %.
+  function formatShare(share: number) {
+    return formatNumber(share, { style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
   function downloadCsv() {
@@ -159,7 +163,7 @@
                       <th scope="row">{word.entry}</th>
                       {#if hasPartOfSpeech}<td>{partOfSpeechName(word.partOfSpeech)} <span class="note">{word.partOfSpeech}</span></td>{/if}
                       <td class="number">{formatNumber(word.count)}</td>
-                      <td class="number">{formatPercent(word.count / total.uses)}</td>
+                      <td class="number">{formatShare(word.count / total.uses)}</td>
                     </tr>
                   {/each}
                 </tbody>
