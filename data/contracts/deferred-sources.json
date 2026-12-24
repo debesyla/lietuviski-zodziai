@@ -350,7 +350,7 @@
       "source": {
         "sourceUrl": "https://clarin-repo.lt/items/60607329-be91-4e04-8a74-62e12ae0078d",
         "licence": "CC BY 4.0",
-        "citation": "Utka, A. 2024. Comparative wordlist based on CCLL2 and wartime media and social-network lexicons.",
+        "citation": "Dadurkevičius, Virginijus. 2024. Wordlist of the Contemporary Corpus of Lithuanian Language in the Face of War in Ukraine. SITTI. CLARIN-LT Repository. https://hdl.handle.net/20.500.11821/57.",
         "encoding": "utf-8",
         "files": [
           {
@@ -595,7 +595,7 @@
       "source": {
         "sourceUrl": "https://clarin-repo.lt/items/c5e06f7b-364d-46e8-b4e8-6e5d48a0d2c3",
         "licence": "CC BY 4.0",
-        "citation": "Lithuanian Homoforms. 2025. CLARIN-LT Repository. https://hdl.handle.net/20.500.11821/75.",
+        "citation": "Žemrietė, Miglė; Rimkutė, Erika; Dadurkevičius, Virginijus; Petkevičius, Mindaugas. 2025. Frequency List of Lithuanian Homoforms. Institute of Digital Resources and Interdisciplinary Research (SITTI), Vytautas Magnus University. CLARIN-LT Repository. https://hdl.handle.net/20.500.11821/75.",
         "encoding": "utf-8",
         "entryKind": "homoform-analysis",
         "files": [
@@ -666,7 +666,7 @@
       "source": {
         "sourceUrl": "https://clarin-repo.lt/items/bf567c29-aa7a-4f0f-ad21-f13ba10e7f7d",
         "licence": "CC BY 4.0",
-        "citation": "Foreign-name transliteration data. 2025. CLARIN-LT Repository. https://hdl.handle.net/20.500.11821/68.",
+        "citation": "Raškinis, Gailius. 2025. Transliteration list of foreign person names into Lithuanian v.1. Institute of Digital Resources and Interdisciplinary Research (SITTI) at Vytautas Magnus University. CLARIN-LT Repository. https://hdl.handle.net/20.500.11821/68.",
         "encoding": "utf-8",
         "entryKind": "source-name-pair",
         "files": [
@@ -716,7 +716,7 @@
       "source": {
         "sourceUrl": "https://clarin-repo.lt/items/6c15e277-4bc5-4a3f-a0c1-16d00aa8a4f6",
         "licence": "CC BY 4.0",
-        "citation": "Lithuanian Basketball Slang Lexical Database. 2026. CLARIN-LT Repository. https://hdl.handle.net/20.500.11821/81.",
+        "citation": "Birvinskaitė, Urtė; Jarašiūnaitė, Viktorija; Kasparavičiūtė, Ema; Kovalevskaitė, Jolanta; Musneckytė, Ema; Stankūnaitė, Kamilė; Sutkutė, Mantė; Šimkūnaitė, Kotryna. 2026. Lexicon of Lithuanian Basketball Slang Terms. Department of Lithuanian Studies, Vytautas Magnus University. CLARIN-LT Repository. https://hdl.handle.net/20.500.11821/81.",
         "encoding": "utf-8",
         "entryKind": "lexical-entry",
         "files": [

@@ -7,16 +7,6 @@ import { datasetCreators, datasetJsonLd, datasetJsonLdScript } from '../../src/l
 
 const staticRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../static');
 const readStatic = ((url: string) => readFile(path.join(staticRoot, url), 'utf8').then((body) => new Response(body))) as typeof fetch;
-// Authors of the CLARIN-LT records whose citation in the manifest names nobody or the wrong person.
-const creatorsFromSourceRecord: Record<string, string[]> = {
-  'utka-ccll2-war-ukraine-comparison': ['Virginijus Dadurkevičius'],
-  'zemriete-2025-lithuanian-homoforms': ['Miglė Žemrietė', 'Erika Rimkutė', 'Virginijus Dadurkevičius', 'Mindaugas Petkevičius'],
-  'raskinis-2025-foreign-name-transliterations': ['Gailius Raškinis'],
-  'birvinskaite-2026-lithuanian-basketball-slang': [
-    'Urtė Birvinskaitė', 'Viktorija Jarašiūnaitė', 'Ema Kasparavičiūtė', 'Jolanta Kovalevskaitė',
-    'Ema Musneckytė', 'Kamilė Stankūnaitė', 'Mantė Sutkutė', 'Kotryna Šimkūnaitė'
-  ]
-};
 
 let products: PublicDataProduct[];
 const entryFor = (id: string) => datasetJsonLd(products)['@graph'].find((entry) => entry['@id'].endsWith(`#product-${id}`))!;
@@ -41,14 +31,10 @@ describe('schema.org markup for the data catalogue', () => {
     }
   });
 
-  it('names exactly the authors of each citation, or of the source record where the citation has none', () => {
+  it('names exactly the authors of each citation', () => {
     for (const product of products) {
       const { citation } = product.provenance;
       const creators = datasetCreators[product.id];
-      if (product.id in creatorsFromSourceRecord) {
-        expect(creators.map((creator) => creator.name), product.id).toEqual(creatorsFromSourceRecord[product.id]);
-        continue;
-      }
       const names = creators.map((creator) =>
         'familyName' in creator ? `${creator.familyName}, ${creator.givenName}` : creator.name);
       // Everything before the year is the author list, once separators are normalised.
@@ -58,17 +44,27 @@ describe('schema.org markup for the data catalogue', () => {
     expect(JSON.stringify(datasetCreators)).not.toMatch(/dago/i);
   });
 
-  it('does not repeat a citation that credits the wrong author', () => {
+  it('repeats the citation of the source contract everywhere it is published', async () => {
+    const { contracts } = JSON.parse(await readFile(path.join(staticRoot, '../data/contracts/deferred-sources.json'), 'utf8'));
+    const contractCitations = new Map<string, string>(contracts.map((contract: { id: string; source: { citation: string } }) =>
+      [contract.id, contract.source.citation]));
     for (const product of products) {
-      const entry = entryFor(product.id);
-      if (product.id !== 'utka-ccll2-war-ukraine-comparison') {
-        expect(entry).toHaveProperty('citation', product.provenance.citation);
-        continue;
+      expect(entryFor(product.id)).toHaveProperty('citation', product.provenance.citation);
+      if (contractCitations.has(product.id)) {
+        expect(product.provenance.citation, product.id).toBe(contractCitations.get(product.id));
       }
-      expect(entry).not.toHaveProperty('citation');
-      // Once the source contract names the right author, drop the exception in dataset-jsonld.ts.
-      expect(product.provenance.citation).toMatch(/^Utka, A\. 2024\./);
     }
+  });
+
+  it('credits the authors and handle of the CLARIN-LT record in corrected citations', () => {
+    const citationOf = (id: string) => products.find((product) => product.id === id)!.provenance.citation;
+    // Checked against the CLARIN-LT API on 2026-12-24.
+    expect(citationOf('utka-ccll2-war-ukraine-comparison')).toMatch(/^Dadurkevičius, Virginijus\. 2024\. .*\/20\.500\.11821\/57\.$/);
+    expect(citationOf('zemriete-2025-lithuanian-homoforms'))
+      .toMatch(/^Žemrietė, Miglė; Rimkutė, Erika; Dadurkevičius, Virginijus; Petkevičius, Mindaugas\. 2025\. .*\/75\.$/);
+    expect(citationOf('raskinis-2025-foreign-name-transliterations')).toMatch(/^Raškinis, Gailius\. 2025\. .*\/68\.$/);
+    expect(citationOf('birvinskaite-2026-lithuanian-basketball-slang'))
+      .toMatch(/^Birvinskaitė, Urtė; Jarašiūnaitė, Viktorija; Kasparavičiūtė, Ema; Kovalevskaitė, Jolanta; Musneckytė, Ema; Stankūnaitė, Kamilė; Sutkutė, Mantė; Šimkūnaitė, Kotryna\. 2026\. .*\/81\.$/);
   });
 
   it('keeps licence and permission text exact', async () => {

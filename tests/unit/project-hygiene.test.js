@@ -48,7 +48,7 @@ describe('project hygiene', () => {
 			'Lithuanian Treebank ALKSNIS v3.0',
 			'Rimkutė morphemic dictionary',
 			'Utka CCLL word lists',
-			'Utka CCLL2 vs war in Ukraine',
+			'Dadurkevičius CCLL2 vs war in Ukraine',
 			'Lithuanian Parliament Corpus',
 			'Bendrasis lietuvių kalbos tekstynas (BLKT)'
 		]) {
