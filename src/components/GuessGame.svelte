@@ -8,13 +8,15 @@
   import SectionHeading from './SectionHeading.svelte';
   import ShareButton from './ShareButton.svelte';
 
-  let { words, types = [], source, lemmas = false, random = Math.random, game = $bindable(null) }: {
+  let { words, types = [], source, sourceId, lemmas = false, random = Math.random, game = $bindable(null) }: {
     /** The whole source, ranked: a search or a filter does not change the game. */
     words: Word[];
     /** Part-of-speech codes to draw from; none for a source without parts of speech. */
     types?: string[];
     /** The source's short name with its year. */
     source: string;
+    /** The source's address value, so a shared result opens the source it is about. */
+    sourceId: string;
     lemmas?: boolean;
     /** Random numbers from 0 up to 1; tests pass their own. */
     random?: () => number;
@@ -87,7 +89,7 @@
     {:else if finished}
       <p class="note">Šaltinis – {source}. Skaičiai aprašo tik šį šaltinį, ne visą lietuvių kalbą.</p>
       <p><button type="button" class="primary-button" bind:this={action} onclick={start}>Dar kartą</button></p>
-      <ShareButton text={`„Kuris dažnesnis?“ Atspėjau ${correctAnswers(game!)} iš ${game!.pairs.length}. Šaltinis – ${source}.`} href={`${base}/`} />
+      <p class="share"><ShareButton text={`„Kuris dažnesnis?“ Atspėjau ${correctAnswers(game!)} iš ${game!.pairs.length}. Šaltinis – ${source}.`} href={`${base}/?source=${encodeURIComponent(sourceId)}`} /></p>
     {/if}
   </section>
 {/if}
@@ -96,6 +98,7 @@
   /* Long words get a full line each on phones. */
   .choices { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
   .choices button { overflow-wrap: anywhere; }
+  .share { align-items: baseline; display: flex; flex-wrap: wrap; gap: .5rem; }
   .summary { font-size: 1.125rem; font-weight: 700; }
   /* Out of the grid flow, so the empty status adds no gap. */
   .idle { position: absolute; }

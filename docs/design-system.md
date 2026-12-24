@@ -135,8 +135,8 @@ the used one becomes disabled.
 - `Kuris dažnesnis?` (`GuessGame`) is a `//` section under the research cards. It
   starts only when its button is pressed: 10 pairs from the selected source, then
   `Atspėjote 7 iš 10 šiame šaltinyje`. Each answer shows both counts and names the
-  source; no score combines sources. The final result can be shared with the
-  homepage address. `$lib/guess-game` owns the rule for a fair
+  source; no score combines sources. The final result can be shared; its
+  link opens the same source. `$lib/guess-game` owns the rule for a fair
   pair: places 50–5000, plain words with a single entry, the same part of speech
   and a 1.5 to 4 times difference. A search or filter leaves the game alone, a
   source change resets it, and nothing is written to the URL. Each step moves the

@@ -187,6 +187,7 @@
       words={rankedWords}
       types={views.map((view) => view.type)}
       source={datasetTitle(dataset.id, `${dataset.title} (${dataset.year})`)}
+      sourceId={dataset.id}
       lemmas={dataset.entryKind === 'lemma'}
       {random}
       bind:game

@@ -137,7 +137,7 @@ test('a slang entry is shared with its meaning, and selected text stays when not
   await expect(page).toHaveTitle(`krepšinio žargonas // ${SITE}`);
 });
 
-// These pages have no image of their own yet, but the same rule for titles.
+// The word page and the lookup collections follow the same rule for titles.
 for (const { path, word, question, title } of [
   { path: 'zodis', word: 'meilė', question: 'Ką šaltiniai sako apie žodį?', title: 'žodis visuose šaltiniuose' },
   { path: 'homoformos', word: 'mano', question: 'Kuo skiriasi vienodai parašyti žodžiai?', title: 'homoformos' },
@@ -156,19 +156,25 @@ for (const { path, word, question, title } of [
   });
 }
 
-test('a finished game is shared as its result and the homepage address', async ({ page }) => {
-  await recordSharing(page, { sheet: true });
-  await page.goto('.');
+test('a finished game is shared as its result, with a link to the source it was played on', async ({ page }, testInfo) => {
+  await recordSharing(page, { sheet: false });
+  await page.goto('.?source=petkevicius-2025-ccll-lemmas');
   const game = page.getByRole('region', { name: 'Kuris dažnesnis?' });
-  await game.getByRole('button', { name: 'Pradėti žaidimą' }).click();
+  await game.getByRole('button', { name: 'Pradėti žaidimą' }).click({ timeout: 20_000 });
   for (let round = 1; round <= 10; round += 1) {
     await game.getByRole('group').getByRole('button').first().click();
     await game.getByRole('button', { name: round < 10 ? 'Kita pora' : 'Rodyti rezultatą' }).click();
   }
-  const result = await game.getByText(/^Atspėjote \d+ iš 10/).innerText();
-  await game.getByRole('button', { name: 'Dalintis' }).click();
-  await expect.poll(() => page.evaluate(() => window.shared.length)).toBe(1);
-  const [{ text, url }] = await page.evaluate(() => window.shared);
-  expect(text).toBe(`„Kuris dažnesnis?“ Atspėjau ${result.match(/\d+/)[0]} iš 10. Šaltinis – 1 mln. tekstyno lemos (2018).`);
-  expect(url).toBe(await page.evaluate(() => new URL('.', location.href).href));
+  const correct = (await game.getByText(/^Atspėjote \d+ iš 10/).innerText()).match(/\d+/)[0];
+  const share = game.getByRole('button', { name: 'Dalintis' });
+  const box = await share.boundingBox();
+  // Only as wide as its word, so the rest of the row is not a button.
+  expect(box.width).toBeLessThan(200);
+  if (testInfo.project.name.endsWith('-mobile')) expect(box.height).toBeGreaterThanOrEqual(44);
+  await share.click();
+  await expect(game.getByText('Nukopijuota.')).toBeVisible();
+  const [copied] = await page.evaluate(() => window.shared);
+  expect(copied).toContain(`„Kuris dažnesnis?“ Atspėjau ${correct} iš 10. Šaltinis – CCLL lemos (2025).`);
+  await page.goto(copied.match(/https?:\S+/)[0]);
+  await expect(page.getByLabel('Šaltinis')).toHaveValue('petkevicius-2025-ccll-lemmas');
 });

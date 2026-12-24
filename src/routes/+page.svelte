@@ -84,7 +84,7 @@
       {/each}
       <li class="tool-card">
         <h3><a href={catalogueUrl}>Kokie duomenys čia yra?</a></h3>
-        <p class="note">Visi rinkiniai su šaltiniais, licencijomis ir naudojimo ribomis. Dalį jų galima atsisiųsti JSON formatu.</p>
+        <p class="note">Visi rinkiniai su šaltiniais, licencijomis ir naudojimo ribomis. Visus galima atsisiųsti JSON formatu.</p>
       </li>
     </ul>
   </section>
