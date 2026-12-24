@@ -167,6 +167,11 @@ select {
   margin: 0;
 }
 
+/* A heading can be one long word; dago.css breaks it only once the row has grown to fit it. */
+.section-head > :is(h2, h3) {
+  overflow-wrap: anywhere;
+}
+
 .note {
   color: hsl(var(--theme) / 0.7);
   font-size: 0.875rem;

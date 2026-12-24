@@ -7,7 +7,8 @@
   import { datasetDescription, datasetLimitation, datasetTitle } from '$lib/dataset-labels';
   import { loadPublicDataProducts, type PublicDataProduct } from '$lib/publication';
   import { site } from '$lib/site';
-  import { researchPages } from '$lib/research-tools';
+  import { researchPage, researchPages, toolUrl } from '$lib/research-tools';
+  import { topListSources } from '$lib/top-words';
 
   type PrimaryAction = { href: string; label: string } | null;
   const homeUrl = `${base}/`;
@@ -15,7 +16,9 @@
     'utka-2018-lemmatized-totals', 'dadurkevicius-2020-jcl-lemmas', 'petkevicius-2025-ccll-lemmas',
     'dadurkevicius-dml6-vs-jcl-comparison', 'utka-ccll2-war-ukraine-comparison',
     'utka-ccll-wordforms', 'vssa-2026-blkt-wordform-profile', 'rimkute-2019-alksnis-syntactic-context',
-    'birvinskaite-2026-lithuanian-basketball-slang'
+    'birvinskaite-2026-lithuanian-basketball-slang', 'zemriete-2025-lithuanian-homoforms',
+    'rimkute-morphemic-dictionary', 'raskinis-2025-foreign-name-transliterations',
+    'kapociute-dzikiene-2017-parliament-frequency-aggregates', 'bielinskiene-2019-delfi-1grams', 'rimkute-2024-matas-v3-frequencies'
   ];
 
   let products = $state<PublicDataProduct[]>([]);
@@ -73,10 +76,26 @@
       'birvinskaite-2026-lithuanian-basketball-slang': {
         href: `${base}/krepsinio-zargonas`,
         label: 'Naršyti krepšinio žargoną'
+      },
+      'zemriete-2025-lithuanian-homoforms': {
+        href: `${base}/homoformos`,
+        label: 'Ieškoti homoformų'
+      },
+      'rimkute-morphemic-dictionary': {
+        href: `${base}/morfemika`,
+        label: 'Ieškoti morfemikos žodyne'
+      },
+      'raskinis-2025-foreign-name-transliterations': {
+        href: `${base}/vardai`,
+        label: 'Ieškoti vardų porų'
       }
     };
 
-    return explorerActions[product.id] ?? null;
+    if (explorerActions[product.id]) return explorerActions[product.id];
+
+    // One page shows the top lists of several products, so the link opens the right one.
+    const topList = topListSources.find((source) => source.productId === product.id);
+    return topList ? { href: `${toolUrl(researchPage('kiti-sarasai'))}?source=${topList.id}`, label: 'Dažniausių sąrašas' } : null;
   }
 
   $effect(() => {

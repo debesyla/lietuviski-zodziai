@@ -37,10 +37,13 @@ describe('portable site configuration', () => {
     expect(configured.homeUrl).toBe('https://zodziai.example.test/app/');
     expect(configured.methodologyUrl).toBe('https://zodziai.example.test/app/apie');
     expect(configured.catalogueUrl).toBe('https://zodziai.example.test/app/duomenu-katalogas');
-    expect(configured.socialImageUrl).toBe('https://zodziai.example.test/app/social-preview-v3.png');
     expect(publicRoutes).toContain('zanru-profilis');
     expect(publicRoutes).toContain('sintakse');
     expect(publicRoutes).toContain('krepsinio-zargonas');
+    expect(publicRoutes).toContain('kiti-sarasai');
     expect(configured.basketballSlangUrl).toBe('https://zodziai.example.test/app/krepsinio-zargonas');
+    expect(configured.homoformsUrl).toBe('https://zodziai.example.test/app/homoformos');
+    expect(configured.morphemicDictionaryUrl).toBe('https://zodziai.example.test/app/morfemika');
+    expect(configured.foreignNamesUrl).toBe('https://zodziai.example.test/app/vardai');
   });
 });

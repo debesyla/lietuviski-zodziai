@@ -18,9 +18,10 @@
   } from '$lib/ccll-genre-profile';
   import { saveCsv, saveJson } from '$lib/download';
   import { site } from '$lib/site';
-  import { researchTool } from '$lib/research-tools';
+  import { researchTool, toolUrl } from '$lib/research-tools';
   import { isSingleWord, normalizeWordQuery, readWordQuery, useWordQuery } from '$lib/word-query';
-  import { namedPairSentence, spreadReadout } from '$lib/readout';
+  import { shareText } from '$lib/readout';
+  import { genreRates, genreReadout } from '$lib/source-readouts';
   import { formatNumber } from '$lib/utils';
 
   const tool = researchTool('zanru-profilis');
@@ -36,18 +37,7 @@
   let searchedWord = $state('');
   let requestNumber = 0;
 
-  // The page asks "romanuose ar laikraščiuose?", so those two genres get their own sentence.
-  const QUESTION_GENRES = ['fiction', 'periodicals'];
-
-  let readout = $derived.by(() => {
-    if (!profile || !result) return null;
-    const place = (label: string) => `žanre „${label}“`;
-    const rows = profile.sources.map((source) => ({ label: source.label, value: ratePerMillion(profile!, result!, source.id) }));
-    const spread = spreadReadout(result.word, rows, place, 'vartojama');
-    const [first, second] = QUESTION_GENRES.map((id) => profile!.sources.find((source) => source.id === id)?.label ?? '');
-    const pair = namedPairSentence(rows, first, second, place);
-    return spread && pair ? { ...spread, text: `${spread.text} ${pair}` } : spread;
-  });
+  let readout = $derived(profile && result ? genreReadout(profile, result) : null);
 
   function formatRate(value: number | null) {
     return value === null ? 'Neaptikta' : formatNumber(value, { maximumFractionDigits: 2 });
@@ -145,6 +135,8 @@
   title={`${tool.pageTitle} // dažniausi lietuviški žodžiai`}
   description="Tikslios žodžio formos dažnis penkiuose CCLL žanruose: grožinėje ir negrožinėje literatūroje, administraciniuose tekstuose, periodikoje ir sakytinėje kalboje."
   url={site.genreProfileUrl}
+  {tool}
+  word={searchedWord}
 />
 
 <main>
@@ -184,7 +176,7 @@
           <div class="stack">
             <div class="section-head">
               <h2 id="result-title">{result.word}</h2>
-              <ResultDownloads oncsv={downloadCsv} onjson={downloadResult} />
+              <ResultDownloads oncsv={downloadCsv} onjson={downloadResult} share={{ text: shareText(result.word, tool, readout?.text), href: toolUrl(tool, result.word) }} />
             </div>
             {#if readout}<Headline figure={readout.figure} text={readout.text} />{/if}
             <WordElsewhere word={result.word} current="zanru-profilis" />
@@ -192,7 +184,7 @@
 
           <section class="stack" aria-labelledby="rates-title">
             <SectionHeading level={3} id="rates-title">Pavartojimai milijonui žodžių</SectionHeading>
-            <RateBars rows={profile.sources.map(source => ({ label: source.label, value: ratePerMillion(profile!, result!, source.id) }))} unit="Pavartojimai milijonui žodžių" />
+            <RateBars rows={genreRates(profile, result)} unit="Pavartojimai milijonui žodžių" />
             <details>
               <summary>Lentelė</summary>
               <TableScroll label="Rezultatai pagal žanrą">

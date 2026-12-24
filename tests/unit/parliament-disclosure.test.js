@@ -1,8 +1,10 @@
+import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import {
   assertAggregateRecord,
   assertNoForbiddenKeys,
   assertOnlyApprovedMetadataKeys,
+  assertParliamentTopList,
   verifyParliamentDisclosure
 } from '../../scripts/verify-parliament-disclosure.mjs';
 
@@ -30,6 +32,16 @@ describe('Parliament disclosure quarantine', () => {
       expect(() => assertOnlyApprovedMetadataKeys({ [key]: [] }))
         .toThrow(`contains unapproved metadata key ${key}`);
     });
+
+  it('accepts the committed top list, and nothing beyond its corpus-wide rows and totals', async () => {
+    const list = JSON.parse(await readFile('static/top-words/seimas.json', 'utf8'));
+    const policy = JSON.parse(await readFile('data/policies/parliament-disclosure.json', 'utf8'));
+    expect(() => assertParliamentTopList(list, policy)).not.toThrow();
+    expect(() => assertParliamentTopList({ ...list, total: { ...list.total, session: 1 } }, policy)).toThrow(/forbidden/);
+    expect(() => assertParliamentTopList({ ...list, note: 'x' }, policy)).toThrow(/not an approved/);
+    expect(() => assertParliamentTopList({ ...list, viewId: 'by-year' }, policy)).toThrow(/not an approved/);
+    expect(() => assertParliamentTopList({ ...list, records: [['ponas pirmininkas', 3]] }, policy)).toThrow(/must be exactly/);
+  });
 
   it('accepts only a two-field aggregate row', () => {
     expect(() => assertAggregateRecord(['žodis', 12])).not.toThrow();

@@ -12,6 +12,10 @@ const pages = [
   { path: 'sintakse?q=kalba', profile: '**/data-products/**', message: 'Nepavyko įkelti sintaksės duomenų.', done: (page) => page.getByRole('heading', { name: 'Sakinių kontekstai: kalba' }) },
   { path: 'zodyno-apreptis', profile: '**/data-products/**', message: 'Nepavyko įkelti aprėpties duomenų.', done: (page) => page.getByRole('heading', { name: 'Rasta DML6 pagal dažnumą' }) },
   { path: 'krepsinio-zargonas?q=trajakas', profile: '**/data-products/**', message: 'Nepavyko įkelti krepšinio žargono.', done: (page) => page.getByRole('heading', { name: 'trajakas', exact: true }) },
+  { path: 'kiti-sarasai?source=matas', profile: '**/top-words/**', message: 'Nepavyko įkelti dažniausių žodžių.', done: (page) => page.getByRole('heading', { name: 'Dažniausios MATAS lemos' }) },
+  { path: 'homoformos?q=mano', profile: '**/lookups/**', lookup: '**/buckets/**', message: 'Nepavyko įkelti homoformų sąrašo.', done: (page) => page.getByRole('heading', { name: 'mano', exact: true }) },
+  { path: 'morfemika?q=rasti', profile: '**/lookups/**', lookup: '**/buckets/**', message: 'Nepavyko įkelti morfemikos žodyno.', done: (page) => page.getByRole('heading', { name: 'rasti', exact: true }) },
+  { path: 'vardai?q=Shakespeare', profile: '**/lookups/**', lookup: '**/buckets/**', message: 'Nepavyko įkelti vardų porų.', done: (page) => page.getByRole('heading', { name: 'Poros su „Shakespeare“' }) },
   { path: 'duomenu-katalogas', profile: '**/data-products/**', message: 'Nepavyko įkelti katalogo.', done: (page) => page.getByText('Tyrinėti naršyklėje') }
 ];
 
@@ -41,7 +45,7 @@ for (const { path, profile, lookup, message, done } of pages) {
   });
   if (lookup) {
     test(`${path} repeats a failed lookup`, async ({ page }) => {
-      await retryAfter(page, { path, files: lookup, message: /Nepavyko įkelti žodžio „.+“ duomenų\./, done });
+      await retryAfter(page, { path, files: lookup, message: /Nepavyko įkelti (žodžio|užklausos) „.+“ duomenų\./, done });
     });
   }
 }

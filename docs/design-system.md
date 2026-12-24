@@ -27,12 +27,17 @@ Every page uses the same column, `min(100%, 75ch)`, and the same parts:
    (`aria-current="true"`). Inside that section a smaller, dimmer second row
    lists the five research pages by their short names (`Žanrai // Laikotarpiai
    // Karo metas // Sintaksė // Žodynas`); the current one is bold without an
-   underline. Specialist collections, such as `krepsinio-zargonas`, also count
+   underline. Specialist collections (`krepsinio-zargonas`, `homoformos`,
+   `morfemika` and `vardai`) also count
    as `Žodžiai` and show the row, but are not in it: they have a homepage card
    and the catalogue title link (`specialistCollections` in
-   `$lib/research-tools`), and no "kitur" link. The same short names are used in the "kitur" links, which are
+   `$lib/research-tools`), and no "kitur" link. The word page `zodis` counts as
+   `Žodžiai` too, but is not in the row, which is full: the words on the
+   homepage and the "kitur" line lead to it. The same short names are used in the "kitur" links, which are
    grouped by what each page searches (`kaip žodžio forma`, `kaip lema`). There
-   the homepage list is `sąrašas`, a lemma destination.
+   the homepage list is `sąrašas`, a lemma destination. `kiti-sarasai` is a
+   specialist collection page about several products: each keeps its own name in
+   the catalogue and links to its list.
 2. Page heading: `SectionHeading`, the `// Heading` label, followed by
    one plain sentence that says what the page answers.
 3. Main tool: the homepage explorer, or `WordLookup` on research pages.
@@ -58,14 +63,20 @@ Grid gaps own the spacing, so direct children have no margins.
 
 | Component | Use |
 | --- | --- |
-| `PageMeta` | Title, description, canonical URL and social tags for every route. |
+| `PageMeta` | Title, description, canonical URL and social tags for every route. A research page passes `tool` and the open `word`; see [Shared links](#shared-links). |
 | `SectionHeading` | The `//` section label (`h2` or `h3`). The text is full colour for contrast; only the decorative `//` is dimmed (35%). |
 | `WordLookup` | Label, text input, primary button, hint and clickable example words. |
-| `RateBars` | Every horizontal bar chart: labelled rows, value on the right, `Neaptikta` for missing data. |
-| `WordElsewhere` | The "kitur" line: the same word on the other word pages. Pass `current` to leave out the page it is on. |
+| `RateBars` | Every horizontal bar chart: labelled rows, value on the right, `Neaptikta` for missing data. A row with `href` has its label as a link. |
+| `WordCard` | One source's card on the word page, with its own loading, absence and error states. |
+| `SyntaxSentence` | One ALKSNIS example sentence with its relations. |
+| `WordElsewhere` | The "kitur" line: the same word on the other word pages. `visi šaltiniai` opens the word page. Pass `current` to leave out the page it is on. |
 | `WordNotFound` | The no-result state of a word search, with the "kitur" links; asks for one word when several were entered, unless the page passes `phrases`. |
 | `LoadError` | Every failed load. Pass a Lithuanian `title`, the technical `detail` and an `onretry` that reruns the load. Loaders in `src/lib` must drop a failed promise from their cache, or the retry repeats the old failure. |
-| `ResultDownloads` | `Atsisiųsti CSV // JSON` next to a research result's word. |
+| `LookupExplorer` | The search of a specialist collection too large to load whole (`homoformos`, `morfemika`, `vardai`): address, loading, errors with a retry, one announcement and the closing disclosures. The page passes its search and snippets for the result. |
+| `PagedList` | A titled block of results with downloads, 20 at a time; keeps the keyboard focus when the used paging button becomes disabled. |
+| `EntryList` | Entries as links with a two-line preview, inside `PagedList`. |
+| `ResultDownloads` | `Atsisiųsti CSV // JSON` next to a research result's word, followed by `Dalintis` when given `share`. |
+| `ShareButton` | `Dalintis` on its own, where a result has no downloads beside it. |
 | `TableScroll` | Wraps wide tables; becomes a focusable, labelled region only when it overflows. |
 | `DataLoader`, `FrequencyDashboard`, `DataTable` | The homepage explorer. |
 
@@ -96,6 +107,12 @@ const address = useWordQuery((word) => { query = word; void lookup(word); });
   page lists the collection alphabetically, 20 entries at a time, and each
   entry is a link to its own `?q=`.
 
+- A collection with too many entries to load (`homoformos`, `morfemika`,
+  `vardai`) lists nothing without `?q=` and loads only its index then. A
+  search shows every exact match, and next to it at most 100 entries that start
+  with the query, with a `Rodomos tik pirmosios 100 …` note when there are more.
+  The lookup files are described in [data-products.md](data-products.md).
+
 Each result announces one short sentence, its readout, through a persistent
 `.sr-only` status; the result itself is not a live region. On the homepage the
 visible place line is that status. A page turn in a collection list announces
@@ -115,10 +132,58 @@ the used one becomes disabled.
   once, as the most frequent one, because one search opens them all. It
   clears a part-of-speech filter that would hide the word. `$lib/random-word`
   owns the rule.
+- `Kuris dažnesnis?` (`GuessGame`) is a `//` section under the research cards. It
+  starts only when its button is pressed: 10 pairs from the selected source, then
+  `Atspėjote 7 iš 10 šiame šaltinyje`. Each answer shows both counts and names the
+  source; no score combines sources. The final result can be shared; its
+  link opens the same source. `$lib/guess-game` owns the rule for a fair
+  pair: places 50–5000, plain words with a single entry, the same part of speech
+  and a 1.5 to 4 times difference. A search or filter leaves the game alone, a
+  source change resets it, and nothing is written to the URL. Each step moves the
+  keyboard focus on, to the next button or the next question.
+
+### Word page
+
+`/zodis?q=` shows one word in every source, one card each, in the fixed order of
+`$lib/word-cards`. Words in the homepage table and the top-words bars link to it.
+
+- A card names its source, what it searches (`lema` or `žodžio forma`) and what
+  its numbers count, opens with the readout of the research page
+  (`$lib/source-readouts`), and links to the page with the whole source.
+- Cards load on their own. A missing word is said in its own card, in words, and
+  never hides the others. A retry moves the keyboard focus to the card's title.
+- The one status line is announced when the last card is done. It counts the
+  sources that have the word and never combines their numbers.
+- The entered word is never turned into its lemma or another form. Sources of
+  forms do not tell letter cases apart (one stores only capitals, the others only
+  lowercase), so a capitalised word is searched in lowercase and the card says so.
+- Most BLKT forms have both slices withheld; the card then opens with the
+  whole-corpus rate.
+- The lists have a few entries of several words; cards of forms then say that
+  they search one word.
+- Lists and the DML6 card read small files in `static/word-lookup`, made by
+  `npm run words:build`. The DML6 card covers JCL forms used at least 100 times;
+  a form outside it is not said to be missing from the dictionary.
+
+### Facts on the homepage cards
+
+A research card can show one checked `fact` (`$lib/research-tools`) in place of
+the bare example word. It is an editorial example, so it starts with
+`Pavyzdys:`, never "didžiausias pokytis". It names its one source, keeps that
+source's caveat and links to the result. The number is part of the copy, so the
+homepage loads nothing for it; `tests/unit/example-facts.test.ts` recomputes it
+from `static/data-products` with the same functions as the page it links to.
 
 The dictionary page has no lookup. Its headline compares the most and least
 frequent bands of the chart below it, follows the `skirtingas formas / visus
 pavartojimus` switch, and is announced the same way on load and on each switch.
+
+`kiti-sarasai` shows the top 50 of one source at a time, 20 of them as bars.
+`?source=` keeps the choice, as on the homepage. Each list names its own unit,
+and its headline and shares are parts of that source's complete total, so the
+lists are never put side by side. The Delfi.lt list is shown unfiltered, with
+its numbers and abbreviations, and says so. `$lib/top-words` owns the copy;
+`scripts/top-words.mjs` makes the files.
 
 The syntax page's headline gives a lemma's whole-treebank counts from the lemma
 index (`syntaxReadout`), never numbers taken from the examples below it. The
@@ -129,6 +194,41 @@ than 40 words is clipped around the highlighted words (`$lib/syntax-sentences`)
 with a `rodyti visą` toggle; clipping never hides a highlighted word.
 The source keeps some lemmas apart by letter case (`šis` and `Šis`); a search
 opens the one spelled as typed, and falls back to another case.
+
+The homoform page shows the MATAS frequency and the component frequency as two
+labelled facts of every analysis; they are never summed, and the order is the
+source's. A morphology is given in words only for abbreviations with a certain
+meaning, always with the literal value under it. The morpheme page draws the
+parts between the hyphens as boxes above the literal analysis; joining them with
+hyphens gives it back, and an analysis with an empty part is shown only
+literally. Its rights notices stay visible outside the disclosures. The name page
+calls the two strings `Prieš skliaustus` and `Skliaustuose`, never original or
+Lithuanian, and never merges, turns round or ranks pairs.
+
+### Shared links
+
+- The browser title starts with the open word (`ponas – žodis nuo 1922 metų //
+  dažniausi lietuviški žodžiai`) and loses it when the query is cleared. Pages
+  pass `word` to `PageMeta` and never write `document.title` themselves. On the
+  syntax page the word is the open lemma; on the homepage and in the specialist
+  collections it is the settled search.
+- `og:title` is the page's question, which also leads the description. These
+  tags are prerendered, so they never contain the word.
+- `Dalintis` shares one sentence that is on screen, normally the readout, and
+  the address that opens it. The dictionary page's switch is not in its address,
+  so that link always opens `skirtingas formas`. The sentence names its source
+  (`shareText`); without a readout only the word and the page's question are
+  shared, never a value. It opens the system share sheet, or else copies the
+  text, or else shows it selected in a text field. Closing the share sheet is
+  not an error.
+- Every research page has a 1200×630 image, `static/social-<page>-v<n>.png`:
+  its question and the headline, bars and caveat for its homepage example.
+  `$lib/server/social-cards` computes them with the page's own loaders and
+  readouts. `npm run social:build` writes the images, their SVG sources and the
+  alt texts (`src/lib/social-images.json`); a unit test fails when they no
+  longer match the data or the copy. After an image has been published, raise
+  `VERSION` before changing it and keep the old file, because social networks
+  store images by address. The other pages use `social-preview-v3.png`.
 
 Shared CSS classes: `.stack`, `.sections`, `.section-head` (heading plus an action on one
 line), `.note` (secondary text), `.notice` and `.notice.error` (left-ruled

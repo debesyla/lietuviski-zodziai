@@ -8,6 +8,8 @@
   import { t } from '$lib/translations';
   import { normalizeWordQuery } from '$lib/word-query';
   import { wordViews } from '$lib/word-views';
+  import { placeReadout, tiedPlaces } from '$lib/word-place';
+  import type { GuessGame as Game } from '$lib/guess-game';
   import { findExactMatch, pickRandomWord, randomWordCandidates, RANDOM_WORD_MIN_FREQUENCY } from '$lib/random-word';
   import SectionHeading from './SectionHeading.svelte';
   import SearchBar from './SearchBar.svelte';
@@ -18,6 +20,7 @@
   import WordNotFound from './WordNotFound.svelte';
   import LoadError from './LoadError.svelte';
   import Headline from './Headline.svelte';
+  import GuessGame from './GuessGame.svelte';
 
   let { filename, datasets = [], selectedDatasetId = '', onselectDataset = () => {}, searchQuery = $bindable(''), onsearch = () => {}, random = Math.random, afterTopWords }: {
     filename: string;
@@ -27,7 +30,7 @@
     searchQuery?: string;
     /** Runs with the trimmed query once typing settles. */
     onsearch?: (query: string) => void;
-    /** Random numbers from 0 up to 1 for the random word; tests pass their own. */
+    /** Random numbers from 0 up to 1 for the random word and the game; tests pass their own. */
     random?: () => number;
     afterTopWords?: Snippet;
   } = $props();
@@ -43,6 +46,8 @@
   let sortKey = $state<WordSortKey>('frequency');
   let sortAsc = $state(false);
   let currentPage = $state(1);
+  // Kept here, because a search without results mounts the game in another place.
+  let game = $state<Game | null>(null);
 
   let typeLabels = $derived(dataset?.provenance.partOfSpeech?.labels ?? {});
 
@@ -74,32 +79,9 @@
   // A whole-word match can be carried to the research pages; a partial query cannot.
   let exactMatch = $derived(findExactMatch(filteredWords, appliedSearchQuery));
 
-  // Words with the same frequency share their places, so a tie reads as a range
-  // ("25398–41977") rather than an arbitrary single rank.
-  let exactMatchPlaces = $derived.by(() => {
-    if (!exactMatch) return null;
-    const frequency = exactMatch.frequency;
-    let first = 1;
-    let last = 0;
-    for (const word of rankedWords) {
-      if (word.frequency > frequency) first++;
-      if (word.frequency >= frequency) last++;
-    }
-    return { first, last };
-  });
-
-  let exactMatchReadout = $derived.by(() => {
-    if (!exactMatch || !exactMatchPlaces) return '';
-    const { first, last } = exactMatchPlaces;
-    const places = first === last ? formatNumber(first) : `${formatNumber(first)}–${formatNumber(last)}`;
-    let text = `„${exactMatch.word}“ – vieta pagal dažnumą: ${places} iš ${formatNumber(rankedWords.length)}.`;
-    // The headline's half-coverage list; a tie across its edge gets no verdict.
-    if (halfCoverageEntries !== null) {
-      if (last <= halfCoverageEntries) text += ' Patenka į pusę pavartojimų sudarančių žodžių sąrašą.';
-      else if (first > halfCoverageEntries) text += ' Į pusę pavartojimų sudarančių žodžių sąrašą nepatenka.';
-    }
-    return text;
-  });
+  let exactMatchReadout = $derived(exactMatch
+    ? placeReadout(exactMatch.word, tiedPlaces(rankedWords, exactMatch.frequency), rankedWords.length, halfCoverageEntries)
+    : '');
 
   // The source picker shows the short name; the headline note says what the source is.
   function sourceDescription(source: Dataset) {
@@ -152,6 +134,7 @@
     loading = true;
     error = null;
     dataset = null;
+    game = null;
     loadDataset(filename).then((d) => {
       if (cancelled) return;
       dataset = d;
@@ -196,6 +179,21 @@
     currentPage = 1;
   });
 </script>
+
+{#snippet belowTopWords()}
+  {@render afterTopWords?.()}
+  {#if dataset}
+    <GuessGame
+      words={rankedWords}
+      types={views.map((view) => view.type)}
+      source={datasetTitle(dataset.id, `${dataset.title} (${dataset.year})`)}
+      sourceId={dataset.id}
+      lemmas={dataset.entryKind === 'lemma'}
+      {random}
+      bind:game
+    />
+  {/if}
+{/snippet}
 
 <div class="headline-slot">
   {#if dataset && halfCoverageEntries !== null}
@@ -273,9 +271,9 @@
 {:else if dataset}
   <!-- Stays while a view hides every match, so the pressed button can be released. -->
   {#if sortedFilteredWords.length > 0 || hiddenByTypes}
-    <FrequencyDashboard words={filteredWords} {typeLabels} {views} {activeView} onview={toggleView} {afterTopWords} />
+    <FrequencyDashboard words={filteredWords} {typeLabels} {views} {activeView} onview={toggleView} afterTopWords={belowTopWords} />
   {:else}
-    {@render afterTopWords?.()}
+    {@render belowTopWords()}
   {/if}
 
   {#if sortedFilteredWords.length > 0 || !filtering}

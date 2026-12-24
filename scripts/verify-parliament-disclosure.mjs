@@ -216,6 +216,30 @@ async function listFiles(directory) {
   return files;
 }
 
+const TOP_LIST_KEYS = ['schemaVersion', 'id', 'productId', 'viewId', 'indexSha256', 'provenance', 'total', 'fields', 'records'];
+const TOP_LIST_TOTAL_KEYS = ['entries', 'uses', 'entriesWithoutLetters', 'punctuationEntries'];
+
+/** A committed top list repeats rows of one approved corpus-wide view and may add nothing but totals. */
+export function assertParliamentTopList(list, policy, location = 'top list') {
+  assertNoForbiddenKeys(list, policy.forbiddenObjectKeys, location);
+  const view = policy.approvedViews[list.viewId];
+  if (!view || list.productId !== policy.productId || !sameMembers(Object.keys(list), TOP_LIST_KEYS)
+    || !isPlainObject(list.total) || !sameMembers(Object.keys(list.total), TOP_LIST_TOTAL_KEYS)
+    || !isPlainObject(list.provenance) || !sameMembers(Object.keys(list.provenance), ['sourceUrl', 'licence', 'citation'])
+    || !Array.isArray(list.fields) || !sameValues(list.fields, view.recordFields) || !Array.isArray(list.records)) {
+    fail(`${location} is not an approved corpus-wide top list`);
+  }
+  list.records.forEach((record, index) => assertAggregateRecord(record, `${location}.records[${index}]`));
+}
+
+async function verifyParliamentTopLists(root, policy) {
+  const directory = path.join(root, 'static', 'top-words');
+  for (const filename of await listFiles(directory)) {
+    const list = await readJson(filename, 'Top-word list');
+    if (list.productId === policy.productId) assertParliamentTopList(list, policy, path.basename(filename));
+  }
+}
+
 export async function verifyParliamentDisclosure({ root = repositoryRoot, policyPath = null } = {}) {
   const resolvedRoot = path.resolve(root);
   const resolvedPolicyPath = policyPath ? path.resolve(policyPath) : path.join(resolvedRoot, path.relative(repositoryRoot, defaultPolicyPath));
@@ -300,6 +324,8 @@ export async function verifyParliamentDisclosure({ root = repositoryRoot, policy
   if (unapprovedFiles.length > 0 || actualFiles.length !== expectedFiles.size) {
     fail(`product contains unapproved files: ${unapprovedFiles.map((filename) => path.relative(productRoot, filename)).join(', ')}`);
   }
+
+  await verifyParliamentTopLists(resolvedRoot, policy);
 
   return { productId: policy.productId, views: approvedViewEntries.length, chunks, records };
 }

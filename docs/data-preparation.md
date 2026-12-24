@@ -88,3 +88,7 @@ The generated dataset preserves a location-free `sourceSnapshot` in public prove
 ## Catalog behavior
 
 When `--catalog` is supplied, the importer upserts a compact catalog record. The catalog’s `defaultDatasetId` is preserved so adding an alphabetically earlier title does not silently change the dataset selected on first visit. Review the visible licence, citation, source URL, summary totals, and generated catalog entry before committing.
+
+## Word page lookup
+
+`npm run words:build` rebuilds `static/word-lookup`, the small files the word page (`/zodis`) reads instead of whole lists. It needs only published files: the three lists in `static/datasets` and the DML6 coverage view of JCL forms. Run it after any of those change; `tests/unit/word-lookup.test.ts` fails when the committed files differ from a fresh build or from the full lists. Files hold at most 64 KiB and are ordered by lowercase word, and each `index.json` names the first word of every file. JCL forms used fewer than 100 times are left out to keep the folder small.

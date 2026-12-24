@@ -1,10 +1,11 @@
 <script lang="ts">
   import { base } from '$app/paths';
-  import { researchPages, toolUrl } from '$lib/research-tools';
+  import { researchPages, toolUrl, wordPage } from '$lib/research-tools';
   import SectionHeading from './SectionHeading.svelte';
 
   const links = [
     { href: `${base}/`, label: 'Dažniausių žodžių sąrašai' },
+    { href: toolUrl(wordPage), label: wordPage.question },
     ...researchPages.map((tool) => ({ href: toolUrl(tool), label: tool.question })),
     { href: `${base}/duomenu-katalogas`, label: 'Duomenų rinkiniai' }
   ];

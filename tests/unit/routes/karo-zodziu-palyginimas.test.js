@@ -65,7 +65,7 @@ it('loads only the lookup profile initially and exposes a keyboard-operable comp
   // The same sentence is the short screen-reader status, so the whole result is not read out.
   const sentences = getAllByText(/^Šaltinyje „Karo žiniasklaida“ forma „karas“ pavartota 4 kartus dažniau nei šaltinyje „CCLL2“\.$/);
   expect(sentences).toHaveLength(2);
-  expect(getByRole('status')).toHaveTextContent('Šaltinyje „Karo žiniasklaida“ forma „karas“ pavartota 4 kartus dažniau nei šaltinyje „CCLL2“.');
+  expect(getAllByRole('status')[0]).toHaveTextContent('Šaltinyje „Karo žiniasklaida“ forma „karas“ pavartota 4 kartus dažniau nei šaltinyje „CCLL2“.');
   expect(getByRole('heading', { name: 'karas' }).closest('section')).not.toHaveAttribute('aria-live');
   expect(getByRole('button', { name: 'Atsisiųsti CSV' })).toBeInTheDocument();
   expect(getByRole('button', { name: 'Atsisiųsti JSON' })).toBeInTheDocument();
@@ -87,11 +87,11 @@ it('says the form was not observed in CCLL2 instead of comparing only the wartim
   });
   try {
     window.history.replaceState(null, '', '/karo-zodziu-palyginimas?q=dronas');
-    const { getByRole, getByText } = render(Page);
+    const { getAllByRole, getByRole, getByText } = render(Page);
 
     await waitFor(() => expect(getByRole('heading', { name: 'dronas' })).toBeInTheDocument());
     expect(getByText('3813', { selector: '.headline-figure' })).toBeInTheDocument();
-    expect(getByRole('status')).toHaveTextContent('Šaltinyje „CCLL2“ forma „dronas“ neaptikta, o šaltinyje „Socialiniai tinklai“ – 3813 pavartojimų 100 mln. žodžių.');
+    expect(getAllByRole('status')[0]).toHaveTextContent('Šaltinyje „CCLL2“ forma „dronas“ neaptikta, o šaltinyje „Socialiniai tinklai“ – 3813 pavartojimų 100 mln. žodžių.');
   } finally {
     vi.mocked(logRatioForPair).mockImplementation(() => 2);
   }

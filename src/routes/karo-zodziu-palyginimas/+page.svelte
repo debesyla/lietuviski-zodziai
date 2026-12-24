@@ -11,16 +11,16 @@
   import ResultDownloads from '../../components/ResultDownloads.svelte';
   import {
     loadWarContrastProfile,
-    logRatioForPair,
     lookupWarContrastWord,
     type WarContrastLookupResult,
     type WarContrastProfile
   } from '$lib/war-contrast';
   import { saveCsv, saveJson } from '$lib/download';
   import { site } from '$lib/site';
-  import { researchTool } from '$lib/research-tools';
+  import { researchTool, toolUrl } from '$lib/research-tools';
   import { isSingleWord, normalizeWordQuery, readWordQuery, useWordQuery } from '$lib/word-query';
-  import { pairReadout, timesPhrase, unobservedReferenceReadout } from '$lib/readout';
+  import { shareText, timesPhrase } from '$lib/readout';
+  import { warContrasts, warRates, warReadout } from '$lib/source-readouts';
   import { formatNumber } from '$lib/utils';
 
   const tool = researchTool('karo-zodziu-palyginimas');
@@ -36,39 +36,8 @@
   let searchedWord = $state('');
   let requestNumber = 0;
 
-  let contrasts = $derived(profile && result
-    ? profile.contrast.pairs.map((pair) => ({ pair, logRatio: logRatioForPair(profile!, result!, pair.id) }))
-    : []);
-
-  // The ordinary corpus is the source the wartime ones are measured against.
-  let referenceId = $derived.by(() => {
-    if (!profile) return null;
-    const counts = new Map<string, number>();
-    for (const pair of profile.contrast.pairs) counts.set(pair.denominatorSource, (counts.get(pair.denominatorSource) ?? 0) + 1);
-    return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-  });
-
-  // The headline answers the page's question: the largest contrast against the
-  // ordinary corpus first. If the form was not observed there, it says so
-  // rather than stating a ratio; only then does a wartime-only pair stand in.
-  let readout = $derived.by(() => {
-    if (!profile || !result) return null;
-    const word = result.word.toLocaleLowerCase('lt-LT');
-    const label = (id: string) => profile!.sources.find((source) => source.id === id)?.label ?? id;
-    const computed = contrasts
-      .filter((contrast): contrast is { pair: typeof contrast.pair; logRatio: number } => contrast.logRatio !== null)
-      .sort((a, b) => Math.abs(b.logRatio) - Math.abs(a.logRatio));
-    const strongest = computed.find((contrast) => contrast.pair.denominatorSource === referenceId) ?? null;
-    if (strongest) return pairReadout(word, label(strongest.pair.numeratorSource), label(strongest.pair.denominatorSource), strongest.logRatio);
-    if (referenceId && (result.metrics[referenceId]?.tokenCount ?? null) === null) {
-      const others = profile.sources.filter((source) => source.id !== referenceId)
-        .map((source) => ({ label: source.label, value: result!.metrics[source.id]?.tokenCount ?? null }));
-      const unobserved = unobservedReferenceReadout(word, label(referenceId), others, '100 mln. žodžių');
-      if (unobserved) return unobserved;
-    }
-    const fallback = computed[0];
-    return fallback ? pairReadout(word, label(fallback.pair.numeratorSource), label(fallback.pair.denominatorSource), fallback.logRatio) : null;
-  });
+  let contrasts = $derived(profile && result ? warContrasts(profile, result) : []);
+  let readout = $derived(profile && result ? warReadout(profile, result) : null);
 
   function formatRate(value: number | null) {
     return value === null ? 'Neaptikta' : formatNumber(value);
@@ -188,6 +157,8 @@
   title={`${tool.pageTitle} // dažniausi lietuviški žodžiai`}
   description="Žodžio formos dažnis CCLL2 tekstyne, karo meto žiniasklaidoje ir socialiniuose tinkluose, perskaičiuotas 100 mln. žodžių."
   url={site.wartimeContrastUrl}
+  {tool}
+  word={searchedWord}
 />
 
 <main>
@@ -230,7 +201,7 @@
               <div class="section-head">
                 <!-- The source stores forms in capitals; show them like the other research pages. -->
                 <h2 id="result-title">{result.word.toLocaleLowerCase('lt-LT')}</h2>
-                <ResultDownloads oncsv={downloadCsv} onjson={downloadJson} />
+                <ResultDownloads oncsv={downloadCsv} onjson={downloadJson} share={{ text: readout?.text ?? shareText(result.word.toLocaleLowerCase('lt-LT'), tool), href: toolUrl(tool, result.word.toLocaleLowerCase('lt-LT')) }} />
               </div>
               {#if result.word !== result.normalizedWord}<p class="note">Normalizuota forma: {result.normalizedWord}</p>{/if}
             </div>
@@ -240,7 +211,7 @@
 
           <section class="stack" aria-labelledby="rates-title">
             <SectionHeading level={3} id="rates-title">Pavartojimai 100 mln. žodžių</SectionHeading>
-            <RateBars rows={profile.sources.map(source => ({ label: source.label, value: result!.metrics[source.id]?.tokenCount ?? null }))} unit="Pavartojimai 100 mln. žodžių" />
+            <RateBars rows={warRates(profile, result)} unit="Pavartojimai 100 mln. žodžių" />
             <details>
               <summary>Lentelė</summary>
               <TableScroll label="Rezultatai pagal šaltinį">

@@ -30,9 +30,9 @@ test('makes every public data product discoverable with scope, limits, and a saf
   // The research row belongs to the "Žodžiai" section only.
   await expect(page.getByRole('navigation', { name: 'Žodžių tyrimai' })).toHaveCount(0);
 
-  for (const heading of ['Rinkiniai JSON formatu']) {
-    await expect(page.getByRole('heading', { name: heading })).toBeVisible();
-  }
+  // Every product can be explored in the browser, so the other groups are not shown.
+  await expect(page.locator('article.catalogue-entry').getByRole('link', { name: 'JSON' })).toHaveCount(15);
+  await expect(page.getByRole('heading', { name: 'Rinkiniai JSON formatu' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Tik šaltinių aprašai' })).toHaveCount(0);
 
   const parliament = page.getByRole('article', { name: 'Parlamento kalbų dažniai' });
@@ -42,15 +42,16 @@ test('makes every public data product discoverable with scope, limits, and a saf
   await expect(parliament.getByText(/tai nėra autorystės nustatymo, politikų reitingavimo, citatų ar kalendorinės analizės priemonė/i)).toBeVisible();
   await expect(parliament.getByRole('link', { name: 'Parlamento kalbų dažniai' })).toHaveAttribute(
     'href',
-    /data-products\/kapociute-dzikiene-2017-parliament-frequency-aggregates\/manifest\.json$/
+    /kiti-sarasai\?source=seimas$/
   );
 
-  const morphemicDictionary = page.getByRole('article', { name: 'Morfemikos žodynas' });
+  const morphemicDictionary = page.getByRole('article', { name: 'Iš kokių dalių sudarytas žodis?' });
   await morphemicDictionary.locator('summary').click();
   await expect(morphemicDictionary.getByText('Rightsholder permission', { exact: true })).toBeVisible();
   await expect(morphemicDictionary.getByText(/72325 įrašai/i)).toBeVisible();
   await expect(morphemicDictionary.getByText(/61 eilute daugiau.*tik kontekstui.*ne kaip išgavimo tikslas/i)).toBeVisible();
-  await expect(morphemicDictionary.getByRole('link', { name: 'Morfemikos žodynas' })).toHaveAttribute(
+  await expect(morphemicDictionary.getByRole('link', { name: 'Iš kokių dalių sudarytas žodis?' })).toHaveAttribute('href', /morfemika$/);
+  await expect(morphemicDictionary.getByRole('link', { name: 'JSON' })).toHaveAttribute(
     'href',
     /data-products\/rimkute-morphemic-dictionary\/manifest\.json$/
   );

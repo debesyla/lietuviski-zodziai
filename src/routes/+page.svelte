@@ -18,17 +18,24 @@
   let loadAttempt = $state(0);
   let selectedDatasetId = $state('');
   let searchQuery = $state('');
+  // The word in the address, for the title; `searchQuery` changes with every letter.
+  let searchedWord = $state('');
 
   let selectedDataset = $derived(catalog?.datasets.find((dataset) => dataset.id === selectedDatasetId));
 
   const address = useWordQuery(readAddress);
 
   function readAddress() {
-    searchQuery = readWordQuery();
+    searchQuery = searchedWord = readWordQuery();
     if (!catalog) return;
     const requestedSource = readUrlParam('source');
     selectedDatasetId = catalog.datasets.find(dataset => dataset.id === requestedSource)?.id
       ?? catalog.defaultDatasetId ?? catalog.datasets[0]?.id ?? '';
+  }
+
+  function search(word: string) {
+    searchedWord = word;
+    address.replace(word);
   }
 
   function selectDataset(event: Event) {
@@ -58,7 +65,7 @@
   });
 </script>
 
-<PageMeta title="dažniausi lietuviški žodžiai // dago" url={site.homeUrl} />
+<PageMeta title="dažniausi lietuviški žodžiai // dago" url={site.homeUrl} word={searchedWord} />
 
 {#snippet researchCards()}
   <section class="stack" aria-labelledby="research-tools-title">
@@ -69,12 +76,15 @@
           <h3><a href={toolUrl(tool)}>{tool.question}</a></h3>
           <p class="note">{tool.description}</p>
           <p class="note">{tool.source}{#if tool.unit}{' '}· ieškoma: {tool.unit}{/if}</p>
-          {#if tool.example}<p>Pabandykite: <a href={toolUrl(tool, tool.example)}>{tool.example}</a></p>{/if}
+          {#if tool.fact}
+            <p>Pavyzdys: <a href={toolUrl(tool, tool.example)}>{tool.fact.text}</a></p>
+            <p class="note">{tool.fact.note}</p>
+          {:else if tool.example}<p>Pabandykite: <a href={toolUrl(tool, tool.example)}>{tool.example}</a></p>{/if}
         </li>
       {/each}
       <li class="tool-card">
         <h3><a href={catalogueUrl}>Kokie duomenys čia yra?</a></h3>
-        <p class="note">Visi rinkiniai su šaltiniais, licencijomis ir naudojimo ribomis. Dalį jų galima atsisiųsti JSON formatu.</p>
+        <p class="note">Visi rinkiniai su šaltiniais, licencijomis ir naudojimo ribomis. Visus galima atsisiųsti JSON formatu.</p>
       </li>
     </ul>
   </section>
@@ -93,7 +103,7 @@
       <LoadError title="Nepavyko įkelti duomenų sąrašo." detail={catalogError} onretry={() => loadAttempt += 1} />
       {@render researchCards()}
     {:else if catalog && catalog.datasets.length > 0}
-      {#if selectedDataset}<DataLoader filename={selectedDataset.file} datasets={catalog.datasets} {selectedDatasetId} onselectDataset={selectDataset} bind:searchQuery onsearch={(word) => address.replace(word)} afterTopWords={researchCards} />{/if}
+      {#if selectedDataset}<DataLoader filename={selectedDataset.file} datasets={catalog.datasets} {selectedDatasetId} onselectDataset={selectDataset} bind:searchQuery onsearch={search} afterTopWords={researchCards} />{/if}
     {:else}
       <p role="status">{t('noDatasets')}</p>
       {@render researchCards()}
