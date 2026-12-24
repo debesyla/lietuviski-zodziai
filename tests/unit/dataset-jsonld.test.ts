@@ -59,6 +59,10 @@ describe('schema.org markup for the data catalogue', () => {
   it('credits the authors and handle of the CLARIN-LT record in corrected citations', () => {
     const citationOf = (id: string) => products.find((product) => product.id === id)!.provenance.citation;
     // Checked against the CLARIN-LT API on 2026-12-24.
+    expect(citationOf('utka-ccll-wordforms')).toMatch(/^Utka, Andrius\. 2016\. .*\/20\.500\.11821\/8\.$/);
+    expect(citationOf('dadurkevicius-dml6-vs-jcl-comparison')).toMatch(/^Dadurkevičius, Virginijus\. 2020\. .*\/20\.500\.11821\/36\.$/);
+    expect(citationOf('vssa-2026-blkt-wordform-profile'))
+      .toMatch(/^Vytautas Magnus University; UAB Tilde informacines technologijos; UAB Neurotechnology; MB Krilas\. 2026\. .*\/20\.500\.11821\/95\.$/);
     expect(citationOf('utka-ccll2-war-ukraine-comparison')).toMatch(/^Dadurkevičius, Virginijus\. 2024\. .*\/20\.500\.11821\/57\.$/);
     expect(citationOf('zemriete-2025-lithuanian-homoforms'))
       .toMatch(/^Žemrietė, Miglė; Rimkutė, Erika; Dadurkevičius, Virginijus; Petkevičius, Mindaugas\. 2025\. .*\/75\.$/);

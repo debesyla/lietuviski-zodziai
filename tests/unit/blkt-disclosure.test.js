@@ -338,7 +338,7 @@ async function buildFixture() {
     provenance: {
       sourceUrl: 'https://clarin-repo.lt/items/2b51a918-55c3-4e62-8e45-e763fc7fc157',
       licence: 'NewGenLTU OpenRAIL-D v1.0; CC BY-SA 4.0 for BLKT rows labelled Vikipedija',
-      citation: 'Valstybės skaitmeninių sprendimų agentūra. 2026. Bendrasis lietuvių kalbos tekstynas. Hugging Face. https://huggingface.co/datasets/VSSA-SDSA/LT_AI_BLKT.',
+      citation: 'Vytautas Magnus University; UAB Tilde informacines technologijos; UAB Neurotechnology; MB Krilas. 2026. General Lithuanian Language Corpus. State Digital Solutions Agency. CLARIN-LT Repository. https://hdl.handle.net/20.500.11821/95.',
       files: [
         {
           artifactId: 'vssa-2026-blkt-source-manifest',

@@ -19,11 +19,8 @@ export const datasetCreators: Record<string, Creator[]> = {
   'utka-2018-lemmatized-totals': [person('Utka', 'Andrius')],
   'dadurkevicius-2020-jcl-lemmas': [person('Dadurkevičius', 'Virginijus')],
   'petkevicius-2025-ccll-lemmas': [person('Petkevičius', 'Mindaugas')],
-  'utka-ccll-wordforms': [
-    person('Rimkutė', 'E.'), person('Kovalevskaitė', 'J.'), person('Melninkaitė', 'V.'),
-    person('Utka', 'A.'), person('Vitkutė-Adžgauskienė', 'D.')
-  ],
-  'dadurkevicius-dml6-vs-jcl-comparison': [person('Dadurkevičius', 'V.'), person('Petrauskaitė', 'R.')],
+  'utka-ccll-wordforms': [person('Utka', 'Andrius')],
+  'dadurkevicius-dml6-vs-jcl-comparison': [person('Dadurkevičius', 'Virginijus')],
   'utka-ccll2-war-ukraine-comparison': [person('Dadurkevičius', 'Virginijus')],
   'bielinskiene-2019-delfi-1grams': [
     person('Bielinskienė', 'A.'), person('Boizou', 'L.'), person('Bumbulienė', 'I.'), person('Kovalevskaitė', 'J.'),
@@ -49,7 +46,9 @@ export const datasetCreators: Record<string, Creator[]> = {
   'kapociute-dzikiene-2017-parliament-frequency-aggregates': [
     person('Kapočiūtė-Dzikienė', 'Jurgita'), person('Šarkutė', 'Ligita'), person('Utka', 'Andrius')
   ],
-  'vssa-2026-blkt-wordform-profile': [{ '@type': 'Organization', name: 'Valstybės skaitmeninių sprendimų agentūra' }],
+  'vssa-2026-blkt-wordform-profile': [
+    'Vytautas Magnus University', 'UAB Tilde informacines technologijos', 'UAB Neurotechnology', 'MB Krilas'
+  ].map((name) => ({ '@type': 'Organization', name })),
   'rimkute-morphemic-dictionary': [
     person('Rimkutė', 'Erika'), person('Kazlauskienė', 'Asta'), person('Raškinis', 'Gailius')
   ]
