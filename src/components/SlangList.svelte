@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import type { SlangEntry } from '$lib/basketball-slang';
   import { t } from '$lib/translations';
   import { formatNumber, paginate } from '$lib/utils';
@@ -18,10 +19,21 @@
   } = $props();
 
   let section = $state<HTMLElement>();
+  let previousButton = $state<HTMLButtonElement>();
+  let nextButton = $state<HTMLButtonElement>();
+  // Filled only by a page turn: the page itself announces what a search found.
+  let announcement = $state('');
   const shown = $derived(paginate(entries, page));
 
-  function openPage(next: number) {
+  const range = $derived(`Rodomi ${formatNumber(shown.start)}–${formatNumber(shown.end)} iš ${formatNumber(entries.length)}.`);
+
+  async function openPage(next: number) {
     page = next;
+    announcement = range;
+    await tick();
+    // The first and last page disable the button just used, which would drop the keyboard focus.
+    if (shown.currentPage === shown.totalPages) previousButton?.focus({ preventScroll: true });
+    else if (shown.currentPage === 1) nextButton?.focus({ preventScroll: true });
     section?.scrollIntoView({ block: 'start' });
   }
 </script>
@@ -31,7 +43,7 @@
     <SectionHeading {id}>{title}</SectionHeading>
     <ResultDownloads {oncsv} {onjson} />
   </div>
-  <p class="note" role="status">Rodomi {formatNumber(shown.start)}–{formatNumber(shown.end)} iš {formatNumber(entries.length)}. {note}</p>
+  <p class="note">{range} {note}</p>
   <ul class="entry-list" aria-labelledby={id}>
     {#each shown.items as entry (entry.id)}
       <li>
@@ -41,10 +53,11 @@
     {/each}
   </ul>
   {#if shown.totalPages > 1}
+    <p class="sr-only" role="status" aria-live="polite">{announcement}</p>
     <nav class="pagination" aria-label={t('pagination')}>
-      <button type="button" class="text-button" onclick={() => openPage(shown.currentPage - 1)} disabled={shown.currentPage === 1}>{t('previousPage')}</button>
+      <button type="button" class="text-button" bind:this={previousButton} onclick={() => openPage(shown.currentPage - 1)} disabled={shown.currentPage === 1}>{t('previousPage')}</button>
       <span>{t('pageOf', { page: shown.currentPage, total: shown.totalPages })}</span>
-      <button type="button" class="text-button" onclick={() => openPage(shown.currentPage + 1)} disabled={shown.currentPage === shown.totalPages}>{t('nextPage')}</button>
+      <button type="button" class="text-button" bind:this={nextButton} onclick={() => openPage(shown.currentPage + 1)} disabled={shown.currentPage === shown.totalPages}>{t('nextPage')}</button>
     </nav>
   {/if}
 </section>
@@ -58,6 +71,7 @@
   .preview { -webkit-box-orient: vertical; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
   .pagination { align-items: center; display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
   @media (max-width: 40rem) {
-    .entry-list li { grid-template-columns: minmax(0, 1fr); }
+    .entry-list li { gap: 0; grid-template-columns: minmax(0, 1fr); padding-top: 0; }
+    .entry-list a { align-items: center; display: inline-flex; min-height: 44px; }
   }
 </style>

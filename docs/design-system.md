@@ -96,7 +96,9 @@ const address = useWordQuery((word) => { query = word; void lookup(word); });
   entry is a link to its own `?q=`.
 
 Each result announces one short sentence, its readout, through a persistent
-`.sr-only` status; the result itself is not a live region.
+`.sr-only` status; the result itself is not a live region. A page turn in
+a collection list announces only the new range, and the keyboard focus moves to
+the other paging button when the used one becomes disabled.
 
 The dictionary page has no lookup. Its headline compares the most and least
 frequent bands of the chart below it, follows the `skirtingas formas / visus

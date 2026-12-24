@@ -25,7 +25,8 @@
   let result = $derived(collection ? searchSlang(collection.entries, searchedTerm) : { exact: [], other: [] });
   let notFound = $derived(searchedTerm !== '' && result.exact.length === 0 && result.other.length === 0);
   let readout = $derived.by(() => {
-    if (!searchedTerm || notFound) return '';
+    if (!collection || notFound) return '';
+    if (!searchedTerm) return `Visi įrašai: ${formatNumber(collection.entries.length)}.`;
     if (result.exact.length > 0) return result.exact.map((entry) => `${entry.entry}: ${entry.senses.flatMap((sense) => sense.definitions).join('; ')}`).join('. ');
     return `Rasta: ${entriesPhrase(result.other.length)}.`;
   });
@@ -112,6 +113,10 @@
     <p>Lietuviško krepšinio žargono žodžiai ir posakiai: ką jie reiškia, kaip vartojami ir kur užrašyti.</p>
   </header>
 
+  <!-- One short sentence for screen readers instead of announcing the whole result.
+       It is there from the start, so an entry opened by a shared link is announced too. -->
+  <p class="sr-only" role="status" aria-live="polite">{readout}</p>
+
   {#if loadError}
     <div class="notice error" role="alert">
       <p><strong>Nepavyko įkelti krepšinio žargono.</strong></p>
@@ -129,9 +134,6 @@
       bind:value={query}
       onsearch={search}
     />
-    <!-- One short sentence for screen readers instead of announcing the whole result. -->
-    <p class="sr-only" role="status" aria-live="polite">{readout}</p>
-
     <div class="sections">
       {#if notFound}
         <WordNotFound word={searchedTerm} title={`Įrašų su „${searchedTerm}“ nerasta.`} current={tool.id} phrases>Ieškoma tik šiame krepšinio žargono rinkinyje. Tai nereiškia, kad taip niekas nesako.</WordNotFound>

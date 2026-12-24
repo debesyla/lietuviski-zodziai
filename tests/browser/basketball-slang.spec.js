@@ -23,6 +23,9 @@ test('browses all 223 entries in pages from one data file and returns to the sam
   await page.goto('krepsinio-zargonas');
   const list = page.getByRole('list', { name: 'Visi įrašai' });
   await expect(page.getByText('Rodomi 1–20 iš 223.')).toBeVisible();
+  if (page.viewportSize().width <= 640) {
+    for (const link of await list.getByRole('link').all()) expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  }
 
   const names = [];
   for (let number = 1; number <= 12; number += 1) {
@@ -33,6 +36,7 @@ test('browses all 223 entries in pages from one data file and returns to the sam
   }
   expect(names).toHaveLength(223);
   expect(new Set(names).size).toBe(223);
+  await expect(page.getByRole('button', { name: 'Ankstesnis' })).toBeFocused();
 
   await list.getByRole('link', { name: 'Žukis' }).click();
   await expect(page.getByRole('heading', { name: 'Žukis' })).toBeVisible();

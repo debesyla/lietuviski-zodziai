@@ -36,6 +36,9 @@ async function open(search = '') {
   return view;
 }
 
+/** What the status regions say; each result should be announced by one of them only. */
+const announced = (container) => [...container.querySelectorAll('[role="status"]')].map((region) => region.textContent).filter(Boolean);
+
 beforeEach(() => vi.clearAllMocks());
 afterEach(() => window.history.replaceState(null, '', '/'));
 
@@ -47,8 +50,12 @@ it('lists the collection in bounded pages, with a shareable link for each entry'
   expect(getByText(/Rodomi 1–20 iš 24\./)).toBeInTheDocument();
   expect(within(list).getByRole('link', { name: 'statyti bloką' })).toHaveAttribute('href', '/krepsinio-zargonas?q=statyti%20blok%C4%85');
   await user.click(getByRole('button', { name: 'Kitas' }));
-  expect(getByText(/Rodomi 21–24 iš 24\./)).toBeInTheDocument();
+  expect(getByText(/Rodomi 21–24 iš 24\./, { selector: '.note' })).toBeInTheDocument();
   expect(getByRole('button', { name: 'Kitas' })).toBeDisabled();
+  // The button just used is disabled now, so the focus moves to the other one instead of getting lost.
+  await waitFor(() => expect(getByRole('button', { name: 'Ankstesnis' })).toHaveFocus());
+  await user.keyboard('{Enter}');
+  await waitFor(() => expect(getByRole('button', { name: 'Kitas' })).toHaveFocus());
 });
 
 it('opens every entry with a repeated name and shows only the fields the source gives', async () => {
@@ -78,13 +85,30 @@ it('opens an entry of several words, without a link for a source that has no add
   expect(queryByRole('navigation', { name: /kituose šaltiniuose/ })).not.toBeInTheDocument();
 });
 
+it('announces a shared link, a page turn and a return to the list once each', async () => {
+  const user = userEvent.setup();
+  window.history.replaceState(null, '', '/krepsinio-zargonas?q=statyti%20blok%C4%85');
+  const { container, getByLabelText, getByRole } = render(Page);
+  // The region exists before the data arrives; one inserted with its text may stay silent.
+  const region = container.querySelector('.sr-only[role="status"]');
+  expect(region.textContent).toBe('');
+  await waitFor(() => expect(region).toHaveTextContent('statyti bloką: Apibrėžimas statyti bloką'));
+  expect(region).toBeInTheDocument();
+
+  await user.clear(getByLabelText('Žodis ar posakis'));
+  await user.click(getByRole('button', { name: 'Ieškoti' }));
+  expect(announced(container)).toEqual(['Visi įrašai: 24.']);
+  await user.click(getByRole('button', { name: 'Kitas' }));
+  expect(announced(container)).toEqual(['Visi įrašai: 24.', 'Rodomi 21–24 iš 24.']);
+});
+
 it('lists partial matches and explains an empty result, also for several words', async () => {
   const user = userEvent.setup();
-  const { getByRole, getByLabelText, getByText, queryByText } = await open();
+  const { container, getByRole, getByLabelText, getByText, queryByText } = await open();
   await user.type(getByLabelText('Žodis ar posakis'), 'blok');
   await user.click(getByRole('button', { name: 'Ieškoti' }));
   expect(within(getByRole('list', { name: 'Rasti įrašai' })).getAllByRole('link')).toHaveLength(3);
-  expect(getByText('Rasta: 3 įrašai.')).toBeInTheDocument();
+  expect(announced(container)).toEqual(['Rasta: 3 įrašai.']);
 
   await user.clear(getByLabelText('Žodis ar posakis'));
   await user.type(getByLabelText('Žodis ar posakis'), 'nėra tokio');
