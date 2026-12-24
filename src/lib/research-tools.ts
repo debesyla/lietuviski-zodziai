@@ -103,6 +103,17 @@ export const specialistCollections: ResearchPage[] = [
     source: 'Krepšinio žargono duomenų bazė',
     unit: null,
     example: 'plytų vakarėlis'
+  },
+  {
+    id: 'homoformos',
+    path: '/homoformos',
+    productId: 'zemriete-2025-lithuanian-homoforms',
+    question: 'Kuo skiriasi vienodai parašyti žodžiai?',
+    pageTitle: 'homoformos',
+    description: '63135 formos, kurias galima suprasti keliaip: jų lemos ir gramatinės analizės.',
+    source: 'Lietuvių kalbos homoformų sąrašas',
+    unit: 'žodžio forma',
+    example: 'mano'
   }
 ];
 
