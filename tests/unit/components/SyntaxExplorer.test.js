@@ -5,7 +5,7 @@ import { vi, beforeEach } from 'vitest';
 vi.mock('../../../src/lib/syntax-context', () => ({ loadSyntaxOverview: vi.fn(), loadSyntaxContexts: vi.fn(), searchSyntaxLemmas: vi.fn() }));
 import { loadSyntaxOverview, loadSyntaxContexts, searchSyntaxLemmas } from '../../../src/lib/syntax-context';
 import SyntaxExplorer from '../../../src/components/SyntaxExplorer.svelte';
-const lemma = name => ({ lemma: name, tokenCount: 2 });
+const lemma = name => ({ lemma: name, tokenCount: 2, headEdgeCount: 3, dependentEdgeCount: 2, rootEdgeCount: 1 });
 const context = text => ({ relation: 'Atr', direction: 'head', dependentForm: 'a', dependentLemma: 'a', headForm: 'b', headLemma: 'b', sentenceText: text, genre: 'Periodika', document: 'fixture.conllu', sourceSentenceId: 's1' });
 
 beforeEach(() => {
@@ -93,4 +93,47 @@ it('keeps each lookup in ?q= so it can be shared', async () => {
   await user.click(getByRole('button', { name: 'Ieškoti' }));
 
   expect(window.location.search).toBe('?q=kalb');
+});
+
+it('answers with whole-treebank counts that do not depend on the examples', async () => {
+  const user = userEvent.setup();
+  vi.mocked(searchSyntaxLemmas).mockResolvedValue({ matches: [{ lemma: 'žmogus', tokenCount: 145, headEdgeCount: 90, dependentEdgeCount: 145, rootEdgeCount: 1 }], total: 1 });
+  vi.mocked(loadSyntaxContexts).mockResolvedValue([context('Vienas pavyzdys .')]);
+  const { container, getByRole, queryByRole } = render(SyntaxExplorer);
+  await waitFor(() => expect(getByRole('button', { name: 'žmogus' })).toBeInTheDocument());
+  const status = container.querySelector('.sr-only[role="status"]');
+  expect(status).toHaveTextContent('');
+  await user.click(getByRole('button', { name: 'žmogus' }));
+  await waitFor(() => expect(getByRole('heading', { name: 'žmogus' })).toBeInTheDocument());
+
+  const text = 'Lema „žmogus“ ALKSNIS medyne pavartota 145 kartus: 144 kartus kaip priklausomasis žodis ir 1 kartą kaip sakinio šaknis. Kiti žodžiai nuo jos priklauso 90 kartų.';
+  expect(container.querySelector('.headline-figure')).toHaveTextContent(/^145$/);
+  expect(container.querySelector('.headline-text')).toHaveTextContent(text);
+  expect(status).toHaveTextContent(text);
+  expect(queryByRole('list', { name: 'Rastos lemos' })).not.toBeInTheDocument();
+});
+
+it('shows each sentence once with its relations, and opens a clipped one from the keyboard', async () => {
+  const user = userEvent.setup();
+  const words = Array.from({ length: 60 }, (_, index) => `ž${index}`);
+  const long = { ...context(words.join(' ')), dependentForm: 'ž30', headForm: 'ž31' };
+  vi.mocked(loadSyntaxContexts).mockResolvedValue([long, { ...long, relation: 'Sub' }, { ...context('a ir b .'), sourceSentenceId: 's2' }]);
+  const { container, getByRole, getAllByRole } = render(SyntaxExplorer);
+  await waitFor(() => expect(getByRole('button', { name: 'Ieškoti' })).toBeInTheDocument());
+  await user.type(getByRole('textbox'), 'kalba{Enter}');
+  await waitFor(() => expect(container.querySelectorAll('blockquote')).toHaveLength(2));
+  expect(getByRole('list', { name: 'Ryšiai, 1 sakinys' }).children).toHaveLength(2);
+
+  const quote = container.querySelector('blockquote');
+  expect(quote).toHaveTextContent(/^\[…\] ž22 .* ž39 \[…\]$/);
+  expect([...quote.querySelectorAll('mark')].map((mark) => mark.textContent)).toEqual(['ž30', 'ž31']);
+  expect(getAllByRole('button', { name: /^rodyti/ })).toHaveLength(1);
+  const toggle = getByRole('button', { name: 'rodyti visą (1 sakinys)' });
+  toggle.focus();
+  await user.keyboard('{Enter}');
+  expect(quote).toHaveTextContent(words.join(' '));
+  expect(toggle).toHaveFocus();
+  expect(toggle).toHaveTextContent('rodyti trumpiau');
+  await user.keyboard(' ');
+  expect(quote).toHaveTextContent('[…]');
 });

@@ -31,3 +31,52 @@ test('loads ALKSNIS sentence contexts only after a visitor selects a source lemm
   expect(contextChunkRequests).not.toEqual([]);
   expect(consoleErrors, 'browser console errors').toEqual([]);
 });
+
+test('answers with a headline and shows each sentence once', async ({ page }) => {
+  const consoleErrors = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(message.text());
+  });
+
+  await page.goto('sintakse?q=žmogus');
+  await expect(page.getByRole('heading', { name: 'žmogus', exact: true })).toBeVisible();
+  await expect(page.locator('.headline-figure')).toHaveText('145');
+  const answer = 'Lema „žmogus“ ALKSNIS medyne pavartota 145 kartus: 144 kartus kaip priklausomasis žodis ir 1 kartą kaip sakinio šaknis. Kiti žodžiai nuo jos priklauso 90 kartų.';
+  await expect(page.locator('.headline-text')).toHaveText(answer);
+  await expect(page.locator('.sr-only[role="status"]')).toHaveText(answer);
+
+  const sentences = page.locator('blockquote');
+  await expect(sentences.first()).toBeVisible();
+  const texts = await sentences.allTextContents();
+  expect(new Set(texts).size).toBe(texts.length);
+  // Twelve relations, grouped under fewer sentences.
+  await expect(page.getByRole('list', { name: /^Ryšiai, / }).getByRole('listitem')).toHaveCount(12);
+  expect(texts.length).toBeLessThan(12);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(consoleErrors, 'browser console errors').toEqual([]);
+});
+
+test('opens and closes a clipped sentence from the keyboard', async ({ page }) => {
+  await page.goto('sintakse?q=valstybė');
+  const item = page.locator('.context-list > li').filter({ has: page.getByRole('button', { name: /^rodyti visą/ }) }).first();
+  await expect(item).toBeVisible();
+  // The button's own name changes, so find the sentence again by its position.
+  const position = await item.evaluate((node) => [...node.parentElement.children].indexOf(node));
+  const sentence = page.locator('.context-list > li').nth(position);
+  const quote = sentence.locator('blockquote');
+  const toggle = sentence.getByRole('button');
+  const marks = await quote.locator('mark').allTextContents();
+  expect(marks.length).toBeGreaterThan(0);
+  await expect(quote).toContainText('[…]');
+
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(toggle).toHaveText(/^rodyti trumpiau/);
+  await expect(toggle).toBeFocused();
+  await expect(quote).not.toContainText('[…]');
+  expect(await quote.locator('mark').allTextContents()).toEqual(marks);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.keyboard.press('Space');
+  await expect(quote).toContainText('[…]');
+});

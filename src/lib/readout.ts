@@ -155,3 +155,30 @@ export function coverageReadout(rows: CoverageRow[], measure: CoverageMeasure): 
   const contrast = bottom ? `, o ${preposition} pavartotų ${bandPhrase(bottom)} – ${formatPercent(bottom.value)}` : '';
   return { figure, text: sentence(`${text}${contrast}`) };
 }
+
+/** The whole-treebank counts of one ALKSNIS lemma. */
+export type LemmaCounts = { lemma: string; tokenCount: number; headEdgeCount: number; dependentEdgeCount: number; rootEdgeCount: number };
+
+/**
+ * How often a lemma occurs in the treebank and in which role.
+ *
+ * Every occurrence is either a dependent or a sentence root, and the source
+ * counts roots among the dependents, so those two add up to the occurrences.
+ * `headEdgeCount` is something else: the words that depend on the lemma. One
+ * occurrence can have several or none, so it is never given as a share of the
+ * occurrences.
+ */
+export function syntaxReadout({ lemma, tokenCount, headEdgeCount, dependentEdgeCount, rootEdgeCount }: LemmaCounts): Readout {
+  const dependent = dependentEdgeCount - rootEdgeCount;
+  const always = tokenCount > 1 ? 'visada ' : '';
+  let roles = `: ${timesPhrase(dependent)} kaip priklausomasis žodis ir ${timesPhrase(rootEdgeCount)} kaip sakinio šaknis`;
+  if (rootEdgeCount === 0) roles = `, ${always}kaip priklausomasis žodis`;
+  else if (dependent === 0) roles = `, ${always}kaip sakinio šaknis`;
+  const heads = headEdgeCount > 0
+    ? `Kiti žodžiai nuo jos priklauso ${timesPhrase(headEdgeCount)}.`
+    : 'Nuo jos priklausančių žodžių neaptikta.';
+  return {
+    figure: formatNumber(tokenCount),
+    text: `Lema „${lemma}“ ALKSNIS medyne pavartota ${timesPhrase(tokenCount)}${roles}. ${heads}`
+  };
+}

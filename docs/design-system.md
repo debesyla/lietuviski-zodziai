@@ -94,6 +94,14 @@ The dictionary page has no lookup. Its headline compares the most and least
 frequent bands of the chart below it, follows the `skirtingas formas / visus
 pavartojimus` switch, and is announced the same way on load and on each switch.
 
+The syntax page's headline gives a lemma's whole-treebank counts from the lemma
+index (`syntaxReadout`), never numbers taken from the examples below it. The
+words that depend on a lemma are stated apart from its occurrences, because one
+occurrence can have several or none. Under it each sentence appears once,
+grouped by its source ID, with its relations listed below. A sentence longer
+than 40 words is clipped around the highlighted words (`$lib/syntax-sentences`)
+with a `rodyti visą` toggle; clipping never hides a highlighted word.
+
 Shared CSS classes: `.stack`, `.sections`, `.section-head` (heading plus an action on one
 line), `.note` (secondary text), `.notice` and `.notice.error` (left-ruled
 messages, as in the dago.lt tools), `.facts` (label and value grid),
