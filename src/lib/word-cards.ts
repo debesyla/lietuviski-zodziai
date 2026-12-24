@@ -5,7 +5,7 @@ import { loadBlktWordformProfile, lookupBlktWordform } from './blkt-wordform-pro
 import { loadCcllGenreProfile, lookupCcllGenreWord } from './ccll-genre-profile';
 import { syntaxReadout, type RateRow, type Readout } from './readout';
 import { researchTool, toolUrl } from './research-tools';
-import { blktRates, blktReadout, blktSlices, dictionaryReadout, genreRates, genreReadout, warRates, warReadout, warWord } from './source-readouts';
+import { blktCorpusReadout, blktRates, blktReadout, blktSlices, dictionaryReadout, genreRates, genreReadout, warRates, warReadout, warWord } from './source-readouts';
 import { loadSyntaxContexts, loadSyntaxManifest, searchSyntaxLemmas } from './syntax-context';
 import { groupBySentence, type SyntaxSentence } from './syntax-sentences';
 import { loadWarContrastProfile, lookupWarContrastWord } from './war-contrast';
@@ -93,7 +93,7 @@ export const wordCards: WordCard[] = [
       const profile = await loadBlktWordformProfile();
       const result = await lookupBlktWordform(profile, word);
       return result && {
-        readout: blktReadout(result),
+        readout: blktReadout(result) ?? blktCorpusReadout(result),
         slices: blktSlices(result).map(({ title, items, withheld }) => ({ title, rows: items && blktRates(items), withheld }))
       };
     }
@@ -134,7 +134,7 @@ export const wordCards: WordCard[] = [
   })
 ];
 
-/** Every source of word forms here stores them in lowercase, so „Lietuva“ is looked up as „lietuva“. */
+/** No source of word forms here tells letter cases apart, so „Lietuva“ is looked up as „lietuva“. */
 export function cardWord(card: Pick<WordCard, 'unit'>, word: string) {
   return card.unit === 'žodžio forma' ? word.toLocaleLowerCase('lt-LT') : word;
 }

@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { dictionaryReadout } from '../../src/lib/source-readouts';
+import type { BlktWordformResult } from '../../src/lib/blkt-wordform-profile';
+import { blktCorpusReadout, dictionaryReadout } from '../../src/lib/source-readouts';
 import { cardWord, outcomeSummary, wordCards } from '../../src/lib/word-cards';
 import { placeReadout, tiedPlaces } from '../../src/lib/word-place';
 
@@ -54,4 +55,9 @@ it('states the dictionary category without calling a missing form a mistake', ()
     figure: 'Yra', text: 'Forma „vilnius“ turi DML6 įrašą (kategorija – vietovardis). JCL tekstyne ji pavartota 615845 kartus.', note: ''
   });
   expect(dictionaryReadout('nr', 1, 'not in DML6')).toMatchObject({ figure: 'Nėra', text: 'Forma „nr“ DML6 įrašo neturi. JCL tekstyne ji pavartota 1 kartą.' });
+});
+
+it('states the whole-corpus rate of a BLKT form whose slices are all withheld', () => {
+  const result = { word: 'okupantai', corpus: { tokenCount: 101, ratePerMillion: 0.0254 }, documentTypes: null, periods: null } as BlktWordformResult;
+  expect(blktCorpusReadout(result)).toEqual({ figure: '0,03', text: 'Visame BLKT forma „okupantai“ pavartota 101 kartą: 0,03 milijonui žodžių.', note: '' });
 });

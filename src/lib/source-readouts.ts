@@ -4,6 +4,7 @@ import type { BlktScopeResult, BlktWordformResult } from './blkt-wordform-profil
 import { ratePerMillion, type CcllGenreProfile, type GenreProfileLookupResult } from './ccll-genre-profile';
 import { namedPairSentence, pairReadout, spreadReadout, timesPhrase, unobservedReferenceReadout, type Readout } from './readout';
 import { logRatioForPair, type ContrastPair, type WarContrastLookupResult, type WarContrastProfile } from './war-contrast';
+import { formatNumber } from './utils';
 
 export type NotedReadout = Readout & { note: string };
 
@@ -47,6 +48,12 @@ export function blktReadout(result: BlktWordformResult): NotedReadout | null {
     if (byType) return { ...byType, note: '' };
   }
   return null;
+}
+
+/** The whole-corpus rate, for a card whose form has every slice withheld, as most BLKT forms do. */
+export function blktCorpusReadout({ word, corpus }: BlktWordformResult): NotedReadout {
+  const rate = formatNumber(corpus.ratePerMillion, { maximumFractionDigits: 2 });
+  return { figure: rate, text: `Visame BLKT forma „${word}“ pavartota ${timesPhrase(corpus.tokenCount)}: ${rate} milijonui žodžių.`, note: '' };
 }
 
 export type WarContrast = { pair: ContrastPair; logRatio: number | null };

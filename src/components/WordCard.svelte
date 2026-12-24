@@ -71,7 +71,7 @@
     <h3 id={titleId} tabindex="-1" bind:this={heading}>{title}</h3>
     <p class="note">{datasetDescription(card.id, '')}</p>
     <p class="note">{card.source} · ieškoma: {card.unit} · rodoma: {card.measure}</p>
-    {#if searchable && lookupWord !== word}<p class="note">Šaltinyje formos užrašytos mažosiomis raidėmis, todėl ieškota „{lookupWord}“.</p>{/if}
+    {#if searchable && lookupWord !== word}<p class="note">Šaltinis didžiųjų ir mažųjų raidžių neskiria, todėl ieškota „{lookupWord}“.</p>{/if}
   </header>
 
   {#if !searchable}

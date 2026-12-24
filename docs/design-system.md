@@ -133,8 +133,10 @@ the used one becomes disabled.
 - The one status line is announced when the last card is done. It counts the
   sources that have the word and never combines their numbers.
 - The entered word is never turned into its lemma or another form. Sources of
-  forms store them in lowercase, so a capitalised word is searched in lowercase
-  and the card says so.
+  forms do not tell letter cases apart (one stores only capitals, the others only
+  lowercase), so a capitalised word is searched in lowercase and the card says so.
+- Most BLKT forms have both slices withheld; the card then opens with the
+  whole-corpus rate.
 - The lists have a few entries of several words; cards of forms then say that
   they search one word.
 - Lists and the DML6 card read small files in `static/word-lookup`, made by

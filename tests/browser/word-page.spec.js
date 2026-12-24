@@ -75,6 +75,14 @@ test('a word some sources lack, and one that none has, say so in each card', asy
   expect(await overflow(page)).toBe(0);
 });
 
+test('a form with every BLKT slice withheld still opens with a finding, and letter case is explained truthfully', async ({ page }) => {
+  await page.goto('zodis?q=Okupantai');
+  await expect(card(page, 'BLKT žodžio profilis')).toContainText(/Visame BLKT forma „okupantai“ pavartota \d+ kart\S+: [\d,]+ milijonui žodžių\./);
+  await expect(card(page, 'BLKT žodžio profilis')).toContainText('laikotarpių pjūvis neskelbiamas');
+  // This source stores capitals, so the note must not claim lowercase.
+  await expect(card(page, 'Karo meto vartosena')).toContainText('Šaltinis didžiųjų ir mažųjų raidžių neskiria, todėl ieškota „okupantai“.');
+});
+
 test('reload, back and forward reproduce the page', async ({ page }) => {
   await page.goto('zodis');
   await page.getByRole('button', { name: 'karas' }).click();
