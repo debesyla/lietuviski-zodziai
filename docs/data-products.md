@@ -12,12 +12,8 @@ published product as JSON-LD, for Google Dataset Search and similar tools.
 `src/hooks.server.ts` adds it at build time from the same manifests, so it is
 not part of the browser bundle. The build stops when a product has no reviewed
 entry in `src/lib/server/dataset-jsonld.ts`: `creator` lists the authors
-named in the product's citation, never dago.lt. Three citations (homoforms,
-foreign-name transliterations, basketball slang) name nobody, and the wartime
-comparison's citation names A. Utka although its CLARIN-LT record lists only
-Virginijus Dadurkevičius. For these four, `creator` follows the CLARIN-LT
-record, and the wartime entry has no `citation` until the source contract is
-corrected. Metadata-only products get no entry.
+named in the product's citation, never dago.lt. Metadata-only products get no
+entry.
 
 The generated files live under `static/data-products/` and are checked in with
 the application. This keeps the static deployment self-contained: the
