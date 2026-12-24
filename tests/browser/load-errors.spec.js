@@ -28,7 +28,7 @@ async function retryAfter(page, { path, files, message, done }) {
   await expect(retryButton(page)).toBeVisible();
 
   await page.unroute(files);
-  await retryButton(page).click();
+  await retryButton(page).press('Enter');
   await expect(done(page)).toBeVisible();
   await expect(retryButton(page)).toHaveCount(0);
   expect(await page.evaluate(() => window.sameDocument)).toBe(true);
@@ -51,5 +51,15 @@ test('the retry button is a full touch target on phones', async ({ page, isMobil
   await page.goto('zanru-profilis');
   const box = await retryButton(page).boundingBox();
   expect(box.height).toBeGreaterThanOrEqual(44);
+  const summary = await page.locator('.load-error summary').boundingBox();
+  expect(summary.height).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+});
+
+test('a long entered word does not widen the page', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.route('**/buckets/**', (route) => route.abort());
+  await page.goto(`zanru-profilis?q=${'mama'.repeat(40)}`);
+  await expect(page.getByRole('alert')).toContainText('Nepavyko įkelti žodžio');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 });
