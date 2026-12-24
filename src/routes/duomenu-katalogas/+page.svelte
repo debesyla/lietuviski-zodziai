@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import SectionHeading from '../../components/SectionHeading.svelte';
+  import LoadError from '../../components/LoadError.svelte';
   import PageMeta from '../../components/PageMeta.svelte';
   import { base } from '$app/paths';
   import { datasetDescription, datasetLimitation, datasetTitle } from '$lib/dataset-labels';
@@ -19,6 +20,7 @@
   let products = $state<PublicDataProduct[]>([]);
   let loading = $state(true);
   let error = $state<string | null>(null);
+  let loadAttempt = $state(0);
   let groups = $derived([
     { id: 'explore', title: 'Tyrinėti naršyklėje', products: products.filter(product => explorerAction(product)).sort((a, b) => explorerRank(a) - explorerRank(b)) },
     { id: 'json', title: 'Rinkiniai JSON formatu', products: products.filter(product => product.publication.status === 'published' && !explorerAction(product)).sort((a, b) => displayTitle(a).localeCompare(displayTitle(b), 'lt')) },
@@ -74,6 +76,9 @@
 
   $effect(() => {
     let cancelled = false;
+    loadAttempt;
+    loading = true;
+    error = null;
     loadPublicDataProducts().then((loadedProducts) => {
       if (cancelled) return;
       products = loadedProducts;
@@ -105,10 +110,7 @@
   {#if loading}
     <p class="note" role="status">Kraunami rinkiniai…</p>
   {:else if error}
-    <div class="notice error" role="alert">
-      <p><strong>Nepavyko įkelti katalogo.</strong></p>
-      <p>Pabandykite atnaujinti puslapį.</p>
-    </div>
+    <LoadError title="Nepavyko įkelti katalogo." detail={error} onretry={() => loadAttempt += 1} />
   {:else if groups.length === 0}
     <p role="status">Rinkinių nėra.</p>
   {:else}

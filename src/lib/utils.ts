@@ -101,3 +101,6 @@ export function pluralLt(count: number, forms: [one: string, few: string, many: 
   if (lastDigit >= 2) return forms[1];
   return forms[2];
 }
+
+/** The entered text cannot be looked up. Its message tells the visitor what to enter instead. */
+export class WordQueryError extends Error {}

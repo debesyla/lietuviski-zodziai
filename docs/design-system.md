@@ -61,6 +61,7 @@ Grid gaps own the spacing, so direct children have no margins.
 | `RateBars` | Every horizontal bar chart: labelled rows, value on the right, `Neaptikta` for missing data. |
 | `WordElsewhere` | The "kitur" line: the same word on the other word pages. Pass `current` to leave out the page it is on. |
 | `WordNotFound` | The no-result state of a word search, with the "kitur" links; asks for one word when several were entered. |
+| `LoadError` | Every failed load. Pass a Lithuanian `title`, the technical `detail` and an `onretry` that reruns the load. Loaders in `src/lib` must drop a failed promise from their cache, or the retry repeats the old failure. |
 | `ResultDownloads` | `Atsisiųsti CSV // JSON` next to a research result's word. |
 | `TableScroll` | Wraps wide tables; becomes a focusable, labelled region only when it overflows. |
 | `DataLoader`, `FrequencyDashboard`, `DataTable` | The homepage explorer. |
@@ -105,7 +106,8 @@ messages, as in the dago.lt tools), `.facts` (label and value grid),
 | --- | --- |
 | Loading | A `.note` with `role="status"`; no zero values or empty tables. |
 | Empty result | `WordNotFound`: a `.notice` that names the word, says what its absence means in this source and that it is not zero, then the "kitur" links. No totals are shown. Several words get a request for one instead. |
-| Error | A `.notice.error` with `role="alert"` and a short recovery hint. |
+| Error | `LoadError`: what failed, a recovery hint and `Bandyti dar kartą`, which repeats only the failed load. The technical message stays in the `Techninė informacija` disclosure. Input the page cannot look up is not a load error: it gets a plain `.notice.error` with `role="alert"` that says what to enter. |
+| Unknown address | `PageNotFound`: links to every section. It is prerendered as `404.html`, without scripts and with absolute links, because the server shows it at any depth. |
 | Search pending | The homepage shows `Ieškoma…` in place of the totals line. |
 | Search or filter active | The homepage totals line (`Įrašai // Pavartojimai`) appears; without one, the headline note gives the whole source. An exact match adds its place by frequency, as a range when tied. |
 

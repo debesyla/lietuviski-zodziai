@@ -104,6 +104,7 @@ vi.mock('../../../src/lib/blkt-wordform-profile', () => ({
 }));
 
 import { loadBlktLicenceTexts, loadBlktWordformProfile, lookupBlktWordform } from '../../../src/lib/blkt-wordform-profile';
+import { WordQueryError } from '../../../src/lib/utils';
 import Page from '../../../src/routes/blkt-profilis/+page.svelte';
 
 beforeEach(() => {
@@ -257,4 +258,60 @@ it('forgets the lookup and ?q= when an empty query is submitted', async () => {
 
   expect(window.location.search).toBe('');
   expect(queryByRole('heading', { name: 'žodis' })).not.toBeInTheDocument();
+});
+
+it('offers a retry when a lookup or the licence texts fail to load', async () => {
+  vi.mocked(lookupBlktWordform).mockRejectedValueOnce(new Error('Failed to fetch'));
+  const user = userEvent.setup();
+  const { getByRole, getByText, queryByRole } = render(Page);
+  await waitFor(() => expect(getByRole('button', { name: 'ponas' })).toBeInTheDocument());
+  await user.click(getByRole('button', { name: 'ponas' }));
+  await waitFor(() => expect(getByRole('alert')).toHaveTextContent('Nepavyko įkelti žodžio „ponas“ duomenų.'));
+  await user.click(getByRole('button', { name: 'Bandyti dar kartą' }));
+  await waitFor(() => expect(getByRole('heading', { name: 'žodis' })).toBeInTheDocument());
+  expect(vi.mocked(lookupBlktWordform).mock.calls.map(([, word]) => word)).toEqual(['ponas', 'ponas']);
+
+  vi.mocked(loadBlktLicenceTexts).mockRejectedValueOnce(new Error('Licence missing'));
+  await user.click(getByRole('button', { name: 'Atsisiųsti JSON' }));
+  await waitFor(() => expect(getByRole('alert')).toHaveTextContent('Nepavyko paruošti JSON failo.'));
+  expect(getByText('Licence missing').closest('details')).toBeInTheDocument();
+  // The next word starts without the old download failure.
+  await user.click(getByRole('button', { name: 'tauta' }));
+  await waitFor(() => expect(getByRole('heading', { name: 'žodis' })).toBeInTheDocument());
+  expect(queryByRole('alert')).not.toBeInTheDocument();
+});
+
+it('asks for another word, not another attempt, when the form cannot be looked up', async () => {
+  vi.mocked(lookupBlktWordform).mockRejectedValueOnce(new WordQueryError('Įveskite kitą žodį.'));
+  const user = userEvent.setup();
+  const { getByLabelText, getByRole, queryByRole } = render(Page);
+  await waitFor(() => expect(getByRole('button', { name: 'Ieškoti' })).toBeInTheDocument());
+  await user.type(getByLabelText('Viena žodžio forma'), 'covid19{Enter}');
+  await waitFor(() => expect(getByRole('alert')).toHaveTextContent(/^Įveskite kitą žodį\.$/));
+  expect(queryByRole('button', { name: 'Bandyti dar kartą' })).not.toBeInTheDocument();
+});
+
+it.each([['arrive', false], ['fail', true]])('keeps a JSON download with its own word when the licence texts %s after another lookup', async (_name, fails) => {
+  let settle;
+  vi.mocked(loadBlktLicenceTexts).mockReturnValueOnce(new Promise((resolve, reject) => {
+    settle = () => fails ? reject(new Error('Licence missing')) : resolve([]);
+  }));
+  vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:blkt-result');
+  vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+  const names = [];
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () { names.push(this.download); });
+  const user = userEvent.setup();
+  const { getByRole, queryByRole } = render(Page);
+  await waitFor(() => expect(getByRole('button', { name: 'ponas' })).toBeInTheDocument());
+  await user.click(getByRole('button', { name: 'ponas' }));
+  await waitFor(() => expect(getByRole('heading', { name: 'žodis' })).toBeInTheDocument());
+  await user.click(getByRole('button', { name: 'Atsisiųsti JSON' }));
+
+  vi.mocked(lookupBlktWordform).mockResolvedValueOnce({ ...result, word: 'tauta' });
+  await user.click(getByRole('button', { name: 'tauta' }));
+  await waitFor(() => expect(getByRole('heading', { name: 'tauta' })).toBeInTheDocument());
+  settle();
+  await waitFor(() => expect(getByRole('button', { name: 'Atsisiųsti JSON' })).toBeEnabled());
+  expect(names).toEqual(fails ? [] : ['blkt-žodis.json']);
+  expect(queryByRole('alert')).not.toBeInTheDocument();
 });

@@ -1,6 +1,7 @@
 /** Bounded exact-wordform lookup for the privacy-safe BLKT aggregate product. */
 
 import { base } from '$app/paths';
+import { WordQueryError } from './utils';
 
 const PRODUCT_ID = 'vssa-2026-blkt-wordform-profile';
 const PRODUCT_ROOT = `${base}/data-products/${PRODUCT_ID}/`;
@@ -709,7 +710,7 @@ export async function lookupBlktWordform(profile: LoadedBlktWordformProfile, que
   const word = normalizeBlktWordformQuery(query);
   if (!word) return null;
   if (!/^\p{L}{1,64}$/u.test(word)) {
-    throw new Error('Įveskite vieną 1–64 raidžių žodį be skaitmenų ar skyrybos ženklų.');
+    throw new WordQueryError('Įveskite vieną 1–64 raidžių žodį be skaitmenų ar skyrybos ženklų.');
   }
   const routedPage = findRange(profile.index.routing.pages, word);
   if (!routedPage) return null;

@@ -2,6 +2,7 @@
   import SectionHeading from '../../components/SectionHeading.svelte';
   import RateBars from '../../components/RateBars.svelte';
   import WordLookup from '../../components/WordLookup.svelte';
+  import LoadError from '../../components/LoadError.svelte';
   import PageMeta from '../../components/PageMeta.svelte';
   import WordElsewhere from '../../components/WordElsewhere.svelte';
   import WordNotFound from '../../components/WordNotFound.svelte';
@@ -22,18 +23,20 @@
   import { researchTool } from '$lib/research-tools';
   import { isSingleWord, normalizeWordQuery, readWordQuery, useWordQuery } from '$lib/word-query';
   import { spreadReadout } from '$lib/readout';
-  import { formatNumber } from '$lib/utils';
+  import { formatNumber, WordQueryError } from '$lib/utils';
 
   const tool = researchTool('blkt-profilis');
 
   let profile = $state<LoadedBlktWordformProfile | null>(null);
   let loading = $state(true);
   let loadError = $state<string | null>(null);
+  let loadAttempt = $state(0);
   let query = $state('');
   let result = $state<BlktWordformResult | null>(null);
   let searchedWord = $state('');
   let lookupLoading = $state(false);
   let lookupError = $state<string | null>(null);
+  let queryError = $state<string | null>(null);
   let downloadLoading = $state(false);
   let downloadError = $state<string | null>(null);
   let requestNumber = 0;
@@ -83,6 +86,8 @@
     searchedWord = word;
     result = null;
     lookupError = null;
+    queryError = null;
+    downloadError = null;
     lookupLoading = false;
     if (!profile || !isSingleWord(word)) return;
     lookupLoading = true;
@@ -90,7 +95,10 @@
       const loaded = await lookupBlktWordform(profile, word);
       if (request === requestNumber) result = loaded;
     } catch (cause) {
-      if (request === requestNumber) lookupError = cause instanceof Error ? cause.message : String(cause);
+      if (request !== requestNumber) return;
+      // A form the source cannot hold needs another word, not another attempt.
+      if (cause instanceof WordQueryError) queryError = cause.message;
+      else lookupError = cause instanceof Error ? cause.message : String(cause);
     } finally {
       if (request === requestNumber) lookupLoading = false;
     }
@@ -125,34 +133,37 @@
   }
 
   async function downloadResult() {
-    if (!result || !profile || downloadLoading) return;
+    // Another word may be opened while the licence texts load.
+    const activeProfile = profile;
+    const activeResult = result;
+    if (!activeResult || !activeProfile || downloadLoading) return;
     downloadLoading = true;
     downloadError = null;
     try {
-      const licences = await loadBlktLicenceTexts(profile);
+      const licences = await loadBlktLicenceTexts(activeProfile);
       saveJson({
         schemaVersion: 1,
-        productId: profile.manifest.id,
-        word: result.word,
-        sourceScopeCaveat: profile.metadata.sourceScopeCaveat,
-        sourceLicences: profile.metadata.sourceLicences,
-        corpus: result.corpus,
-        documentTypes: result.documentTypes,
-        periods: result.periods,
-        rate: profile.metadata.rate,
-        tokenizer: profile.metadata.tokenizer,
-        disclosure: profile.metadata.disclosure,
-        permission: profile.metadata.permission,
-        exclusions: profile.metadata.exclusions,
+        productId: activeProfile.manifest.id,
+        word: activeResult.word,
+        sourceScopeCaveat: activeProfile.metadata.sourceScopeCaveat,
+        sourceLicences: activeProfile.metadata.sourceLicences,
+        corpus: activeResult.corpus,
+        documentTypes: activeResult.documentTypes,
+        periods: activeResult.periods,
+        rate: activeProfile.metadata.rate,
+        tokenizer: activeProfile.metadata.tokenizer,
+        disclosure: activeProfile.metadata.disclosure,
+        permission: activeProfile.metadata.permission,
+        exclusions: activeProfile.metadata.exclusions,
         source: {
-          url: profile.manifest.provenance.sourceUrl,
-          licence: profile.manifest.provenance.licence,
-          citation: profile.manifest.provenance.citation,
-          rights: { ...profile.metadata.rights, licences }
+          url: activeProfile.manifest.provenance.sourceUrl,
+          licence: activeProfile.manifest.provenance.licence,
+          citation: activeProfile.manifest.provenance.citation,
+          rights: { ...activeProfile.metadata.rights, licences }
         }
-      }, `blkt-${result.word}.json`);
+      }, `blkt-${activeResult.word}.json`);
     } catch (cause) {
-      downloadError = cause instanceof Error ? cause.message : String(cause);
+      if (result === activeResult) downloadError = cause instanceof Error ? cause.message : String(cause);
     } finally {
       downloadLoading = false;
     }
@@ -160,6 +171,7 @@
 
   $effect(() => {
     let cancelled = false;
+    loadAttempt;
     loading = true;
     loadError = null;
     loadBlktWordformProfile().then((loaded) => {
@@ -192,10 +204,7 @@
   {#if loading}
     <p class="note" role="status" aria-live="polite">Kraunama BLKT profilio suvestinė…</p>
   {:else if loadError}
-    <div class="notice error" role="alert">
-      <p><strong>Nepavyko įkelti profilio.</strong></p>
-      <p>{loadError}</p>
-    </div>
+    <LoadError title="Nepavyko įkelti profilio." detail={loadError} onretry={() => loadAttempt += 1} />
   {:else if profile}
     <WordLookup
       id="blkt-word"
@@ -210,8 +219,10 @@
 
     {#if lookupLoading}
       <p class="note" role="status" aria-live="polite">Ieškoma paskelbtame profilyje…</p>
+    {:else if queryError}
+      <p class="notice error" role="alert">{queryError}</p>
     {:else if lookupError}
-      <p class="notice error" role="alert">{lookupError}</p>
+      <LoadError title={`Nepavyko įkelti žodžio „${searchedWord}“ duomenų.`} detail={lookupError} onretry={() => void lookup(searchedWord)} />
     {:else if searchedWord && !result}
       <WordNotFound word={searchedWord} title={`Žodis „${searchedWord}“ paskelbtame profilyje nerastas.`} current="blkt-profilis">Jis galėjo būti neaptiktas arba nepraeiti saugos slenksčio. Tai nereiškia, kad tokios raidžių sekos nėra BLKT.</WordNotFound>
     {/if}
@@ -225,7 +236,7 @@
               <h2 id="result-title">{result.word}</h2>
               <ResultDownloads oncsv={downloadCsv} onjson={() => void downloadResult()} busy={downloadLoading} />
             </div>
-            {#if downloadError}<p class="notice error" role="alert">{downloadError}</p>{/if}
+            {#if downloadError}<LoadError title="Nepavyko paruošti JSON failo." detail={downloadError} onretry={() => void downloadResult()} />{/if}
             {#if readout}<Headline figure={readout.figure} text={readout.text} note={readout.note} />{/if}
             <WordElsewhere word={result.word} current="blkt-profilis" />
           </div>
