@@ -93,10 +93,15 @@ export function menuLabel(tool: ResearchTool) {
   return tool.shortLabel.charAt(0).toLocaleUpperCase('lt-LT') + tool.shortLabel.slice(1);
 }
 
-export function toolUrl(tool: ResearchTool, word?: string) {
+export function toolUrl(tool: Pick<ResearchTool, 'path'>, word?: string) {
   const url = `${base}${tool.path}`;
   return word ? `${url}?q=${encodeURIComponent(word.trim())}` : url;
 }
 
-/** Research pages that take a one-word `?q=` lookup. */
-export const wordLookupTools = researchTools.filter((tool) => tool.unit !== null);
+/** The homepage as a destination for a word: its frequency lists hold lemmas. */
+const wordList: WordDestination = { id: 'sarasas', path: '/', unit: 'lema', shortLabel: 'sąrašas' };
+
+export type WordDestination = Pick<ResearchTool, 'id' | 'path' | 'unit' | 'shortLabel'>;
+
+/** Pages that take a one-word `?q=` lookup. */
+export const wordDestinations: WordDestination[] = [wordList, ...researchTools.filter((tool) => tool.unit !== null)];

@@ -23,7 +23,7 @@ it('keeps the initial page quiet, then searches and shows only the selected lemm
   const user = userEvent.setup();
   const { getByRole, getByLabelText, queryByText } = render(SyntaxExplorer);
   await waitFor(() => expect(getByRole('button', { name: 'Ieškoti' })).toBeInTheDocument());
-  expect(queryByText('Atitikmenų nerasta.')).not.toBeInTheDocument();
+  expect(queryByText(/nerasta\./)).not.toBeInTheDocument();
   await user.type(getByLabelText('Lemos pradžia'), 'kalb');
   await user.click(getByRole('button', { name: 'Ieškoti' }));
   await waitFor(() => expect(getByRole('button', { name: 'kalba 2' })).toBeInTheDocument());
@@ -47,7 +47,7 @@ it('reports empty searches and context failures without inventing examples', asy
   expect(getByRole('alert')).toHaveTextContent('Įveskite bent vieną lemos raidę.');
   await user.type(getByLabelText('Lemos pradžia'), 'kalb');
   await user.click(getByRole('button', { name: 'Ieškoti' }));
-  await waitFor(() => expect(getByText('Atitikmenų nerasta.')).toBeInTheDocument());
+  await waitFor(() => expect(getByText('Lemų, prasidedančių „kalb“, nerasta.')).toBeInTheDocument());
   await user.click(getByRole('button', { name: 'Ieškoti' }));
   await waitFor(() => expect(getByRole('button', { name: 'kalba 2' })).toBeInTheDocument());
   vi.mocked(loadSyntaxContexts).mockRejectedValueOnce(new Error('Nepavyko įkelti sakinių.'));

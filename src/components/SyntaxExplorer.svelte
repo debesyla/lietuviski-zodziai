@@ -2,6 +2,7 @@
   import SectionHeading from './SectionHeading.svelte';
   import WordLookup from './WordLookup.svelte';
   import WordElsewhere from './WordElsewhere.svelte';
+  import WordNotFound from './WordNotFound.svelte';
   import {
     loadSyntaxContexts,
     loadSyntaxOverview,
@@ -10,7 +11,7 @@
     type SyntaxLemma,
     type SyntaxOverviewData
   } from '$lib/syntax-context';
-  import { readWordQuery, writeWordQuery } from '$lib/word-query';
+  import { normalizeWordQuery, readWordQuery, useWordQuery } from '$lib/word-query';
 
   // Plain-language names for the most common ALKSNIS relation labels.
   const relationNames: Record<string, string> = {
@@ -33,7 +34,7 @@
   let error = $state<string | null>(null);
   let query = $state('');
   let searching = $state(false);
-  let searched = $state(false);
+  let searchedTerm = $state('');
   let searchError = $state<string | null>(null);
   let results = $state<SyntaxLemma[]>([]);
   let resultTotal = $state(0);
@@ -68,25 +69,32 @@
     }));
   }
 
-  async function search(value: string) {
-    if (!overview) return;
+  const address = useWordQuery((word) => {
+    query = word;
+    void lookup(word);
+  });
+
+  function search(value: string) {
+    address.push(value);
+    void lookup(value);
+    if (!searchedTerm) searchError = 'Įveskite bent vieną lemos raidę.';
+  }
+
+  // An empty term returns the page to its first state.
+  async function lookup(value: string) {
     const request = ++searchRequest;
     ++contextRequest;
     contextLoading = false;
-    const term = value.trim();
+    const term = normalizeWordQuery(value);
+    searchedTerm = term;
+    searching = false;
     searchError = null;
     results = [];
     resultTotal = 0;
     selectedLemma = null;
     contexts = [];
     contextError = null;
-    if (!term) {
-      searching = false;
-      searchError = 'Įveskite bent vieną lemos raidę.';
-      return;
-    }
-    writeWordQuery(term);
-    searched = true;
+    if (!overview || !term) return;
     searching = true;
     try {
       const found = await searchSyntaxLemmas(overview.manifest, term);
@@ -129,7 +137,7 @@
       overview = loaded;
       loading = false;
       query = readWordQuery();
-      if (query) void search(query);
+      if (query) void lookup(query);
     }).catch((cause) => {
       if (cancelled) return;
       error = cause instanceof Error ? cause.message : String(cause);
@@ -163,8 +171,8 @@
 
     {#if searchError}
       <p class="notice error" role="alert">{searchError}</p>
-    {:else if searched && !searching && resultTotal === 0}
-      <p class="notice" role="status" aria-live="polite">Atitikmenų nerasta.</p>
+    {:else if searchedTerm && !searching && resultTotal === 0}
+      <WordNotFound word={searchedTerm} title={`Lemų, prasidedančių „${searchedTerm}“, nerasta.`} current="sintakse">Ieškoma tik ALKSNIS medyne. Tai nereiškia, kad žodžio nėra lietuvių kalboje.</WordNotFound>
     {/if}
 
     {#if results.length > 0}

@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { toolUrl, wordLookupTools } from '$lib/research-tools';
+  import { toolUrl, wordDestinations } from '$lib/research-tools';
 
-  // Links the same word to the other research pages through their `?q=`,
+  // Links the same word to the other word pages through their `?q=`,
   // grouped by what each page searches, so a lemma is never passed off as a form.
   let { word, current }: { word: string; current?: string } = $props();
 
   const units = ['žodžio forma', 'lema'] as const;
   const groups = $derived(units
-    .map((unit) => ({ unit, tools: wordLookupTools.filter((tool) => tool.unit === unit && tool.id !== current) }))
+    .map((unit) => ({ unit, tools: wordDestinations.filter((tool) => tool.unit === unit && tool.id !== current) }))
     .filter((group) => group.tools.length > 0));
 </script>
 

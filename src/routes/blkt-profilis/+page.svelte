@@ -4,6 +4,7 @@
   import WordLookup from '../../components/WordLookup.svelte';
   import PageMeta from '../../components/PageMeta.svelte';
   import WordElsewhere from '../../components/WordElsewhere.svelte';
+  import WordNotFound from '../../components/WordNotFound.svelte';
   import Headline from '../../components/Headline.svelte';
   import TableScroll from '../../components/TableScroll.svelte';
   import ResultDownloads from '../../components/ResultDownloads.svelte';
@@ -19,7 +20,7 @@
   import { saveCsv, saveJson, type CsvCell } from '$lib/download';
   import { site } from '$lib/site';
   import { researchTool } from '$lib/research-tools';
-  import { readWordQuery, writeWordQuery } from '$lib/word-query';
+  import { isSingleWord, normalizeWordQuery, readWordQuery, useWordQuery } from '$lib/word-query';
   import { spreadReadout } from '$lib/readout';
   import { formatNumber } from '$lib/utils';
 
@@ -30,7 +31,7 @@
   let loadError = $state<string | null>(null);
   let query = $state('');
   let result = $state<BlktWordformResult | null>(null);
-  let searched = $state(false);
+  let searchedWord = $state('');
   let lookupLoading = $state(false);
   let lookupError = $state<string | null>(null);
   let downloadLoading = $state(false);
@@ -65,16 +66,28 @@
     return formatNumber(value, { maximumFractionDigits: 2 });
   }
 
-  async function search(value: string) {
-    if (!profile || !value.trim()) return;
-    writeWordQuery(value);
+  const address = useWordQuery((word) => {
+    query = word;
+    void lookup(word);
+  });
+
+  function search(value: string) {
+    address.push(value);
+    void lookup(value);
+  }
+
+  // An empty word returns the page to its first state.
+  async function lookup(value: string) {
+    const word = normalizeWordQuery(value);
     const request = ++requestNumber;
-    searched = true;
+    searchedWord = word;
     result = null;
     lookupError = null;
+    lookupLoading = false;
+    if (!profile || !isSingleWord(word)) return;
     lookupLoading = true;
     try {
-      const loaded = await lookupBlktWordform(profile, value);
+      const loaded = await lookupBlktWordform(profile, word);
       if (request === requestNumber) result = loaded;
     } catch (cause) {
       if (request === requestNumber) lookupError = cause instanceof Error ? cause.message : String(cause);
@@ -154,7 +167,7 @@
       profile = loaded;
       loading = false;
       query = readWordQuery();
-      if (query) void search(query);
+      if (query) void lookup(query);
     }).catch((cause) => {
       if (cancelled) return;
       loadError = cause instanceof Error ? cause.message : String(cause);
@@ -199,8 +212,8 @@
       <p class="note" role="status" aria-live="polite">Ieškoma paskelbtame profilyje…</p>
     {:else if lookupError}
       <p class="notice error" role="alert">{lookupError}</p>
-    {:else if searched && !result}
-      <p class="notice" role="status"><strong>Žodis paskelbtame profilyje nerastas.</strong> Jis galėjo būti neaptiktas arba nepraeiti saugos slenksčio. Tai nereiškia, kad tokios raidžių sekos nėra BLKT.</p>
+    {:else if searchedWord && !result}
+      <WordNotFound word={searchedWord} title={`Žodis „${searchedWord}“ paskelbtame profilyje nerastas.`} current="blkt-profilis">Jis galėjo būti neaptiktas arba nepraeiti saugos slenksčio. Tai nereiškia, kad tokios raidžių sekos nėra BLKT.</WordNotFound>
     {/if}
 
     <div class="sections">

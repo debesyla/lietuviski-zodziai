@@ -4,6 +4,7 @@
   import WordLookup from '../../components/WordLookup.svelte';
   import PageMeta from '../../components/PageMeta.svelte';
   import WordElsewhere from '../../components/WordElsewhere.svelte';
+  import WordNotFound from '../../components/WordNotFound.svelte';
   import Headline from '../../components/Headline.svelte';
   import TableScroll from '../../components/TableScroll.svelte';
   import ResultDownloads from '../../components/ResultDownloads.svelte';
@@ -17,7 +18,7 @@
   import { saveCsv, saveJson } from '$lib/download';
   import { site } from '$lib/site';
   import { researchTool } from '$lib/research-tools';
-  import { readWordQuery, writeWordQuery } from '$lib/word-query';
+  import { isSingleWord, normalizeWordQuery, readWordQuery, useWordQuery } from '$lib/word-query';
   import { namedPairSentence, spreadReadout } from '$lib/readout';
   import { formatNumber } from '$lib/utils';
 
@@ -30,7 +31,7 @@
   let result = $state<GenreProfileLookupResult | null>(null);
   let lookupError = $state<string | null>(null);
   let lookupLoading = $state(false);
-  let searched = $state(false);
+  let searchedWord = $state('');
   let requestNumber = 0;
 
   // The page asks "romanuose ar laikraščiuose?", so those two genres get their own sentence.
@@ -50,16 +51,28 @@
     return value === null ? 'Neaptikta' : formatNumber(value, { maximumFractionDigits: 2 });
   }
 
-  async function search(value: string) {
-    if (!profile || !value.trim()) return;
-    writeWordQuery(value);
-    searched = true;
+  const address = useWordQuery((word) => {
+    query = word;
+    void lookup(word);
+  });
+
+  function search(value: string) {
+    address.push(value);
+    void lookup(value);
+  }
+
+  // An empty word returns the page to its first state.
+  async function lookup(value: string) {
+    const word = normalizeWordQuery(value);
+    const request = ++requestNumber;
+    searchedWord = word;
     result = null;
     lookupError = null;
+    lookupLoading = false;
+    if (!profile || !isSingleWord(word)) return;
     lookupLoading = true;
-    const request = ++requestNumber;
     try {
-      const loaded = await lookupCcllGenreWord(profile, value);
+      const loaded = await lookupCcllGenreWord(profile, word);
       if (request !== requestNumber) return;
       result = loaded;
     } catch (cause) {
@@ -111,7 +124,7 @@
       profile = loaded;
       loading = false;
       query = readWordQuery();
-      if (query) void search(query);
+      if (query) void lookup(query);
     }).catch((cause) => {
       if (cancelled) return;
       loadError = cause instanceof Error ? cause.message : String(cause);
@@ -157,8 +170,8 @@
       <p class="note" role="status" aria-live="polite">Ieškoma žodžio formos…</p>
     {:else if lookupError}
       <p class="notice error" role="alert">{lookupError}</p>
-    {:else if searched && !result}
-      <p class="notice" role="status"><strong>Forma nerasta.</strong> Ji neaptikta šiuose žanruose. Tai nereiškia, kad jos nėra lietuvių kalboje ar kad jos dažnis lygus nuliui.</p>
+    {:else if searchedWord && !result}
+      <WordNotFound word={searchedWord} title={`Forma „${searchedWord}“ nerasta.`} current="zanru-profilis">Ji neaptikta šiuose žanruose. Tai nereiškia, kad jos nėra lietuvių kalboje ar kad jos dažnis lygus nuliui.</WordNotFound>
     {/if}
     <!-- One short sentence for screen readers instead of announcing the whole result. -->
     <p class="sr-only" role="status" aria-live="polite">{result ? (readout?.text ?? result.word) : ''}</p>

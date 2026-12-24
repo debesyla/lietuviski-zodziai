@@ -7,6 +7,7 @@
   import { loadCatalog, type DatasetCatalog } from '$lib/data';
   import { site } from '$lib/site';
   import { researchTools, toolUrl } from '$lib/research-tools';
+  import { readUrlParam, readWordQuery, useWordQuery } from '$lib/word-query';
 
   const catalogueUrl = `${base}/duomenu-katalogas`;
 
@@ -14,11 +15,23 @@
   let catalogLoading = $state(true);
   let catalogError = $state<string | null>(null);
   let selectedDatasetId = $state('');
+  let searchQuery = $state('');
 
   let selectedDataset = $derived(catalog?.datasets.find((dataset) => dataset.id === selectedDatasetId));
 
+  const address = useWordQuery(readAddress);
+
+  function readAddress() {
+    searchQuery = readWordQuery();
+    if (!catalog) return;
+    const requestedSource = readUrlParam('source');
+    selectedDatasetId = catalog.datasets.find(dataset => dataset.id === requestedSource)?.id
+      ?? catalog.defaultDatasetId ?? catalog.datasets[0]?.id ?? '';
+  }
+
   function selectDataset(event: Event) {
     selectedDatasetId = (event.currentTarget as HTMLSelectElement).value;
+    address.replace(searchQuery, { source: selectedDatasetId });
   }
 
   $effect(() => {
@@ -28,9 +41,7 @@
     loadCatalog().then((loadedCatalog) => {
       if (cancelled) return;
       catalog = loadedCatalog;
-      const requestedSource = new URLSearchParams(window.location.search).get('source');
-      selectedDatasetId = loadedCatalog.datasets.find(dataset => dataset.id === requestedSource)?.id
-        ?? loadedCatalog.defaultDatasetId ?? loadedCatalog.datasets[0]?.id ?? '';
+      readAddress();
       catalogLoading = false;
     }).catch((error) => {
       if (cancelled) return;
@@ -79,7 +90,7 @@
       <p class="notice error" role="alert">{catalogError}</p>
       {@render researchCards()}
     {:else if catalog && catalog.datasets.length > 0}
-      {#if selectedDataset}<DataLoader filename={selectedDataset.file} datasets={catalog.datasets} {selectedDatasetId} onselectDataset={selectDataset} afterTopWords={researchCards} />{/if}
+      {#if selectedDataset}<DataLoader filename={selectedDataset.file} datasets={catalog.datasets} {selectedDatasetId} onselectDataset={selectDataset} bind:searchQuery onsearch={(word) => address.replace(word)} afterTopWords={researchCards} />{/if}
     {:else}
       <p role="status">{t('noDatasets')}</p>
       {@render researchCards()}

@@ -135,7 +135,7 @@ it('submits from the keyboard and renders an accessible, denominator-aware resul
   await user.keyboard('{Enter}');
 
   await waitFor(() => expect(getByRole('heading', { name: 'žodis' })).toBeInTheDocument());
-  expect(lookupBlktWordform).toHaveBeenCalledWith(profile, '  ŽODIS  ');
+  expect(lookupBlktWordform).toHaveBeenCalledWith(profile, 'ŽODIS');
   // The whole-corpus figures are shown as facts; only sliced results need a table.
   expect(getAllByRole('table')).toHaveLength(1);
   expect(getByText('Milijonui žodžių', { selector: 'dt' }).nextElementSibling).toHaveTextContent('111111,11');
@@ -205,10 +205,12 @@ it('explains a no-result response without presenting it as a zero', async () => 
   await user.type(getByLabelText('Viena žodžio forma'), 'nerasta');
   await user.click(getByRole('button', { name: 'Ieškoti' }));
 
-  await waitFor(() => expect(getByText('Žodis paskelbtame profilyje nerastas.')).toBeInTheDocument());
+  await waitFor(() => expect(getByText('Žodis „nerasta“ paskelbtame profilyje nerastas.')).toBeInTheDocument());
   expect(getByText(/galėjo būti neaptiktas arba nepraeiti saugos slenksčio/i)).toBeInTheDocument();
   expect(getByText(/nereiškia, kad tokios raidžių sekos nėra BLKT/i)).toBeInTheDocument();
   expect((await axe.run(document.body, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
+  // Another source may still have the form.
+  expect(getByRole('navigation', { name: '„nerasta“ kituose šaltiniuose' })).toBeInTheDocument();
 });
 
 it('runs the lookup from a shared ?q= link', async () => {
@@ -230,4 +232,29 @@ it('keeps each lookup in ?q= so it can be shared', async () => {
   await user.keyboard('{Enter}');
 
   expect(window.location.search).toBe(`?q=${encodeURIComponent('Žodis')}`);
+});
+
+it('asks for one word instead of looking up several', async () => {
+  window.history.replaceState(null, '', '/blkt-profilis?q=Meilė+ir');
+  vi.mocked(lookupBlktWordform).mockClear();
+  const { getByLabelText, getByText, queryByRole } = render(Page);
+
+  await waitFor(() => expect(getByText('Įveskite vieną žodį.')).toBeInTheDocument());
+  expect(getByText(/„Meilė ir“ – keli žodžiai/)).toBeInTheDocument();
+  expect(getByLabelText('Viena žodžio forma')).toHaveValue('Meilė ir');
+  expect(lookupBlktWordform).not.toHaveBeenCalled();
+  expect(queryByRole('navigation')).not.toBeInTheDocument();
+});
+
+it('forgets the lookup and ?q= when an empty query is submitted', async () => {
+  window.history.replaceState(null, '', '/blkt-profilis?q=žodis');
+  const user = userEvent.setup();
+  const { getByLabelText, getByRole, queryByRole } = render(Page);
+
+  await waitFor(() => expect(queryByRole('heading', { name: 'žodis' })).toBeInTheDocument());
+  await user.clear(getByLabelText('Viena žodžio forma'));
+  await user.click(getByRole('button', { name: 'Ieškoti' }));
+
+  expect(window.location.search).toBe('');
+  expect(queryByRole('heading', { name: 'žodis' })).not.toBeInTheDocument();
 });

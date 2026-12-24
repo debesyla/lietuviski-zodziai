@@ -28,7 +28,8 @@ Every page uses the same column, `min(100%, 75ch)`, and the same parts:
    lists the five research pages by their short names (`Žanrai // Laikotarpiai
    // Karo metas // Sintaksė // Žodynas`); the current one is bold without an
    underline. The same short names are used in the "kitur" links, which are
-   grouped by what each page searches (`kaip žodžio forma`, `kaip lema`).
+   grouped by what each page searches (`kaip žodžio forma`, `kaip lema`). There
+   the homepage list is `sąrašas`, a lemma destination.
 2. Page heading: `SectionHeading`, the `// Heading` label, followed by
    one plain sentence that says what the page answers.
 3. Main tool: the homepage explorer, or `WordLookup` on research pages.
@@ -58,13 +59,35 @@ Grid gaps own the spacing, so direct children have no margins.
 | `SectionHeading` | The `//` section label (`h2` or `h3`). The text is full colour for contrast; only the decorative `//` is dimmed (35%). |
 | `WordLookup` | Label, text input, primary button, hint and clickable example words. |
 | `RateBars` | Every horizontal bar chart: labelled rows, value on the right, `Neaptikta` for missing data. |
+| `WordElsewhere` | The "kitur" line: the same word on the other word pages. Pass `current` to leave out the page it is on. |
+| `WordNotFound` | The no-result state of a word search, with the "kitur" links; asks for one word when several were entered. |
 | `ResultDownloads` | `Atsisiųsti CSV // JSON` next to a research result's word. |
 | `TableScroll` | Wraps wide tables; becomes a focusable, labelled region only when it overflows. |
 | `DataLoader`, `FrequencyDashboard`, `DataTable` | The homepage explorer. |
 
-Research pages keep the last lookup in `?q=` (`$lib/word-query`), so a copied
-link opens the same word. Only a `?q=` on load triggers a data request. Each
-result announces one short sentence, its readout, through a persistent
+### The word in the URL
+
+Every word page keeps its lookup in `?q=`, so a copied link, a reload and
+back/forward open the same word. `$lib/word-query` is the only code that reads
+or writes it:
+
+```ts
+const address = useWordQuery((word) => { query = word; void lookup(word); });
+```
+
+- `useWordQuery(onrestore)` is called while the component initialises.
+  `onrestore` runs on back, forward and links to the same page, with `''` when
+  there is no `?q=`. It does not run on load: read `readWordQuery()` once the
+  data is ready. A page without `?q=` must not request lookup data.
+- `address.push(word)` is for an explicit lookup and adds a history entry.
+  Research pages use it; submitting an empty query clears the result.
+- `address.replace(word, params)` keeps the same history entry. The homepage
+  uses it as typing settles, and to write `?source=` when the source changes.
+  A source change keeps the query and resets the part-of-speech filter.
+- An empty word removes `?q=`. Other parameters are kept.
+- `isSingleWord` guards the lookup of a page that searches one word form.
+
+Each result announces one short sentence, its readout, through a persistent
 `.sr-only` status; the result itself is not a live region.
 
 The dictionary page has no lookup. Its headline compares the most and least
@@ -81,7 +104,7 @@ messages, as in the dago.lt tools), `.facts` (label and value grid),
 | State | Treatment |
 | --- | --- |
 | Loading | A `.note` with `role="status"`; no zero values or empty tables. |
-| Empty result | A `.notice` that says what was not found and that absence is not zero. |
+| Empty result | `WordNotFound`: a `.notice` that names the word, says what its absence means in this source and that it is not zero, then the "kitur" links. No totals are shown. Several words get a request for one instead. |
 | Error | A `.notice.error` with `role="alert"` and a short recovery hint. |
 | Search pending | The homepage shows `Ieškoma…` in place of the totals line. |
 | Search or filter active | The homepage totals line (`Įrašai // Pavartojimai`) appears; without one, the headline note gives the whole source. An exact match adds its place by frequency, as a range when tied. |
