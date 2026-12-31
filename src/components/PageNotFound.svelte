@@ -1,6 +1,7 @@
 <script lang="ts">
   import { base } from '$app/paths';
   import { researchPages, toolUrl, wordPage } from '$lib/research-tools';
+  import Bobute from './Bobute.svelte';
   import SectionHeading from './SectionHeading.svelte';
 
   const links = [
@@ -19,10 +20,10 @@
 <main>
   <header class="stack">
     <SectionHeading>Puslapis nerastas</SectionHeading>
-    <p>Tokio puslapio čia nėra. Gal nuoroda pasenusi arba adrese įsivėlė klaida.</p>
+    <Bobute />
   </header>
   <nav class="stack" aria-label="Svetainės puslapiai">
-    <p>Galite eiti čia:</p>
+    <p>Va, visko yra. Dar šilta.</p>
     <ul>
       {#each links as link (link.href)}<li><a href={link.href}>{link.label}</a></li>{/each}
     </ul>
