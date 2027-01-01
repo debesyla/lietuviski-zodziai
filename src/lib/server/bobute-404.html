@@ -1,0 +1,214 @@
+<!doctype html>
+<!--
+  Interneto bobutė, the standard dago 404. Template: dago-weblog, drafts/404/bobute.html
+  src/routes/404.html/+server.ts replaces %base% with the configured base path.
+  The links must stay absolute: this one file is served at any depth.
+-->
+<html lang="lt">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Tokio puslapio nėra // dažniausi lietuviški žodžiai // dago</title>
+    <link rel="icon" type="image/png" href="https://dago.lt/assets/img/dago-icon.png" />
+    <link rel="stylesheet" href="https://dago.lt/assets/styles/reset.css?v=20261220" />
+    <link rel="stylesheet" href="https://dago.lt/assets/styles/dago.css?v=20261220" />
+    <style>
+      main {
+        max-width: min(100%, 75ch);
+      }
+      .origin,
+      .separator {
+        opacity: 0.2;
+      }
+      .origin {
+        text-decoration: none;
+      }
+      .menu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 0.75rem;
+        margin-bottom: 1.5rem;
+        font-size: 0.875rem;
+        color: hsl(var(--theme) / 0.7);
+      }
+      .menu a {
+        color: inherit;
+      }
+      .bobute-chain,
+      .bobute-dish {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      /* The longest speaker is 8 characters at 0.875rem, so 7 of the li's ch. */
+      .bobute-chain > li {
+        display: grid;
+        grid-template-columns: 7ch minmax(0, 1fr);
+        gap: 1.5ch;
+        align-items: baseline;
+        margin: 0;
+        padding: 0.3rem 0;
+        overflow-wrap: anywhere;
+      }
+      .bobute-who {
+        font-size: 0.875rem;
+        color: hsl(var(--theme) / 0.7);
+        text-align: right;
+        /* The column has no slack: Firefox rounds and would break the last letter off. */
+        overflow-wrap: normal;
+      }
+      .bobute,
+      .bobute > .bobute-who {
+        color: hsl(var(--theme));
+        font-weight: bold;
+      }
+      /* Focused only by the script, as a starting point for the next Tab. */
+      .bobute-dish {
+        padding-left: 8.5ch;
+        outline: none;
+      }
+      .bobute-dish > li {
+        margin: 0.4rem 0 0;
+        font-weight: bold;
+      }
+      .bobute-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+        margin-top: 1.5rem;
+      }
+      .bobute-buttons[hidden] {
+        display: none;
+      }
+      .bobute-buttons > button {
+        min-height: 44px;
+      }
+      .bobute-email {
+        margin-top: 2rem;
+        border-top: 1px solid hsl(var(--theme) / 0.35);
+        padding-top: 1.5rem;
+      }
+      .site-footer {
+        max-width: min(100%, 75ch);
+        margin-top: 1.5rem;
+      }
+      .ai-badge {
+        margin-top: 3rem;
+      }
+      /* One line per --turn. Lines keep their space and are only transparent, so
+         nothing moves and a screen reader has them all at once. The buttons are
+         really hidden, so nobody tabs to something they cannot see. */
+      @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+        .bobute-chain > li,
+        .bobute-buttons,
+        .bobute-email {
+          animation: bobute-fade 0.25s ease-out calc(var(--turn, 0) * 0.6s) backwards;
+        }
+        .bobute-buttons {
+          animation-name: bobute-appear;
+        }
+      }
+      @keyframes bobute-fade {
+        from {
+          opacity: 0;
+        }
+      }
+      @keyframes bobute-appear {
+        from {
+          opacity: 0;
+          visibility: hidden;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>dažniausi lietuviški žodžiai <a class="origin" href="https://dago.lt/">// dago</a></h1>
+      <nav class="menu" aria-label="Pagrindinė navigacija">
+        <a href="%base%/">Žodžiai</a>
+        <span class="separator" aria-hidden="true">//</span>
+        <a href="%base%/duomenu-katalogas">Duomenys</a>
+        <span class="separator" aria-hidden="true">//</span>
+        <a href="%base%/apie">Apie</a>
+      </nav>
+
+      <ol class="bobute-chain" id="bobute-chain" role="list">
+        <li style="--turn: 0"><span class="bobute-who">naršyklė</span> <span>„Labas, gal žinai, kur gyvena šitas puslapis?“</span></li>
+        <li style="--turn: 1"><span class="bobute-who">cache</span> <span>„Nežinau, paklausk routerio.“</span></li>
+        <li style="--turn: 2"><span class="bobute-who">routeris</span> <span>„Nemačiau. Klausk tiekėjo.“</span></li>
+        <li style="--turn: 3"><span class="bobute-who">tiekėjas</span> <span>„Pas mus tokio nėra. Skambink bobutei.“</span></li>
+        <li style="--turn: 4" class="bobute"><span class="bobute-who">bobutė</span> <span>„Aš tai nežinau, bet pažįstu kažką, kas pažįsta kažką, kas tikrai žino.“</span></li>
+        <li style="--turn: 5"><span class="bobute-who">kažkas</span> <span>„Bobute, tai kad aš visada tavęs klausiu.“</span></li>
+        <li style="--turn: 6" class="bobute"><span class="bobute-who">bobutė</span> <span>„404, vaikeli. Tokio puslapio nėra. Bet gal valgysi?“</span></li>
+        <li class="bobute"><span class="bobute-who">bobutė</span> <span>„Va, skaniausi. Dar šilti.“</span></li>
+      </ol>
+      <ul class="bobute-dish" id="bobute-dish" role="list" tabindex="-1">
+        <li><a href="%base%/">Dažniausių žodžių sąrašai</a></li>
+        <li><a href="%base%/zodis">Ką šaltiniai sako apie žodį?</a></li>
+        <li><a href="%base%/krepsinio-zargonas">Kaip kalba krepšinio aistruoliai?</a></li>
+      </ul>
+      <div class="bobute-buttons" id="bobute-buttons" style="--turn: 7" hidden>
+        <button type="button" class="primary-button" id="bobute-eat">Taip, valgysiu</button>
+        <button type="button" class="text-button" id="bobute-refuse">Ačiū, nenoriu</button>
+      </div>
+      <!-- Right after the markup, so the food is hidden before the first paint. -->
+      <script>
+        ;(function () {
+          var REFUSALS = [
+            "Kaip tai nenori? Įdėsiu tik truputį.",
+            "Toks sulysęs tas tavo ekranas.",
+            "Tai nors sriubos.",
+            "Jau įdėjau.",
+          ]
+          var chain = document.getElementById("bobute-chain")
+          var dish = document.getElementById("bobute-dish")
+          var buttons = document.getElementById("bobute-buttons")
+          var served = chain.lastElementChild
+          var refusals = 0
+
+          // The address is whatever the visitor was sent to: textContent only.
+          var path = location.pathname
+          try {
+            path = decodeURIComponent(path)
+          } catch (e) {}
+          var letters = Array.from(path)
+          if (letters.length > 60) path = letters.slice(0, 59).join("") + "…"
+          chain.firstElementChild.lastElementChild.textContent =
+            "„Labas, gal žinai, kur gyvena " + path + "?“"
+
+          // The buttons go once the food is out. Focus moves to the list, or it
+          // would be lost with them.
+          function serve() {
+            dish.hidden = false
+            buttons.hidden = true
+            dish.focus()
+          }
+          document.getElementById("bobute-eat").addEventListener("click", function () {
+            chain.appendChild(served)
+            serve()
+          })
+          document.getElementById("bobute-refuse").addEventListener("click", function () {
+            var li = served.cloneNode(true)
+            li.lastElementChild.textContent = "„" + REFUSALS[refusals++] + "“"
+            chain.appendChild(li)
+            if (refusals === REFUSALS.length) serve()
+          })
+
+          served.remove()
+          dish.hidden = true
+          buttons.hidden = false
+          chain.setAttribute("aria-live", "polite")
+        })()
+      </script>
+      <p class="bobute-email" style="--turn: 7">
+        Jei čia kažkas turėjo atsidaryti - parašyk man emeilą ir patvarkysiu. Ups.
+      </p>
+    </main>
+    <footer class="site-footer">
+      <p>Svetainė yra atvirojo kodo (GPL-3.0-or-later): <a href="https://github.com/debesyla/lietuviski-zodziai" target="_blank" rel="noopener">github.com/debesyla/lietuviski-zodziai</a>. Duomenims galioja kiekvieno rinkinio licencija.</p>
+      <p>Reikia pagalbos su duomenų integracija? Galiu padėti. <strong>labas (sraigė) dago.lt</strong></p>
+      <div class="ai-badge"><a href="https://weblog.dago.lt/mano-ai-di-politika" target="_blank" rel="noopener" class="print-a-no-link"><img src="https://dago.lt/assets/img/byai.png" srcset="https://dago.lt/assets/img/byai.png 1x, https://dago.lt/assets/img/byai@2x.png 2x" alt="Sukūrė DI, ne žmogus" width="132" height="43" /></a></div>
+    </footer>
+  </body>
+</html>

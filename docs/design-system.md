@@ -242,7 +242,7 @@ messages, as in the dago.lt tools), `.facts` (label and value grid),
 | Loading | A `.note` with `role="status"`; no zero values or empty tables. |
 | Empty result | `WordNotFound`: a `.notice` that names the word, says what its absence means in this source and that it is not zero, then the "kitur" links. No totals are shown. Several words get a request for one instead, except in a specialist collection. |
 | Error | `LoadError`: what failed, a recovery hint and `Bandyti dar kartą`, which repeats only the failed load. The technical message stays in the `Techninė informacija` disclosure. Input the page cannot look up is not a load error: it gets a plain `.notice.error` with `role="alert"` that says what to enter. |
-| Unknown address | `PageNotFound`: links to every section. It is prerendered as `404.html`, without scripts and with absolute links, because the server shows it at any depth. |
+| Unknown address | Interneto bobutė, the shared 404 page of every dago site, not a page of this app: `src/lib/server/bobute-404.html`, from `drafts/404/bobute.html` in dago-weblog. Only the site name, menu, serving line, three links and footer are ours. It is prerendered as `404.html` with absolute links, because the server shows it at any depth, and works without JavaScript. |
 | Search pending | The homepage shows `Ieškoma…` in place of the totals line. |
 | Search or filter active | The homepage totals line (`Įrašai // Pavartojimai`) appears; without one, the headline note gives the whole source. An exact match adds its place by frequency, as a range when tied. |
 
