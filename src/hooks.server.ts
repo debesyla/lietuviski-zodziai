@@ -14,19 +14,7 @@ const handleCatalogue: Handle = async ({ event, resolve }) => {
   });
 };
 
-/**
- * Prerendered pages link to files relative to their own address. 404.html is
- * served at any address, however deep, so its links start at the site root.
- */
-const handleNotFoundPage: Handle = ({ event, resolve }) => {
-  const root = event.url.pathname.slice(0, -'404'.length);
-  return resolve(event, {
-    transformPageChunk: ({ html }) => html.replace(/(\s(?:href|src)=")\.\//g, (_match, attribute) => `${attribute}${root}`)
-  });
-};
-
 export const handle: Handle = (input) => {
   if (input.event.route.id === '/duomenu-katalogas') return handleCatalogue(input);
-  if (input.event.route.id === '/404') return handleNotFoundPage(input);
   return input.resolve(input.event);
 };

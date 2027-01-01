@@ -70,7 +70,7 @@ jobs:
             || { echo "::error::homepage links are not rooted at the configured base path"; exit 1; }
 
           # The not-found page is served at any depth, so its links must be absolute.
-          grep -q 'href="/zodziai/zanru-profilis"' build/404.html \
+          grep -q 'href="/zodziai/duomenu-katalogas"' build/404.html \
             || { echo "::error::404.html links are not absolute"; exit 1; }
           grep -qx 'ErrorDocument 404 /zodziai/404.html' build/.htaccess \
             || { echo "::error::.htaccess does not name the 404 page"; exit 1; }
@@ -232,7 +232,7 @@ jobs:
             || { echo "::error::GET $missing failed to complete (network/TLS)"; exit 1; }
           test "$status" = 404 \
             || { echo "::error::GET $missing returned HTTP $status, expected 404"; exit 1; }
-          grep -q 'href="/zodziai/zanru-profilis"' /tmp/zodziai-404.html \
+          grep -q 'id="bobute-chain"' /tmp/zodziai-404.html \
             || { echo "::error::unknown addresses do not show the site's 404 page"; exit 1; }
 
           echo "Deployed $GITHUB_SHA to $SITE/"

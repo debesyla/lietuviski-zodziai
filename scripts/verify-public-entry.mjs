@@ -109,24 +109,26 @@ for (const expected of [
 }
 
 /** 404.html is served at any depth, so nothing in it may depend on the address. */
-function verifyNotFoundPage() {
-  for (const expected of [
-    '<meta name="robots" content="noindex"',
-    `href="${basePath}/_app/immutable/`,
-    ...publicRoutes.map((route) => `href="${basePath}/${route}"`)
-  ]) {
+async function verifyNotFoundPage() {
+  for (const expected of ['<meta name="robots" content="noindex"', 'id="bobute-chain"', 'id="bobute-dish"']) {
     expectIncludes(notFound, expected, '404.html');
   }
+  if (/%base%|KEISK/.test(notFound)) throw new Error('404.html has an unfilled template part');
+  if (notFound.includes('rel="canonical"')) throw new Error('404.html must have no canonical address');
   const addresses = [...notFound.matchAll(/\s(?:href|src)="([^"]*)"/g)].map((match) => match[1]);
-  const relative = addresses.filter((address) => !/^(?:\/|#|https:\/\/)/.test(address));
-  if (relative.length) throw new Error(`404.html has relative addresses: ${relative.join(', ')}`);
-  if (/<script|rel="canonical"/.test(notFound)) throw new Error('404.html must have no scripts and no canonical address');
+  const local = addresses.filter((address) => !address.startsWith('https://'));
+  for (const address of local) {
+    const route = address.startsWith(`${basePath}/`) ? address.slice(basePath.length + 1) : null;
+    if (!publicRoutes.includes(route)) throw new Error(`404.html links to ${address}, which is not an absolute address of a public page`);
+    await access(path.join(outputRoot, `${route || 'index'}.html`));
+  }
+  if (!local.length) throw new Error('404.html has no links to this site');
   if (sitemap.includes('/404')) throw new Error('sitemap.xml must not list the 404 page');
   expectIncludes(htaccess, 'RewriteEngine On', '.htaccess');
   expectIncludes(htaccess, `\nErrorDocument 404 ${basePath}/404.html\n`, '.htaccess');
 }
 
-verifyNotFoundPage();
+await verifyNotFoundPage();
 expectIncludes(robots, `Sitemap: ${siteUrl}/sitemap.xml`, 'robots.txt');
 for (const route of publicRoutes) {
   expectIncludes(sitemap, `<loc>${siteUrl}/${route}</loc>`, 'sitemap.xml');
